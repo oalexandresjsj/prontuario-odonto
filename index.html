@@ -215,38 +215,33 @@
   .tag-proc{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
   .tag-proc.Planejado{background:var(--salvia);color:var(--verde)}
   .tag-proc.Realizado{background:#e5efff;color:#3A70C9}
-  .dente-grande{width:122px;margin:4px auto 0}
-  .dg-layout{display:grid;grid-template-columns:350px 1fr;gap:12px;margin-top:12px;align-items:start}
-  @media (max-width:900px){ .dg-layout{grid-template-columns:1fr} }
-  .dg-col{display:flex;flex-direction:column;gap:12px}
-  .dg-card{background:#F6F9F9;border:1px solid var(--borda);border-radius:12px;padding:12px 14px}
-  .dg-ctit{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);margin-bottom:8px}
-  .dg-marc{font-weight:500;text-transform:none;letter-spacing:0;color:var(--suave);font-size:12px}
-  .dg-card label,.dg-proc-linha label{color:var(--texto);font-weight:600;font-size:12.5px;margin:0 0 5px}
+  .dente-grande{width:196px;flex:none}
+  .dente-grande svg{width:196px;height:auto;display:block}
+  .dg-card{background:#F6F9F9;border:1px solid var(--borda);border-radius:12px;padding:14px 16px;margin-top:12px}
+  .dg-ctit{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);margin-bottom:10px}
+  .dg-marc{font-weight:500;text-transform:none;letter-spacing:0;color:var(--suave);font-size:12.5px}
+  .dg-card label{color:var(--texto);font-weight:600;font-size:12.5px;margin:0 0 5px}
   .dg-card input,.dg-card select{background:#fff}
-  .dg-campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .dg-blocos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .dg-bloco{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px}
+  .dg-faces-card{display:flex;flex-direction:column;align-items:center}
+  .dg-topo{display:flex;align-items:center;justify-content:center;gap:28px}
+  .dg-anat{width:66px;flex:none}
+  .dg-leg{display:flex;align-items:center;justify-content:center;gap:22px;font-size:13px;color:var(--texto);margin-top:10px}
+  .dg-leg span{display:inline-flex;align-items:center;gap:7px;line-height:1}
+  .dg-leg i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+  .dg-faces{height:18px;line-height:18px;font-size:12.5px;color:var(--suave);margin-top:6px;text-align:center}
+  .dg-campos3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}
+  .dg-bloco{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin-top:8px}
+  .dg-bloco:first-of-type{margin-top:0}
   .dg-btit{font-size:12.5px;font-weight:700;color:var(--texto);margin-bottom:8px}
-  .dg-bloco .dg-chips{grid-template-columns:1fr 1fr}
-  .dg-noplano{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .dg-noplano .dot,.pag-chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
-  .dg-proc-linha{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end}
-  .dg-proc-bts{display:flex;gap:8px}
-  .dg-topo{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:18px;margin:2px 0 4px}
-  .dg-anat{width:52px}
-  .dg-centro{text-align:center}
-  .dg-faces{font-size:12px;color:var(--suave);min-height:16px;margin-top:2px}
-  .dg-leg{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--texto)}
-  .dg-leg span{display:flex;align-items:center;gap:8px}
-  .dg-leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
-  .dg-grupos{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;align-items:start;margin-top:14px;padding-top:12px;border-top:1px solid var(--borda)}
-  .dg-glabel{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);padding-top:7px}
-  .dg-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px}
-  .dg-chips button{background:#F6F9F9;color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:500;
-    text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dg-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .dg-chips button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:34px;background:#F6F9F9;color:var(--texto);
+    border:1px solid var(--borda);border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:500;line-height:1.2}
   .dg-chips button:hover{background:var(--salvia);border-color:var(--salvia)}
   .dg-chips button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .dg-noplano{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .dg-noplano .dot,.pag-chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;flex:none}
+  .dg-proc-linha{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+  .dg-proc-bts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
   .tab-cfg tr.grupo.grupo-orc td{color:var(--texto);background:#F1F5F5;text-transform:none;letter-spacing:0;font-size:13px;font-weight:700}
   .tab-cfg .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:1px}
   .dente-grande polygon,.dente-grande rect.face{cursor:pointer}
@@ -332,7 +327,47 @@
   .odo-tit .cont{background:var(--salvia);color:var(--verde);border-radius:20px;padding:1px 9px;font-size:11px;letter-spacing:0}
   .alerta-proc{border-radius:8px;padding:7px 10px;margin-top:6px;font-size:13px;line-height:1.4}
   .alerta-proc.alto{background:#fdecea;color:#a3271f} .alerta-proc.medio{background:#fff4e0;color:#8a5300}
+  .oc-sec{border-top:1px solid var(--borda);padding:14px 0 4px;margin-top:12px}
+  .oc-tit{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);margin-bottom:10px}
+  .oc-etapa{display:flex;justify-content:space-between;align-items:center;background:#F1F5F5;border-radius:8px;padding:7px 12px;margin-top:6px;font-weight:700;font-size:13px}
+  .oc-etapa span{display:inline-flex;align-items:center;gap:8px}
+  .oc-etapa.fora{background:transparent;color:var(--suave);font-weight:600}
+  .oc-etapa .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .oc-item{display:flex;align-items:center;gap:12px;padding:7px 12px;border-bottom:1px solid var(--borda)}
+  .oc-item input[type=checkbox]{width:16px;height:16px;margin:0;flex:none}
+  .oc-item.inativo{opacity:.5}
+  .oc-nome{flex:1;min-width:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .oc-nome span{font-weight:400;color:var(--suave);font-size:13px}
+  .oc-val{width:110px;flex:none;padding:6px 8px;font-size:14px}
+  .oc-fixo{width:110px;text-align:right;font-size:13px;font-weight:700;color:#1e8e4e}
+  .oc-campos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .oc-campos label{margin:0 0 5px;color:var(--texto);font-weight:600;font-size:12.5px}
+  .oc-par{display:flex;align-items:center;gap:6px}
+  .oc-par input{flex:1;min-width:0}
+  .oc-par select{width:64px;flex:none}
+  .oc-un{font-size:14px;color:var(--suave)}
+  .oc-pags{display:flex;flex-direction:column;gap:8px}
+  .oc-pag{display:flex;align-items:center;gap:8px;margin:0;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--texto);font-weight:600;cursor:pointer}
+  .oc-pag input[type=checkbox]{width:16px;height:16px;margin:0;flex:none}
+  .oc-mini{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-weight:400;color:var(--suave);font-size:13px}
+  .oc-mini input{width:44px;padding:4px 6px;font-size:13px;text-align:right}
+  .oc-voce{margin-top:10px;font-size:12.5px;color:#7a5a12;background:#FBF8F3;border:1px dashed #e2cfa3;border-radius:8px;padding:7px 12px}
+  .oc-rodape{display:flex;align-items:center;gap:12px;border-top:1px solid var(--borda);margin-top:14px;padding-top:14px;position:sticky;bottom:-16px;background:var(--cartao);padding-bottom:4px}
+  .oc-total{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .oc-total span{font-size:13px;color:var(--suave);font-weight:600}
+  .oc-total b{font-size:22px;color:var(--verde)}
+  .oc-total small{width:100%;font-size:12px;color:var(--suave)}
+  .oc-bts{display:flex;gap:8px}
   .modo-plano{background:var(--salvia);color:var(--verde);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:8px}
+
+  /* ---------- ALINHAMENTO: tudo que tem referência fica centralizado na vertical ---------- */
+  button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;vertical-align:middle}
+  .chk{display:flex;align-items:center;gap:8px;line-height:1.3}
+  .chk input[type=checkbox],.chk input[type=radio]{margin:0;flex:none;width:16px;height:16px}
+  .pag-chip,.st,.tag-proc,.risco,.tag,.badge.on{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;vertical-align:middle}
+  .odo-leg span,.alertas-linha span,.leg-item{display:inline-flex;align-items:center;gap:6px;line-height:1}
+  .odo-leg i{flex:none}
+  nav.abas a,.lat-btn{align-items:center}
 
   /* ---------- FILA ---------- */
   .fila .item{cursor:default;flex-wrap:wrap}
@@ -2387,47 +2422,47 @@
 
     const etapaOpts = sel => ETAPAS.map((e, k) => `<option value="${k + 1}" ${k + 1 === sel ? "selected" : ""}>${e}</option>`).join("");
     abrirModal(`<h3>Dente ${n}</h3><div class="sub">${nomeDente(n)}</div>
-      <div class="dg-layout">
-        <div class="dg-col">
-          <div class="dg-card"><div class="dg-ctit">Faces</div>
-            <div class="dg-topo">
-              <div id="dg_anat" class="dg-anat"></div>
-              <div class="dg-centro"><div class="dente-grande" id="dg"></div></div>
-              <div class="dg-leg"><span>${bol("#D9534F", !ac)}A tratar</span><span>${bol("#3A70C9", true)}Tratado</span><span>${bol(COR_PRETA, !ac)}Insatisfatório</span></div>
-            </div>
-            <div id="dg_faces" class="dg-faces"></div></div>
-          <div class="dg-card"><div class="dg-ctit">Raiz</div>
-            <div class="dg-campos">
-              <div><label>Tipo</label><select id="dg_raiz"><option value="">Nenhum</option>${RAIZ_TIPOS.map(r => `<option ${reg.raiz?.tipo === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
-              <div><label>Situação</label><select id="dg_raiz_st">${[["atratar","A tratar"],["tratada","Tratada"],["insat","Insatisfatória"]]
-                .map(([k, t]) => `<option value="${k}" ${estadoRaiz(reg.raiz) === k ? "selected" : ""}>${t}</option>`).join("")}</select></div></div></div>
-          <div class="dg-card"><div class="dg-ctit">Observação</div>
-            <input id="dg_obs" value="${esc(reg.observacao)}" placeholder="Ex.: restauração satisfatória, sem queixas"></div>
+      <div class="dg-card dg-faces-card">
+        <div class="dg-topo">
+          <div id="dg_anat" class="dg-anat"></div>
+          <div class="dente-grande" id="dg"></div>
         </div>
-        <div class="dg-card"><div class="dg-ctit">Condições <span id="dg_marcadas" class="dg-marc"></span></div>
-          <div class="dg-blocos">${GRUPOS_SIT.map(([g, l]) => { const c = chips(l); return c ? `<div class="dg-bloco"><div class="dg-btit">${g}</div><div class="dg-chips">${c}</div></div>` : ""; }).join("")}</div>
-        </div>
+        <div class="dg-leg">
+          <span>${bol("#D9534F", !ac)}A tratar</span><span>${bol("#3A70C9", true)}Tratado</span><span>${bol(COR_PRETA, !ac)}Insatisfatório</span></div>
+        <div id="dg_faces" class="dg-faces"></div>
       </div>
 
-      <div class="dg-card" style="margin-top:12px"><div class="dg-ctit">Procedimento <span class="dg-marc">opcional</span></div>
+      <div class="dg-card"><div class="dg-ctit">Raiz e observação</div>
+        <div class="dg-campos3">
+          <div><label>Raiz</label><select id="dg_raiz"><option value="">Nenhum</option>${RAIZ_TIPOS.map(r => `<option ${reg.raiz?.tipo === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+          <div><label>Situação da raiz</label><select id="dg_raiz_st">${[["atratar","A tratar"],["tratada","Tratada"],["insat","Insatisfatória"]]
+            .map(([k, t]) => `<option value="${k}" ${estadoRaiz(reg.raiz) === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div><label>Observação</label><input id="dg_obs" value="${esc(reg.observacao)}" placeholder="Opcional"></div>
+        </div></div>
+
+      <div class="dg-card"><div class="dg-ctit">Condições <span id="dg_marcadas" class="dg-marc"></span></div>
+        ${GRUPOS_SIT.map(([g, l]) => { const c = chips(l); return c ? `<div class="dg-bloco"><div class="dg-btit">${g}</div><div class="dg-chips">${c}</div></div>` : ""; }).join("")}
+      </div>
+
+      <div class="dg-card"><div class="dg-ctit">Procedimento <span class="dg-marc">opcional</span></div>
         ${procsDente.length ? `<div class="dg-noplano">${procsDente.map(p => `<span class="pag-chip"><i class="dot" style="background:${COR_ETAPA[(p.etapa || etapaSugerida(p.procedimento)) - 1]}"></i>${esc(p.procedimento)}${p.faces?.length ? " · " + siglasFaces(n, p.faces) : ""}</span>`).join("")}</div>` : ""}
         <div class="dg-proc-linha">
           <div><label>Procedimento</label><select id="dg_proc"><option value="">Escolha o procedimento</option>${listaProcedimentos().filter(p => p[1] && procCabeNoDente(p[0], n)).map(p => `<option>${esc(p[0])}</option>`).join("")}</select></div>
-          <div><label>Etapa do tratamento</label><select id="dg_etapa">${etapaOpts(3)}</select></div>
-          <div class="dg-proc-bts">
-            <button type="button" class="sec" id="dg_planejar">Colocar no plano</button>
-            ${st.opts.atendimentoId ? `<button type="button" class="verde" id="dg_fazer">Realizado hoje</button>` : ""}</div>
+          <div><label>Etapa</label><select id="dg_etapa">${etapaOpts(3)}</select></div>
         </div>
         <div id="dg_alerta"></div>
-        ${finOk() && !st.opts.atendimentoId ? `<div id="dg_preco_box" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><div id="dg_preco" class="nada"></div>
+        ${finOk() && !st.opts.atendimentoId ? `<div id="dg_preco_box" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><div id="dg_preco" class="nada"></div>
           <button type="button" class="link-sutil" id="dg_outro">outro pagador para este item</button>
           <select id="dg_pag" class="sel-pag oculto">${opcoesPagador().map(([k, t]) => `<option value="${k}" ${k === st.pagador ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : ""}
-        <div id="dg_desc_box" class="oculto"><label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional"></div>
+        <div id="dg_desc_box" class="oculto" style="margin-top:8px"><label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional"></div>
+        <div class="dg-proc-bts">
+          <button type="button" class="sec" id="dg_planejar">Colocar no plano</button>
+          ${st.opts.atendimentoId ? `<button type="button" class="verde" id="dg_fazer">Realizado hoje</button>` : ""}</div>
       </div>
 
       <div id="dg_msg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="dg_salvar">Salvar dente</button></div>`, true);
-    $("modal").style.maxWidth = "1120px";
+    $("modal").style.maxWidth = "780px";
     $("dg_proc").addEventListener("change", () => {
       const nome = $("dg_proc").value;
       $("dg_alerta").innerHTML = htmlAlertasProc([nome], st.saude);
@@ -3464,12 +3499,13 @@
     const subtotal = r2(inc.reduce((a, i) => a + Number(i.valor || 0), 0));
     const desconto = r2(Math.min(subtotal, f.descTipo === "%" ? subtotal * (f.desc || 0) / 100 : (f.desc || 0)));
     const total = r2(subtotal - desconto), fator = subtotal ? total / subtotal : 1;
-    const porEtapa = {};
-    inc.forEach(i => porEtapa[i.etapa] = r2((porEtapa[i.etapa] || 0) + Number(i.valor || 0) * fator));
+    const porEtapa = {}, porEtapaBruto = {};
+    inc.forEach(i => { porEtapa[i.etapa] = r2((porEtapa[i.etapa] || 0) + Number(i.valor || 0) * fator);
+      porEtapaBruto[i.etapa] = r2((porEtapaBruto[i.etapa] || 0) + Number(i.valor || 0)); });
     const entrada = r2(Math.min(total, f.entTipo === "%" ? total * (f.ent || 0) / 100 : (f.ent || 0)));
     const saldo = r2(total - entrada);
     const repasse = r2(inc.filter(i => i.coberto).reduce((a, i) => a + Number(i.valor_convenio || 0), 0));
-    return { inc, subtotal, desconto, total, porEtapa, entrada, saldo, repasse,
+    return { inc, subtotal, desconto, total, porEtapa, porEtapaBruto, entrada, saldo, repasse,
       avista: r2(total * (1 - (f.avistaDesc || 0) / 100)), boletoCom: r2(saldo * (1 + (f.boletoTaxa || 0) / 100)) };
   }
 
@@ -3480,7 +3516,7 @@
       sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle()]);
     if (cid.error) return alert("Erro: " + cid.error.message);
     const c = cid.data, pad = { ...ORC_PADRAO, ...(cfg.data?.orcamento_padrao || {}) };
-    const itens = pend.map(p => ({ id: p.id, procedimento: p.procedimento, dente: p.dente || null,
+    const itens = pend.map(p => ({ id: p.id, procedimento: p.procedimento, dente: p.dente || null, faces: p.faces || [],
       local: textoLocal(p) + ((p.quantidade || 1) > 1 ? " · " + p.quantidade + "×" : ""),
       pagador: p.pagador || "", coberto: !!p.coberto, sus: p.pagador === "SUS",
       valor: p.coberto || p.pagador === "SUS" ? 0 : p.valor_paciente, valor_convenio: Number(p.valor_convenio || 0),
@@ -3489,64 +3525,56 @@
     ordenar();
 
     abrirModal(`<h3>Montar orçamento</h3>
-      <div class="sub">${esc(nomeCid(c))} · plano pelo <b>${esc(nomePagador(st.pagador))}</b></div>
-      <div class="orc-grade">
-        <div>
-          <div class="fin-barra" style="margin-top:10px"><b style="flex:1;font-size:14px">Procedimentos do plano</b></div>
-          <div class="cfg-scroll"><table class="tab-cfg" id="oc_tab"><tbody></tbody></table></div>
+      <div class="sub">${esc(nomeCid(c))}${financas.tabelas.find(t => t.id === st.pagador)?.tipo === "Convênio" ? " · " + esc(nomePagador(st.pagador)) : ""}</div>
+
+      <div class="oc-sec"><div class="oc-tit">Procedimentos</div><div id="oc_lista"></div></div>
+
+      <div class="oc-sec"><div class="oc-tit">Valores</div>
+        <div class="oc-campos">
+          <div><label>Desconto</label><div class="oc-par"><input id="oc_desc" class="valor" inputmode="decimal" placeholder="0">
+            <select id="oc_desc_tipo"><option>R$</option><option>%</option></select></div></div>
+          <div><label>Entrada</label><div class="oc-par"><input id="oc_entrada" class="valor" inputmode="decimal" placeholder="0">
+            <select id="oc_ent_tipo"><option>R$</option><option>%</option></select></div></div>
+          <div><label>Validade</label><div class="oc-par"><input id="oc_val" class="valor" value="${pad.validade}"><span class="oc-un">dias</span></div></div>
+        </div></div>
+
+      <div class="oc-sec"><div class="oc-tit">Pagamento</div>
+        <div class="oc-pags">
+          <label class="oc-pag"><input type="checkbox" id="oc_av" checked><span>À vista</span><span class="oc-mini">desconto <input id="oc_av_desc" class="valor" value="${pad.avistaDesc || ""}" placeholder="0"> %</span></label>
+          <label class="oc-pag"><input type="checkbox" id="oc_ca" checked><span>Cartão</span><span class="oc-mini">até <input id="oc_ca_max" class="valor" value="${pad.cartaoMax}"> parcelas sem juros</span></label>
+          <label class="oc-pag"><input type="checkbox" id="oc_bo" checked><span>Boleto</span><span class="oc-mini">até <input id="oc_bo_max" class="valor" value="${pad.boletoMax}"> parcelas · taxa <input id="oc_bo_taxa" class="valor" value="${pad.boletoTaxa}"> %</span></label>
         </div>
-        <div>
-          <div class="orc-caixa">
-            <div class="orc-l"><span>Subtotal</span><b id="oc_sub"></b></div>
-            <div class="orc-l"><span>Desconto</span><span style="display:flex;gap:4px">
-              <input id="oc_desc" class="valor" style="width:90px" inputmode="decimal" placeholder="0">
-              <select id="oc_desc_tipo" class="sel-pag"><option>R$</option><option>%</option></select></span></div>
-            <div class="orc-l total"><span>Total</span><b id="oc_total"></b></div>
-            <div class="orc-l" style="margin-top:8px"><span>Entrada</span><span style="display:flex;gap:4px">
-              <input id="oc_entrada" class="valor" style="width:90px" inputmode="decimal" placeholder="0">
-              <select id="oc_ent_tipo" class="sel-pag"><option>R$</option><option>%</option></select></span></div>
-            <div class="nada" id="oc_entrada_dica" style="text-align:right"></div>
-          </div>
-          <label>Formas de pagamento</label>
-          <div class="orc-caixa" style="padding:8px 12px">
-            <label class="chk" style="margin:4px 0"><input type="checkbox" id="oc_av" checked> À vista
-              <span style="margin-left:auto;display:flex;gap:4px;align-items:center">desconto <input id="oc_av_desc" class="valor" style="width:56px" value="${pad.avistaDesc || ""}" placeholder="0">%</span></label>
-            <label class="chk" style="margin:4px 0"><input type="checkbox" id="oc_ca" checked> Cartão de crédito
-              <span style="margin-left:auto;display:flex;gap:4px;align-items:center">até <input id="oc_ca_max" class="valor" style="width:48px" value="${pad.cartaoMax}">x sem juros</span></label>
-            <label class="chk" style="margin:4px 0"><input type="checkbox" id="oc_bo" checked> Boleto
-              <span style="margin-left:auto;display:flex;gap:4px;align-items:center">até <input id="oc_bo_max" class="valor" style="width:48px" value="${pad.boletoMax}">x · taxa
-              <input id="oc_bo_taxa" class="valor" style="width:48px" value="${pad.boletoTaxa}">%</span></label>
-          </div>
-          <div class="orc-so-voce" id="oc_voce"></div>
-          <div class="grade" style="grid-template-columns:110px 1fr;gap:0 10px">
-            <div><label>Validade</label><div style="display:flex;gap:4px;align-items:center"><input id="oc_val" class="valor" style="width:60px" value="${pad.validade}"> dias</div></div>
-            <div><label>Observações (saem no PDF)</label><input id="oc_obs" placeholder="Ex.: valores para pagamento até a validade"></div></div>
-        </div>
-      </div>
+        <div class="oc-voce" id="oc_voce"></div></div>
+
+      <div class="oc-sec"><div class="oc-tit">Observações</div><input id="oc_obs" placeholder="Opcional"></div>
+
       <div id="oc_msg" class="msg"></div>
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="sec" id="oc_ver">Ver PDF</button>
-        <button class="verde" id="oc_gerar">Salvar orçamento</button></div>`, true);
-    $("modal").style.maxWidth = "1080px";
+      <div class="oc-rodape">
+        <div class="oc-total"><span>Total</span><b id="oc_total"></b><small id="oc_det"></small></div>
+        <div class="oc-bts"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="sec" id="oc_ver">Ver PDF</button>
+          <button class="verde" id="oc_gerar">Salvar</button></div></div>`, true);
+    $("modal").style.maxWidth = "760px";
 
     const campos = () => ({ desc: lerValor($("oc_desc").value) || 0, descTipo: $("oc_desc_tipo").value,
       ent: lerValor($("oc_entrada").value) || 0, entTipo: $("oc_ent_tipo").value,
       avistaDesc: lerValor($("oc_av_desc").value) || 0, boletoTaxa: lerValor($("oc_bo_taxa").value) || 0 });
+    const localCurto = i => i.dente ? i.dente + (i.faces?.length ? " · " + siglasFaces(i.dente, i.faces) : "") : i.local;
     const desenharItens = () => {
       let etapa = null;
       const conta = calcOrcamento(itens, campos());
-      $("oc_tab").querySelector("tbody").innerHTML = itens.map((i, k) => {
+      $("oc_lista").innerHTML = itens.map((i, k) => {
         let s = "";
         if (i.incluir && i.etapa !== etapa){ etapa = i.etapa;
-          s += `<tr class="grupo grupo-orc"><td colspan="3"><i class="dot" style="background:${COR_ETAPA[etapa - 1]}"></i>${nomeEtapa(etapa)} · <span data-etot="${etapa}">${fmtR(conta.porEtapa[etapa] || 0)}</span></td></tr>`; }
-        if (!i.incluir && etapa !== "fora"){ etapa = "fora"; s += `<tr class="grupo"><td colspan="3">Fora deste orçamento</td></tr>`; }
-        const fixo = i.coberto ? "coberto" : i.sus ? "SUS" : null;
-        return s + `<tr class="${i.incluir ? "" : "inativo"}">
-          <td class="c" style="width:28px"><input type="checkbox" data-inc="${k}" ${i.incluir ? "checked" : ""}></td>
-          <td><b style="font-size:13px">${esc(i.procedimento)}</b><small>${esc(i.local)}${i.pagador && i.pagador !== nomePagador(st.pagador) ? " · " + esc(i.pagador) : ""}${i.coberto ? " · coberto pelo " + esc(i.pagador) : ""}</small></td>
-          <td style="width:110px">${fixo ? `<span class="preco-proc" style="color:var(--suave)">${fixo}</span>`
-            : `<input class="valor" data-val="${k}" inputmode="decimal" value="${i.valor == null ? "" : fmtValor(i.valor)}" placeholder="sem preço" style="${i.valor == null ? "border-color:#e57373" : ""}">`}</td></tr>`;
+          s += `<div class="oc-etapa"><span><i class="dot" style="background:${COR_ETAPA[etapa - 1]}"></i>${nomeEtapa(etapa)}</span><span data-etot="${etapa}">${fmtR(conta.porEtapaBruto[etapa] || 0)}</span></div>`; }
+        if (!i.incluir && etapa !== "fora"){ etapa = "fora"; s += `<div class="oc-etapa fora"><span>Fora deste orçamento</span></div>`; }
+        const fixo = i.coberto ? "Coberto" : i.sus ? "SUS" : null;
+        return s + `<div class="oc-item ${i.incluir ? "" : "inativo"}">
+          <input type="checkbox" data-inc="${k}" ${i.incluir ? "checked" : ""}>
+          <div class="oc-nome">${esc(i.procedimento)}<span>${esc(localCurto(i))}${i.pagador && i.pagador !== nomePagador(st.pagador) && !i.coberto ? " · " + esc(i.pagador) : ""}</span></div>
+          ${fixo ? `<span class="oc-fixo">${fixo}</span>`
+            : `<input class="valor oc-val" data-val="${k}" inputmode="decimal" value="${i.valor == null ? "" : fmtValor(i.valor)}" placeholder="sem preço" style="${i.valor == null ? "border-color:#e57373" : ""}">`}</div>`;
       }).join("");
-      const tb = $("oc_tab").querySelector("tbody");
+      const tb = $("oc_lista");
       tb.querySelectorAll("[data-inc]").forEach(x => x.onchange = () => { itens[+x.dataset.inc].incluir = x.checked;
         itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); });
       tb.querySelectorAll("[data-val]").forEach(x => {
@@ -3557,18 +3585,15 @@
     };
     const atualizar = () => {
       const f = campos(), conta = calcOrcamento(itens, f);
-      $("oc_sub").textContent = fmtR(conta.subtotal); $("oc_total").textContent = fmtR(conta.total);
-      document.querySelectorAll("#oc_tab [data-etot]").forEach(x => x.textContent = fmtR(conta.porEtapa[x.dataset.etot] || 0));
-      $("oc_entrada_dica").innerHTML = conta.entrada ? (f.entTipo === "%" ? `entrada de ${fmtR(conta.entrada)} · ` : "") + "saldo " + fmtR(conta.saldo)
-        : "sem entrada · " + fmtR(conta.saldo) + " parcelado";
-      // painel que só o profissional vê (não sai no PDF)
-      const bMax = Math.max(1, +$("oc_bo_max").value || 1), cMax = Math.max(1, +$("oc_ca_max").value || 1);
-      $("oc_voce").innerHTML = `<b>Só você vê</b> (não sai no PDF)
-        ${$("oc_bo").checked && conta.saldo ? `<div>Boleto: o paciente paga ${fmtR(conta.boletoCom)} (${bMax}x de ${fmtR(conta.boletoCom / bMax)}) ·
-          taxa de ${fmtValor(f.boletoTaxa)}% = <b>${fmtR(conta.boletoCom - conta.saldo)}</b> · você recebe ${fmtR(conta.saldo)} + entrada</div>` : ""}
-        ${$("oc_ca").checked && conta.saldo ? `<div>Cartão: ${cMax}x de ${fmtR(conta.saldo / cMax)} · desconte a taxa da maquininha do valor recebido</div>` : ""}
-        ${conta.repasse ? `<div>Convênio paga a você: <b>${fmtR(conta.repasse)}</b> pelos itens cobertos</div>` : ""}
-        ${f.avistaDesc ? `<div>À vista com ${fmtValor(f.avistaDesc)}% de desconto: ${fmtR(conta.avista)}</div>` : ""}`;
+      $("oc_total").textContent = fmtR(conta.total);
+      document.querySelectorAll("#oc_lista [data-etot]").forEach(x => x.textContent = fmtR(conta.porEtapaBruto[x.dataset.etot] || 0));
+      $("oc_det").textContent = [conta.desconto ? "subtotal " + fmtR(conta.subtotal) + " · desconto " + fmtR(conta.desconto) : "",
+        conta.entrada ? "entrada " + fmtR(conta.entrada) + " · saldo " + fmtR(conta.saldo) : ""].filter(Boolean).join(" · ");
+      // só para o profissional (não sai no PDF): taxa do boleto e repasse do convênio
+      const taxa = r2(conta.boletoCom - conta.saldo);
+      $("oc_voce").innerHTML = [$("oc_bo").checked && conta.saldo && taxa ? `Boleto: taxa ${fmtR(taxa)} · você recebe ${fmtR(conta.saldo)}${conta.entrada ? " + entrada" : ""}` : "",
+        conta.repasse ? `Convênio paga a você ${fmtR(conta.repasse)}` : ""].filter(Boolean).join(" · ");
+      $("oc_voce").style.display = $("oc_voce").innerHTML ? "" : "none";
     };
     desenharItens();
     ["oc_desc","oc_av_desc","oc_bo_taxa","oc_bo_max","oc_ca_max"].forEach(id => $(id).oninput = atualizar);
