@@ -218,7 +218,7 @@
   .dente-grande{width:150px;margin:8px 0}
   .dente-grande polygon,.dente-grande rect.face{cursor:pointer}
   .rapidos button.on{background:var(--azul);color:#fff}
-  .cards-acomp{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:8px}
+  .cards-acomp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
   .card-acomp{background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-top:4px solid var(--c);border-radius:10px;
     padding:10px 12px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:2px}
   .card-acomp:hover{background:var(--hover)}
@@ -287,6 +287,11 @@
   .alertas-linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:600}
   .alertas-linha span{border-radius:20px;padding:4px 12px}
   .alertas-linha .al-v{background:#fdecea;color:#a3271f} .alertas-linha .al-l{background:#fff4e0;color:#8a5300}
+  .orc-nome{font-weight:700;color:var(--verde);text-decoration:none;font-size:14px}
+  .orc-nome:hover{text-decoration:underline}
+  .orc-st{background:#fff;color:#5A7FA8;border:1px solid #c9d6e6;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
+  .orc-st:hover{background:#eef3f9} .orc-st.fechado{background:#e8f6ee;color:#1e7a46;border-color:#bfe3cd}
+  .orc-st.fechado:hover{background:#dcf1e5}
   .odo-tit{display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--verde);font-weight:700}
   .odo-tit .cont{background:var(--salvia);color:var(--verde);border-radius:20px;padding:1px 9px;font-size:11px;letter-spacing:0}
   .alerta-proc{border-radius:8px;padding:7px 10px;margin-top:6px;font-size:13px;line-height:1.4}
@@ -3457,7 +3462,8 @@
         </div>
       </div>
       <div id="oc_msg" class="msg"></div>
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="verde" id="oc_gerar">Gerar orçamento (PDF)</button></div>`, true);
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="sec" id="oc_ver">Ver PDF</button>
+        <button class="verde" id="oc_gerar">Salvar orçamento</button></div>`, true);
     $("modal").style.maxWidth = "1080px";
 
     const campos = () => ({ desc: lerValor($("oc_desc").value) || 0, descTipo: $("oc_desc_tipo").value,
@@ -3512,33 +3518,41 @@
     $("oc_sugerir").onclick = () => { itens.forEach(i => i.etapa = etapaSugerida(i.procedimento));
       itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); };
 
-    $("oc_gerar").onclick = async () => {
-      const m = t => { $("oc_msg").className = "msg erro"; $("oc_msg").textContent = t; };
+    // monta o orçamento a partir da janela (ou devolve a mensagem de erro)
+    const montar = () => {
       const f = campos(), conta = calcOrcamento(itens, f);
-      if (!conta.inc.length) return m("Marque pelo menos um procedimento.");
+      if (!conta.inc.length) return "Marque pelo menos um procedimento.";
       const semPreco = conta.inc.find(i => i.valor == null);
-      if (semPreco) return m(`Preencha o valor de "${semPreco.procedimento}" (${semPreco.local}).`);
-      if (!$("oc_av").checked && !$("oc_ca").checked && !$("oc_bo").checked) return m("Escolha pelo menos uma forma de pagamento.");
-      if (Number.isNaN(lerValor($("oc_entrada").value))) return m("Confira o valor da entrada.");
+      if (semPreco) return `Preencha o valor de "${semPreco.procedimento}" (${semPreco.local}).`;
+      if (!$("oc_av").checked && !$("oc_ca").checked && !$("oc_bo").checked) return "Escolha pelo menos uma forma de pagamento.";
+      if (Number.isNaN(lerValor($("oc_entrada").value))) return "Confira o valor da entrada.";
       const dias = Math.max(1, +$("oc_val").value || 30), val = new Date(hojeISO() + "T12:00"); val.setDate(val.getDate() + dias);
       const pg = { avista: $("oc_av").checked, avistaDesc: f.avistaDesc, cartao: $("oc_ca").checked, cartaoMax: Math.max(1, +$("oc_ca_max").value || 1),
         boleto: $("oc_bo").checked, boletoMax: Math.max(1, +$("oc_bo_max").value || 1), boletoTaxa: f.boletoTaxa,
-      entradaPct: f.entTipo === "%" ? f.ent : null };
-      const reg = {
+        entradaPct: f.entTipo === "%" ? f.ent : null };
+      return { dias, reg: {
         unidade_id: unidade.id, cidadao_id: st.cidadaoId, validade: val.toISOString().slice(0, 10), pagador: nomePagador(st.pagador),
         itens: conta.inc.map(i => ({ procedimento_id: i.id, procedimento: i.procedimento, local: i.local, dente: i.dente, pagador: i.pagador,
           coberto: i.coberto, sus: i.sus, valor: Number(i.valor || 0), valor_convenio: i.valor_convenio, etapa: i.etapa })),
         subtotal: conta.subtotal, desconto: conta.desconto, total: conta.total, entrada: conta.entrada, pagamento: pg,
         observacoes: $("oc_obs").value.trim() || null,
         odontograma: { denticao: st.denticao, dentes: Object.values(st.mapa).map(({ dente, estados, faces, raiz }) => ({ dente, estados, faces, raiz })),
-          geral: { protese_total_sup: !!st.geral.protese_total_sup, protese_total_inf: !!st.geral.protese_total_inf } } };
+          geral: { protese_total_sup: !!st.geral.protese_total_sup, protese_total_inf: !!st.geral.protese_total_inf } } } };
+    };
+    const m = t => { $("oc_msg").className = "msg erro"; $("oc_msg").textContent = t; };
+    // Ver PDF: abre o documento SEM salvar nada
+    $("oc_ver").onclick = () => { const r = montar(); if (typeof r === "string") return m(r);
+      imprimirOrcamento({ ...r.reg, numero: null, criado_em: new Date().toISOString(), profissional_id: usuario.id }); };
+    // Salvar: só aqui o orçamento fica guardado
+    $("oc_gerar").onclick = async () => {
+      const r = montar(); if (typeof r === "string") return m(r);
       $("oc_gerar").disabled = true;
-      const { data, error } = await sb.from("orcamentos").insert(reg).select().single();
+      const { error } = await sb.from("orcamentos").insert(r.reg);
       if (error){ $("oc_gerar").disabled = false; return m("Erro: " + error.message); }
       // lembra as formas de pagamento como padrão da unidade (se não tiver permissão, segue sem lembrar)
-      sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, orcamento_padrao: { validade: dias, avistaDesc: pg.avistaDesc,
-        cartaoMax: pg.cartaoMax, boletoMax: pg.boletoMax, boletoTaxa: pg.boletoTaxa } }).then(() => {});
-      fecharModal(); imprimirOrcamento(data); carregarOrcamentos(st.cidadaoId);
+      sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, orcamento_padrao: { validade: r.dias, avistaDesc: r.reg.pagamento.avistaDesc,
+        cartaoMax: r.reg.pagamento.cartaoMax, boletoMax: r.reg.pagamento.boletoMax, boletoTaxa: r.reg.pagamento.boletoTaxa } }).then(() => {});
+      fecharModal(); carregarOrcamentos(st.cidadaoId);
     };
   }
 
@@ -3593,7 +3607,7 @@
     ].join("");
     const w = window.open("", "_blank", "width=900,height=1000");
     if (!w){ alert("O navegador bloqueou a janela do orçamento. Permita pop-ups para este site."); return; }
-    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento ${nOrc(o.numero)} · ${esc(nomeCid(c))}</title>
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento${o.numero ? " " + nOrc(o.numero) : ""} · ${esc(nomeCid(c))}</title>
       <style>@page{size:A4;margin:10mm 12mm}
       *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1F2A2E;font-size:9.5pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2E5E66;padding-bottom:8px}
@@ -3629,7 +3643,7 @@
       .rod{margin-top:8px;text-align:center;color:#687A7E;font-size:7.5pt}</style></head><body>
       <div class="topo"><div class="marca"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
         <div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
-        <div class="num"><b>ORÇAMENTO ${nOrc(o.numero)}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
+        <div class="num"><b>ORÇAMENTO${o.numero ? " " + nOrc(o.numero) : ""}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
       <h1>Plano de tratamento odontológico</h1>
       <div class="pac"><span><b>Paciente:</b> ${esc(nomeCid(c))}</span>${c.data_nascimento ? `<span><b>Idade:</b> ${esc(idade(c.data_nascimento))}</span>` : ""}
         ${c.telefone ? `<span><b>Telefone:</b> ${esc(c.telefone)}</span>` : ""}
@@ -3665,30 +3679,29 @@
     const box = document.querySelector(`[data-orc-cid="${cidadaoId}"]`); if (!box) return;
     const { data, error } = await sb.from("orcamentos").select("*").eq("cidadao_id", cidadaoId).order("criado_em", { ascending: false }).limit(20);
     if (error){ box.innerHTML = `<div class="nada">Erro: ${esc(error.message)}</div>`; return; }
-    const situacao = o => o.status === "Em aberto" && o.validade < hojeISO() ? "Vencido" : o.status;
-    const cor = { "Em aberto": "#3a6ea5", "Aprovado": "#1e8e4e", "Recusado": "#c0392b", "Vencido": "#6b7385" };
-    box.innerHTML = data.length ? data.map(o => { const s = situacao(o);
-      return `<div class="linha"><div class="grow"><b>Orçamento ${nOrc(o.numero)} · ${fmtR(o.total)}</b>
-        <small>${new Date(o.criado_em).toLocaleDateString("pt-BR")} · ${o.itens.length} procedimento(s)${o.entrada > 0 ? " · entrada " + fmtR(o.entrada) : ""} · válido até ${dataBR(o.validade)}</small></div>
-        <span class="st" style="color:${cor[s]};background:color-mix(in srgb,${cor[s]} 12%,#fff)">${s}</span>
-        <button class="sec mini" data-opdf="${o.id}">PDF</button>
-        <button class="sec mini" data-owa="${o.id}">WhatsApp</button>
-        ${o.status === "Em aberto" ? `<button class="mini verde" data-ost="${o.id}" data-v="Aprovado">Aprovou</button><button class="sec mini" data-ost="${o.id}" data-v="Recusado">Recusou</button>` : ""}</div>`; }).join("")
-      : '<div class="nada">Nenhum orçamento ainda. Monte o plano no odontograma e clique em “Gerar orçamento”.</div>';
+    const fechado = o => o.status === "Aprovado";
+    box.innerHTML = data.length ? data.map(o => `<div class="linha">
+        <div class="grow"><a class="orc-nome" href="#" data-opdf="${o.id}">Orçamento ${nOrc(o.numero)} · ${fmtR(o.total)}</a>
+          <small>${new Date(o.criado_em).toLocaleDateString("pt-BR")} · ${o.itens.length} procedimento(s)${o.entrada > 0 ? " · entrada " + fmtR(o.entrada) : ""}
+            ${fechado(o) ? "" : o.validade < hojeISO() ? ` · <span style="color:#9a5b00">venceu em ${dataBR(o.validade)}</span>` : " · válido até " + dataBR(o.validade)}</small></div>
+        <button class="orc-st ${fechado(o) ? "fechado" : ""}" data-ost="${o.id}" title="Clique para mudar">${fechado(o) ? "Fechado" : "Em aberto"}</button>
+        <button class="x" data-odel="${o.id}" title="Excluir orçamento">×</button></div>`).join("")
+      : '<div class="nada">Nenhum orçamento salvo. Monte o plano e clique em “Gerar orçamento”.</div>';
     const achar = id => data.find(o => o.id === id);
-    box.querySelectorAll("[data-opdf]").forEach(b => b.onclick = () => imprimirOrcamento(achar(b.dataset.opdf)));
-    box.querySelectorAll("[data-owa]").forEach(b => b.onclick = async () => {
-      const o = achar(b.dataset.owa), { data: c } = await sb.from("cidadaos").select("nome, nome_social, telefone").eq("id", o.cidadao_id).single();
-      if (!c?.telefone) return alert("O paciente não tem telefone cadastrado.");
-      let tel = soDigitos(c.telefone); if (tel.length <= 11) tel = "55" + tel;
-      const txt = `Olá, ${nomeCid(c).split(" ")[0]}! Aqui é da ${unidade.nome}. Segue o resumo do seu orçamento ${nOrc(o.numero)}: total de ${fmtR(o.total)}`
-        + (o.entrada > 0 ? `, e para começar o tratamento ${fmtR(o.entrada)}` : "") + `. Válido até ${dataBR(o.validade)}. Vou te enviar o PDF com todos os detalhes. Qualquer dúvida, estamos à disposição!`;
-      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(txt)}`, "_blank");
-    });
+    box.querySelectorAll("[data-opdf]").forEach(a => a.onclick = e => { e.preventDefault(); imprimirOrcamento(achar(a.dataset.opdf)); });
     box.querySelectorAll("[data-ost]").forEach(b => b.onclick = async () => {
-      if (!confirm(`Marcar o orçamento como ${b.dataset.v.toUpperCase()}?`)) return;
-      const { error } = await sb.from("orcamentos").update({ status: b.dataset.v, decidido_em: new Date().toISOString() }).eq("id", b.dataset.ost);
+      const o = achar(b.dataset.ost), novo = fechado(o) ? "Em aberto" : "Aprovado";
+      b.disabled = true;
+      const { error } = await sb.from("orcamentos").update({ status: novo, decidido_em: novo === "Aprovado" ? new Date().toISOString() : null }).eq("id", o.id);
+      if (error){ b.disabled = false; return alert("Erro: " + error.message); }
+      carregarOrcamentos(cidadaoId);
+    });
+    box.querySelectorAll("[data-odel]").forEach(b => b.onclick = async () => {
+      const o = achar(b.dataset.odel);
+      if (!confirm(`Excluir o orçamento ${nOrc(o.numero)} (${fmtR(o.total)})?\nO plano de tratamento continua igual. Não dá para desfazer.`)) return;
+      const { data: apagados, error } = await sb.from("orcamentos").delete().eq("id", o.id).select("id");
       if (error) return alert("Erro: " + error.message);
+      if (!apagados?.length) return alert("Só o administrador pode excluir orçamentos.");
       carregarOrcamentos(cidadaoId);
     });
   }
@@ -3738,8 +3751,7 @@
     { k: "semorc",   nome: "Plano sem orçamento", cor: "#2E5E66", desc: "Têm procedimentos no plano e ainda não receberam orçamento." },
     { k: "aberto",   nome: "Orçamento em aberto", cor: "#5A7FA8", desc: "Receberam orçamento e ainda não decidiram." },
     { k: "vencido",  nome: "Orçamento vencido",   cor: "#C49A48", desc: "O orçamento passou da validade sem resposta." },
-    { k: "aprovado", nome: "Aprovados",           cor: "#1e8e4e", desc: "Fecharam o tratamento." },
-    { k: "recusado", nome: "Recusados",           cor: "#C2665B", desc: "Não fecharam — vale um novo contato mais para frente." }
+    { k: "aprovado", nome: "Fechados",            cor: "#1e8e4e", desc: "Fecharam o tratamento." }
   ];
 
   async function abrirPlanos(){
@@ -3757,12 +3769,11 @@
     const pessoas = new Map(), pegar = (id, c) => pessoas.get(id) || (pessoas.set(id, { id, c, n: 0, valor: 0, orcs: [] }), pessoas.get(id));
     pr.data.forEach(p => { const x = pegar(p.cidadao_id, p.cidadaos); x.n++; if (!p.coberto) x.valor += Number(p.valor_paciente || 0); });
     oc.data.forEach(o => pegar(o.cidadao_id, o.cidadaos).orcs.push(o));   // já vem do mais novo para o mais antigo
-    const L = { semorc: [], aberto: [], vencido: [], aprovado: [], recusado: [] }, hoje = hojeISO();
+    const L = { semorc: [], aberto: [], vencido: [], aprovado: [] }, hoje = hojeISO();
     pessoas.forEach(x => { if (!x.c) return; const o = x.orcs[0];
       if (!o){ if (x.n) L.semorc.push(x); return; }
       x.ult = o;
-      if (o.status === "Aprovado") L.aprovado.push(x); else if (o.status === "Recusado") L.recusado.push(x);
-      else (o.validade < hoje ? L.vencido : L.aberto).push(x); });
+      if (o.status === "Aprovado") L.aprovado.push(x); else (o.validade < hoje ? L.vencido : L.aberto).push(x); });
     Object.values(L).forEach(l => l.sort((a, b) => nomeCid(a.c).localeCompare(nomeCid(b.c))));
     planosDados = { L, orcOk };
     desenharPlanos();
