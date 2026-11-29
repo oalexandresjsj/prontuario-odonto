@@ -333,6 +333,16 @@
   .alerta .rot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none;padding-top:3px}
   .alerta .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{background:#fff;border-radius:20px;padding:4px 11px;font-size:14px;border:1px solid currentColor}
+  .pr-abas{display:flex;gap:2px;overflow-x:auto;margin:14px 0 12px;border-bottom:1px solid var(--borda);scrollbar-width:thin}
+  .pr-abas button{flex:none;background:transparent;color:var(--suave);border-radius:0;padding:12px 16px;font-size:14px;font-weight:500;
+    border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .pr-abas button:hover{background:transparent;color:var(--texto)}
+  .pr-abas button.on{color:var(--terracota);border-bottom-color:var(--terracota);font-weight:600}
+  #pr_corpo .fr-grade{margin-top:0}
+  .pr-dado{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px solid var(--borda)}
+  .pr-dado:first-of-type{border-top:0}
+  .pr-dado span{font-size:12px;color:var(--suave)} .pr-dado b{font-size:14px;font-weight:500}
+  .pr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
   .fr-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
   .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(31,42,46,.04)}
   .bloco h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--verde);display:flex;align-items:center;font-weight:700}
@@ -1562,7 +1572,7 @@
         <div class="agm-id"><h3 class="agm-nome" title="${esc(nome)}">${esc(nome)}</h3>
           ${tel ? `<button class="agm-tel" id="agmTel" title="Copiar telefone">${esc(fmtTel(tel))}${IC_AG.copiar}</button>` : `<span class="agm-semtel">Sem telefone</span>`}</div>
         <button class="agm-x" onclick="fecharModal()" title="Fechar">${SVG('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
-      <div class="agm-lin agm-clica" id="agFicha"><span class="agm-ico">${IC_AG.pessoa}</span><b class="agm-pront">Prontuário</b></div>
+      ${podeAba("cidadaos") ? `<div class="agm-lin agm-clica" id="agFicha"><span class="agm-ico">${IC_AG.pessoa}</span><b class="agm-pront">Prontuário</b></div>` : ""}
       <div class="agm-obs${a.observacao ? "" : " vazia"}" id="agmObs" title="Clique para editar"><span class="agm-ico">${IC_AG.nota}</span>
         <div class="agm-obs-txt">${a.observacao ? `<b>Observações:</b> ${esc(a.observacao)}` : "Nada anotado"}</div></div>
       ${podeAtender ? `<button class="verde agm-atender" id="agAtender">${a.status === "Em atendimento" ? "Abrir atendimento" : "Atender"}</button>` : ""}
@@ -1623,7 +1633,7 @@
     };
     if ($("agmTel")) $("agmTel").onclick = async () => aviso(await copiarTexto(soDigitos(tel)) ? "Telefone copiado." : "Não consegui copiar o telefone.");
     if ($("agAtender")) $("agAtender").onclick = () => atenderAgendamento(a);
-    $("agFicha").onclick = () => { fecharModal(); irProntuario(a.cidadao_id, { aba: "agenda", rotulo: "Agenda", depois: carregarAgenda }); };
+    if ($("agFicha")) $("agFicha").onclick = () => { fecharModal(); irProntuario(a.cidadao_id, { aba: "agenda", rotulo: "Agenda", depois: carregarAgenda }); };
     $("agmZap").onclick = async () => {
       await zapConsulta(a);
       if (a.status === "Agendado"){   // mandou a mensagem: passa para "Avisado"
@@ -2199,113 +2209,193 @@
   const quando = ts => { const d = new Date(ts);
     return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); };
 
-  async function abrirProntuario(id){
+  // ---- Prontuário: cabeçalho do paciente + abas (cada aba só aparece para quem tem acesso) ----
+  let prontuarioAba = "geral";
+  const ABAS_PRONT = [
+    ["geral", "Visão geral", () => true],
+    ["odonto", "Odontograma", () => pode("prontuario")],
+    ["atend", "Atendimentos", () => pode("prontuario")],
+    ["docs", "Documentos", () => pode("prontuario")],
+    ["orc", "Orçamentos", () => pode("financeiro")],
+    ["pag", "Pagamentos", () => pode("financeiro")],
+    ["ag", "Agendamentos", () => pode("agenda") || pode("pacientes")]
+  ];
+  async function abrirProntuario(id, aba){
+    if (aba) prontuarioAba = aba; else if (id !== prontuarioId) prontuarioAba = "geral";
+    if (!ABAS_PRONT.find(x => x[0] === prontuarioAba)?.[2]()) prontuarioAba = "geral";
     prontuarioId = id;
     await financasPronto;
     secaoCid("secProntuario");
-    $("secProntuario").innerHTML = '<div class="vazio">Carregando prontuário...</div>';
-    window.scrollTo(0, 0);
-
-    const [cid, ale, pro, med, esc_, ate, prox] = await Promise.all([
+    if (!$("pr_corpo") || $("secProntuario").dataset.cid !== id){
+      $("secProntuario").innerHTML = '<div class="vazio">Carregando prontuário...</div>';
+      window.scrollTo(0, 0);
+    }
+    const [cid, ale, pro, med] = await Promise.all([
       sb.from("cidadaos").select("*").eq("id", id).single(),
       sb.from("alergias").select("id, substancia, categoria, criticidade, reacao").eq("cidadao_id", id).eq("ativo", true).order("criticidade"),
       sb.from("problemas").select("id, descricao, codigo, atencao, situacao, inicio").eq("cidadao_id", id).neq("situacao", "Resolvido").order("criado_em"),
-      sb.from("medicamentos_uso").select("id, nome, posologia, atencao").eq("cidadao_id", id).eq("ativo", true).order("criado_em"),
-      sb.from("escutas_iniciais").select("*, profissionais(nome)").eq("cidadao_id", id).order("realizada_em", { ascending:false }).limit(10),
-      sb.from("atendimentos").select("id, inicio, fim, tipo_atendimento, tipo_consulta, avaliacao, plano, conduta, condutas, profissionais(nome)")
-        .eq("cidadao_id", id).eq("status", "Finalizado").order("inicio", { ascending:false }).limit(10),
-      sb.from("agendamentos").select("data, hora, tipo, status, profissional_id").eq("cidadao_id", id).gte("data", hojeISO())
-        .in("status", ["Agendado","Avisado","Confirmado"]).order("data").order("hora").limit(5)
+      sb.from("medicamentos_uso").select("id, nome, posologia, atencao").eq("cidadao_id", id).eq("ativo", true).order("criado_em")
     ]);
     if (prontuarioId !== id) return;
-    const erro = [cid, ale, pro, med, esc_, ate, prox].find(r => r.error);
+    const erro = [cid, ale, pro, med].find(r => r.error);
     if (erro){ $("secProntuario").innerHTML = `<div class="vazio">Erro: ${esc(erro.error.message)}</div>`; return; }
+    const c = cid.data, saude = { alergias: ale.data, problemas: pro.data, meds: med.data };
+    const [alertaAlergia, alertaAtencao] = htmlAlertas(saude.alergias, saude.problemas, saude.meds);
+    const abas = ABAS_PRONT.filter(x => x[2]());
 
-    const c = cid.data, alergias = ale.data, problemas = pro.data, meds = med.data, escutas = esc_.data;
-    const ult = escutas[0];
-
-    const [alertaAlergia, alertaAtencao] = htmlAlertas(alergias, problemas, meds);
-
-    // ---- sinais vitais ----
-    const v = (rot, val, un = "") => `<div>${rot}<b>${val ?? "–"}${val != null && un ? " " + un : ""}</b></div>`;
-    let imc = null;
-    if (ult?.peso_kg && ult?.altura_cm) imc = (ult.peso_kg / Math.pow(ult.altura_cm/100, 2)).toFixed(1).replace(".", ",");
-    const blocoVitais = ult ? `<div class="vitais">
-        ${v("Pressão", ult.pa_sistolica ? ult.pa_sistolica + "/" + ult.pa_diastolica : null, "")}
-        ${v("Freq. card.", ult.freq_cardiaca, "bpm")}
-        ${v("Temp.", ult.temperatura != null ? String(ult.temperatura).replace(".", ",") : null, "°C")}
-        ${v("Saturação", ult.saturacao, "%")}
-        ${v("Glicemia", ult.glicemia, "mg/dL")}
-        ${v("IMC", imc)}
-      </div><div class="nada" style="margin-top:6px">Aferido em ${quando(ult.realizada_em)}</div>`
-      : '<div class="nada">Nenhuma escuta inicial registrada.</div>';
-
-    // ---- histórico ----
-    const hist = [
-      ...escutas.map(e => ({ t: e.realizada_em, titulo: "Escuta inicial · " + e.motivo,
-          sub: `Risco ${e.risco} · ${e.desfecho}${e.profissionais ? " · " + e.profissionais.nome : ""}${e.descricao ? " · " + e.descricao : ""}`,
-          risco: e.risco })),
-      ...ate.data.map(a => ({ t: a.fim || a.inicio, titulo: "Atendimento odontológico · " + (a.tipo_consulta || a.tipo_atendimento),
-          sub: [a.avaliacao ? "A: " + a.avaliacao : "", a.plano ? "P: " + a.plano : "", condutasDe(a).join(", "), a.profissionais?.nome || ""].filter(Boolean).join(" · ") }))
-    ].sort((a,b) => b.t.localeCompare(a.t)).slice(0, 10);
-
-    const linha = (conteudo, tipo, idItem) => `<div class="linha"><div class="grow">${conteudo}</div>
-      <button class="x" title="Remover" data-tipo="${tipo}" data-id="${idItem}">×</button></div>`;
-
+    $("secProntuario").dataset.cid = id;
     $("secProntuario").innerHTML = `
       <div class="barra"><h2>Prontuário</h2>
-        <button class="sec" id="fr_agendar">Agendar</button>
+        ${pode("agenda") ? `<button class="sec" id="fr_agendar">Agendar</button>` : ""}
         <button class="sec" onclick="abrirForm('${c.id}')">Editar cadastro</button>
         <button class="sec" onclick="voltarDoProntuario()">${voltarPara ? "← Voltar para " + esc(voltarPara.rotulo) : "← Voltar para Pacientes"}</button></div>
-
       <div class="fr-topo">
         <div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
         <div class="quem"><b>${esc(nomeCid(c))}</b>
           ${c.nome_social ? `<span>Nome civil: ${esc(c.nome)}</span>` : ""}
-          <span>${esc(idade(c.data_nascimento))} · ${dataBR(c.data_nascimento)} · ${esc(c.sexo || "")}</span>
-          <span>${[c.cpf ? "CPF " + fmtCPF(c.cpf) : "", c.cns ? "CNS " + c.cns : "", c.telefone || ""].filter(Boolean).map(esc).join(" · ") || "Sem documentos cadastrados"}</span>
+          <span>${[idade(c.data_nascimento), dataBR(c.data_nascimento), c.sexo].filter(Boolean).map(esc).join(" · ")}</span>
           ${htmlPagamentoPaciente(c)}</div>
       </div>
       ${alertaAlergia}${alertaAtencao}
+      <nav class="pr-abas">${abas.map(([k, t]) => `<button data-pra="${k}" class="${k === prontuarioAba ? "on" : ""}">${t}</button>`).join("")}</nav>
+      <div id="pr_corpo"><div class="vazio">Carregando...</div></div>`;
+    $("secProntuario").querySelectorAll("[data-pra]").forEach(b => b.onclick = () => abrirProntuario(id, b.dataset.pra));
+    if ($("fr_agendar")) $("fr_agendar").onclick = () => agendarPaciente(c);
+    await ({ geral: prGeral, odonto: prOdonto, atend: prAtendimentos, docs: prDocumentos, orc: prOrcamentos, pag: prPagamentos, ag: prAgendamentos })[prontuarioAba](c, saude);
+  }
+  const prCorpo = html => { const el = $("pr_corpo"); if (el) el.innerHTML = html; return el; };
+  const nomeColega = pid => colegas.find(x => x.id === pid)?.nome || "";
 
-      <div class="fr-grade">
+  // Visão geral: consultas marcadas, cuidados de saúde, sinais vitais e dados do cadastro
+  async function prGeral(c, saude){
+    const [prox, escR] = await Promise.all([
+      pode("agenda") || pode("pacientes") ? sb.from("agendamentos").select("data, hora, tipo, status, profissional_id").eq("cidadao_id", c.id).gte("data", hojeISO())
+        .in("status", ["Agendado", "Avisado", "Confirmado"]).order("data").order("hora").limit(5) : { data: [] },
+      pode("prontuario") ? sb.from("escutas_iniciais").select("*").eq("cidadao_id", c.id).order("realizada_em", { ascending: false }).limit(1) : { data: [] }
+    ]);
+    if (prontuarioId !== c.id) return;
+    const ult = escR.data?.[0];
+    const v = (rot, val, un = "") => `<div>${rot}<b>${val ?? "–"}${val != null && un ? " " + un : ""}</b></div>`;
+    const imc = ult?.peso_kg && ult?.altura_cm ? (ult.peso_kg / Math.pow(ult.altura_cm / 100, 2)).toFixed(1).replace(".", ",") : null;
+    const linha = (conteudo, tipo, idItem) => `<div class="linha"><div class="grow">${conteudo}</div>
+      <button class="x" title="Remover" data-tipo="${tipo}" data-id="${idItem}">×</button></div>`;
+    const end = [[c.logradouro, c.numero].filter(Boolean).join(", "), c.bairro, [c.municipio, c.uf].filter(Boolean).join("/")].filter(Boolean).join(" · ");
+    const dado = (r, t) => t ? `<div class="pr-dado"><span>${r}</span><b>${esc(t)}</b></div>` : "";
+    prCorpo(`<div class="fr-grade">
         <div class="bloco"><h4><span>Próximas consultas</span></h4>
-          ${prox.data.length ? prox.data.map(a => `<div class="linha"><div class="grow"><b>${dataBR(a.data)} · ${horaHM(a.hora)}</b>
-            <small>${esc(a.tipo)}${colegas.find(x => x.id === a.profissional_id) ? " · " + esc(colegas.find(x => x.id === a.profissional_id).nome) : ""}</small></div>
-            <span class="st ${classeStatus(a.status)}">${esc(a.status)}</span></div>`).join("") : '<div class="nada">Nenhuma consulta marcada.</div>'}</div>
-
-        <div class="bloco"><h4><span>Últimos sinais vitais</span></h4>${blocoVitais}</div>
-
+          ${(prox.data || []).length ? prox.data.map(a => `<div class="linha"><div class="grow"><b>${dataBR(a.data)} · ${horaHM(a.hora)}</b>
+            <small>${esc([a.tipo, nomeColega(a.profissional_id)].filter(Boolean).join(" · "))}</small></div>
+            <span class="st ${classeStatus(a.status)}">${esc(rotuloAg(a.status))}</span></div>`).join("") : '<div class="nada">Nenhuma consulta marcada.</div>'}</div>
+        <div class="bloco"><h4><span>Dados do cadastro</span></h4>
+          ${dado("CPF", c.cpf ? fmtCPF(c.cpf) : "")}${dado("Telefone", c.telefone)}${dado("E-mail", c.email)}${dado("Endereço", end)}
+          ${!c.cpf && !c.telefone && !c.email && !end ? '<div class="nada">Sem dados de contato.</div>' : ""}</div>
         <div class="bloco"><h4><span>Alergias</span><button onclick="addAlergia()">+ Adicionar</button></h4>
-          ${alergias.length ? alergias.map(a => linha(`<b>${esc(a.substancia)}</b>
+          ${saude.alergias.length ? saude.alergias.map(a => linha(`<b>${esc(a.substancia)}</b>
             <small>${esc(a.categoria)} · criticidade ${esc(a.criticidade.toLowerCase())}${a.reacao ? " · " + esc(a.reacao) : ""}</small>`, "alergia", a.id)).join("")
             : '<div class="nada">Nenhuma registrada.</div>'}</div>
-
         <div class="bloco"><h4><span>Problemas e condições</span><button onclick="addProblema()">+ Adicionar</button></h4>
-          ${problemas.length ? problemas.map(p => linha(`<b>${p.atencao ? "● " : ""}${esc(p.descricao)}</b>
+          ${saude.problemas.length ? saude.problemas.map(p => linha(`<b>${p.atencao ? "● " : ""}${esc(p.descricao)}</b>
             <small>${esc(p.situacao)}${p.codigo ? " · " + esc(p.codigo) : ""}${p.inicio ? " · desde " + dataBR(p.inicio) : ""}</small>`, "problema", p.id)).join("")
             : '<div class="nada">Nenhum registrado.</div>'}</div>
-
         <div class="bloco"><h4><span>Medicamentos em uso</span><button onclick="addMedicamento()">+ Adicionar</button></h4>
-          ${meds.length ? meds.map(m => linha(`<b>${m.atencao ? "● " : ""}${esc(m.nome)}</b>
+          ${saude.meds.length ? saude.meds.map(m => linha(`<b>${m.atencao ? "● " : ""}${esc(m.nome)}</b>
             ${m.posologia ? `<small>${esc(m.posologia)}</small>` : ""}`, "medicamento", m.id)).join("")
             : '<div class="nada">Nenhum registrado.</div>'}</div>
+        ${pode("prontuario") && ult ? `<div class="bloco"><h4><span>Últimos sinais vitais</span></h4><div class="vitais">
+            ${v("Pressão", ult.pa_sistolica ? ult.pa_sistolica + "/" + ult.pa_diastolica : null)}${v("Freq. card.", ult.freq_cardiaca, "bpm")}
+            ${v("Temp.", ult.temperatura != null ? String(ult.temperatura).replace(".", ",") : null, "°C")}${v("Saturação", ult.saturacao, "%")}
+            ${v("Glicemia", ult.glicemia, "mg/dL")}${v("IMC", imc)}</div>
+          <div class="nada" style="margin-top:6px">Aferido em ${quando(ult.realizada_em)}</div></div>` : ""}
+      </div>`)?.querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
+  }
 
-        <div class="bloco" style="grid-column:1/-1"><h4><span>Odontograma</span>
-          <button id="fr_plano">Plano e orçamento</button></h4><div id="fr_odo"></div></div>
-
-        <div class="bloco" style="grid-column:1/-1"><h4><span>Últimos atendimentos</span></h4>
-          ${hist.length ? hist.map(h => `<div class="linha">
-            ${h.risco ? `<span class="risco r-${h.risco.replace(/\s+/g,"-")}" style="width:10px;height:10px;padding:0"></span>` : '<span style="width:10px"></span>'}
-            <div class="grow"><b>${esc(h.titulo)}</b><small>${quando(h.t)} · ${esc(h.sub)}</small></div></div>`).join("")
-            : '<div class="nada">Nenhum atendimento ainda.</div>'}</div>
-      </div>`;
-
-    $("secProntuario").querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
+  // Odontograma (só para ver; edita no atendimento ou no plano)
+  async function prOdonto(c){
+    prCorpo(`<div class="bloco">${pode("financeiro") ? `<h4><span></span><button id="fr_plano">Plano e orçamento</button></h4>` : ""}<div id="fr_odo"></div></div>`);
     montarOdontograma($("fr_odo"), c.id, { editavel: false, resumo: true, dataNasc: c.data_nascimento });
-    // plano de tratamento e orçamento: tela própria, para qualquer paciente
-    $("fr_agendar").onclick = () => agendarPaciente(c);
-    $("fr_plano").onclick = () => abrirPlanoPaciente(c.id, () => { abrirAba("cidadaos", false); abrirProntuario(c.id); });
+    if ($("fr_plano")) $("fr_plano").onclick = () => abrirPlanoPaciente(c.id, () => { abrirAba("cidadaos", false); abrirProntuario(c.id, "odonto"); });
+  }
+
+  // Atendimentos e escutas, do mais novo para o mais antigo
+  async function prAtendimentos(c){
+    const [esc_, ate] = await Promise.all([
+      sb.from("escutas_iniciais").select("*, profissionais(nome)").eq("cidadao_id", c.id).order("realizada_em", { ascending: false }).limit(30),
+      sb.from("atendimentos").select("id, inicio, fim, tipo_atendimento, tipo_consulta, avaliacao, plano, conduta, condutas, profissionais(nome)")
+        .eq("cidadao_id", c.id).eq("status", "Finalizado").order("inicio", { ascending: false }).limit(30)
+    ]);
+    if (prontuarioId !== c.id) return;
+    const erro = esc_.error || ate.error; if (erro) return prCorpo(`<div class="vazio">Erro: ${esc(erro.message)}</div>`);
+    const hist = [
+      ...esc_.data.map(e => ({ t: e.realizada_em, titulo: "Escuta inicial · " + e.motivo, risco: e.risco,
+        sub: `Risco ${e.risco} · ${e.desfecho}${e.profissionais ? " · " + e.profissionais.nome : ""}${e.descricao ? " · " + e.descricao : ""}` })),
+      ...ate.data.map(a => ({ t: a.fim || a.inicio, titulo: "Atendimento odontológico · " + (a.tipo_consulta || a.tipo_atendimento),
+        sub: [a.avaliacao ? "A: " + a.avaliacao : "", a.plano ? "P: " + a.plano : "", condutasDe(a).join(", "), a.profissionais?.nome || ""].filter(Boolean).join(" · ") }))
+    ].sort((x, y) => y.t.localeCompare(x.t));
+    prCorpo(`<div class="bloco">${hist.length ? hist.map(h => `<div class="linha">
+        ${h.risco ? `<span class="risco r-${h.risco.replace(/\s+/g, "-")}" style="width:10px;height:10px;padding:0"></span>` : ""}
+        <div class="grow"><b>${esc(h.titulo)}</b><small>${quando(h.t)} · ${esc(h.sub)}</small></div></div>`).join("")
+      : '<div class="nada">Nenhum atendimento ainda.</div>'}</div>`);
+  }
+
+  // Receitas, atestados, exames e encaminhamentos (reimprimir)
+  async function prDocumentos(c){
+    const [rx, dc] = await Promise.all([
+      sb.from("prescricoes").select("*").eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(50),
+      sb.from("documentos_clinicos").select("*").eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(50)
+    ]);
+    if (prontuarioId !== c.id) return;
+    const erro = rx.error || dc.error; if (erro) return prCorpo(`<div class="vazio">Erro: ${esc(erro.message)}</div>`);
+    const resumo = d => d.tipo === "Exame" ? (d.dados?.itens || []).join(" · ")
+      : d.tipo === "Atestado" ? `${d.dados?.modelo || ""}${d.dados?.dias ? " · " + d.dados.dias + " dia(s)" : ""}`
+      : [d.dados?.destino, d.dados?.prioridade].filter(Boolean).join(" · ");
+    const lista = [...rx.data.map(r => ({ k: "rx", d: r, t: r.criado_em, tit: "Receita", sub: r.itens.map(i => i.nome).join(" · ") })),
+                   ...dc.data.map(d => ({ k: "doc", d, t: d.criado_em, tit: d.tipo, sub: resumo(d) }))].sort((x, y) => y.t.localeCompare(x.t));
+    const el = prCorpo(`<div class="bloco">${lista.length ? lista.map((x, i) => `<div class="linha"><div class="grow"><b>${esc(x.tit)}</b>
+        <small>${new Date(x.t).toLocaleDateString("pt-BR")}${nomeColega(x.d.profissional_id) ? " · " + esc(nomeColega(x.d.profissional_id)) : ""}${x.sub ? " · " + esc(x.sub) : ""}</small></div>
+        <button class="sec mini" data-pdoc="${i}">Imprimir</button></div>`).join("") : '<div class="nada">Nenhum documento emitido.</div>'}</div>`);
+    el?.querySelectorAll("[data-pdoc]").forEach(b => b.onclick = () => { const x = lista[+b.dataset.pdoc]; x.k === "rx" ? imprimirReceita(x.d) : imprimirDocumento(x.d); });
+  }
+
+  // Orçamentos do paciente (abrir o plano para montar um novo)
+  async function prOrcamentos(c){
+    prCorpo(`<div class="bloco"><h4><span></span><button id="pr_plano">Plano e orçamento</button></h4>
+      <div data-orc-cid="${c.id}"><div class="nada">Carregando...</div></div></div>`);
+    $("pr_plano").onclick = () => abrirPlanoPaciente(c.id, () => { abrirAba("cidadaos", false); abrirProntuario(c.id, "orc"); });
+    carregarOrcamentos(c.id);
+  }
+
+  // Pagamentos: por enquanto, os tratamentos fechados (contratos)
+  async function prPagamentos(c){
+    const { data, error } = await sb.from("orcamentos").select("id, numero, status, total, entrada, decidido_em, criado_em, itens")
+      .eq("cidadao_id", c.id).eq("status", "Aprovado").order("decidido_em", { ascending: false });
+    if (prontuarioId !== c.id) return;
+    if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
+    const total = data.reduce((s, o) => s + (+o.total || 0), 0), entrada = data.reduce((s, o) => s + (+o.entrada || 0), 0);
+    prCorpo(`${data.length ? `<div class="kpis pr-kpis">
+        <div class="kpi" style="--c:var(--azul)"><span>Tratamentos fechados</span><b>${fmtR(total)}</b></div>
+        <div class="kpi" style="--c:var(--ok)"><span>Entradas combinadas</span><b>${fmtR(entrada)}</b></div></div>` : ""}
+      <div class="bloco" style="margin-top:12px">${data.length ? data.map(o => `<div class="linha"><div class="grow">
+          <a class="orc-nome" href="#" data-ppdf="${o.id}">Orçamento ${nOrc(o.numero)} · ${fmtR(o.total)}</a>
+          <small>Fechado em ${new Date(o.decidido_em || o.criado_em).toLocaleDateString("pt-BR")} · ${(o.itens || []).length} procedimento(s)${o.entrada > 0 ? " · entrada " + fmtR(o.entrada) : ""}</small></div></div>`).join("")
+        : '<div class="nada">Nenhum tratamento fechado.</div>'}</div>`)
+      ?.querySelectorAll("[data-ppdf]").forEach(a => a.onclick = async e => { e.preventDefault();
+        const { data: o } = await sb.from("orcamentos").select("*").eq("id", a.dataset.ppdf).single(); if (o) imprimirOrcamento(o); });
+  }
+
+  // Agendamentos: futuros e passados, com as faltas
+  async function prAgendamentos(c){
+    const { data, error } = await sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, profissional_id")
+      .eq("cidadao_id", c.id).order("data", { ascending: false }).order("hora", { ascending: false }).limit(100);
+    if (prontuarioId !== c.id) return;
+    if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
+    const hoje = hojeISO(), fut = data.filter(a => a.data >= hoje).reverse(), pas = data.filter(a => a.data < hoje);
+    const faltas = data.filter(a => a.status === "Faltou").length;
+    const item = a => `<div class="linha"><div class="grow"><b>${DIAS_CURTO[diaSemana(a.data)]} ${dataBR(a.data)} · ${horaHM(a.hora)}</b>
+      <small>${esc([a.tipo, nomeColega(a.profissional_id)].filter(Boolean).join(" · "))}</small></div>
+      <span class="st ${classeStatus(a.status)}">${esc(a.status === "Cancelado" ? "Desmarcado" : rotuloAg(a.status))}</span></div>`;
+    prCorpo(`<div class="fr-grade">
+      <div class="bloco"><h4><span>Próximas</span></h4>${fut.length ? fut.map(item).join("") : '<div class="nada">Nenhuma consulta marcada.</div>'}</div>
+      <div class="bloco"><h4><span>Anteriores${faltas ? ` · ${faltas} falta${faltas === 1 ? "" : "s"}` : ""}</span></h4>${pas.length ? pas.map(item).join("") : '<div class="nada">Nenhuma consulta anterior.</div>'}</div></div>`);
   }
 
   async function removerItem(tipo, id){
