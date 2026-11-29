@@ -261,6 +261,21 @@
   .tab-cfg tr.inativo td{opacity:.5}
   .fin-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
   .fin-barra .grow{flex:1}
+  .preco-proc{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--verde)}
+  .preco-proc.sem{color:#b3261e;font-weight:600}
+  .sel-pag{width:auto;padding:3px 6px;font-size:12px;border-radius:6px;max-width:130px}
+  .pag-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--salvia);color:var(--verde);white-space:nowrap}
+  .totais-plano{margin-top:8px;border:1px solid var(--borda);border-radius:10px;background:#F7F4EE;padding:10px 12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .totais-plano div{font-size:12px;color:var(--suave)}
+  .totais-plano b{display:block;font-size:18px;color:var(--texto);font-variant-numeric:tabular-nums}
+  .totais-plano .principal b{font-size:22px;color:var(--verde)}
+  .totais-plano .aviso b{color:#b3261e;font-size:14px}
+  .fr-topo .quem .pag-chip{display:inline-block;margin:0 6px 0 0}
+  .plano-pag{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--suave);margin:2px 0 6px}
+  .plano-pag b{color:var(--texto)}
+  .link-sutil{background:none;border:0;padding:0;color:var(--suave);font-size:12px;font-weight:500;text-decoration:underline;cursor:pointer}
+  .link-sutil:hover{background:none;color:var(--azul)}
+  .modo-plano{background:var(--salvia);color:var(--verde);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:8px}
 
   /* ---------- FILA ---------- */
   .fila .item{cursor:default;flex-wrap:wrap}
@@ -462,6 +477,7 @@
             <div><label>Município</label><input name="municipio"></div>
             <div><label>UF</label><input name="uf" maxlength="2" style="text-transform:uppercase"></div>
           </div>
+          <div id="formPagamento"></div>
           <h3>Observações</h3>
           <textarea name="observacoes" rows="3"></textarea>
           <div id="msgForm" class="msg"></div>
@@ -573,7 +589,8 @@
     $("btnPedidos").classList.toggle("oculto", !usuario.admin);
     if (usuario.admin){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
     carregarConfigUnidade();
-    catalogo = null; carregarCatalogo();   // procedimentos da unidade (usados no odontograma)
+    catalogo = null; financas = null;
+    financasPronto = Promise.all([carregarCatalogo(), carregarFinancas()]);   // procedimentos e preços (usados no odontograma)
 
     // profissionais da unidade (para agenda e fila)
     const { data } = await sb.from("lotacoes")
@@ -1181,6 +1198,8 @@
 
   const form = $("formCidadao");
   async function abrirForm(id){
+    await financasPronto;
+    $("formPagamento").innerHTML = htmlFormPagamento();   // só aparece se os SQLs do financeiro foram rodados
     form.reset(); $("msgForm").textContent = "";
     editandoId = id || null;
     $("tituloForm").textContent = id ? "Editar cidadão" : "Novo cidadão";
@@ -1193,6 +1212,7 @@
         else el.value = el.name === "cpf" ? fmtCPF(data[el.name]) : (data[el.name] ?? "");
       }
     }
+    mostrarCamposConvenio();
     secaoCid("secForm");
     window.scrollTo(0, 0);
   }
@@ -1213,6 +1233,10 @@
     d.uf  = d.uf ? d.uf.toUpperCase() : null;
     if (d.cpf && d.cpf.length !== 11) return erroForm("O CPF precisa ter 11 números.");
     if (d.cns && d.cns.length !== 15) return erroForm("O Cartão SUS precisa ter 15 números.");
+    if ("pagamento" in d){
+      if (d.pagamento === "Convênio" && !d.convenio_id) return erroForm("Escolha qual é o convênio do paciente.");
+      if (d.pagamento !== "Convênio") d.convenio_id = d.convenio_carteirinha = d.convenio_validade = null;
+    }
     $("btnSalvar").disabled = true;
     const res = editandoId
       ? await sb.from("cidadaos").update(d).eq("id", editandoId)
@@ -1243,6 +1267,7 @@
 
   async function abrirProntuario(id){
     prontuarioId = id;
+    await financasPronto;
     secaoCid("secProntuario");
     $("secProntuario").innerHTML = '<div class="vazio">Carregando folha de rosto...</div>';
     window.scrollTo(0, 0);
@@ -1301,7 +1326,8 @@
         <div class="quem"><b>${esc(nomeCid(c))}</b>
           ${c.nome_social ? `<span>Nome civil: ${esc(c.nome)}</span>` : ""}
           <span>${esc(idade(c.data_nascimento))} · ${dataBR(c.data_nascimento)} · ${esc(c.sexo || "")}</span>
-          <span>${[c.cpf ? "CPF " + fmtCPF(c.cpf) : "", c.cns ? "CNS " + c.cns : "", c.telefone || ""].filter(Boolean).map(esc).join(" · ") || "Sem documentos cadastrados"}</span></div>
+          <span>${[c.cpf ? "CPF " + fmtCPF(c.cpf) : "", c.cns ? "CNS " + c.cns : "", c.telefone || ""].filter(Boolean).map(esc).join(" · ") || "Sem documentos cadastrados"}</span>
+          ${htmlPagamentoPaciente(c)}</div>
       </div>
       ${alertaAlergia}${alertaAtencao}
 
@@ -1323,7 +1349,8 @@
             ${m.posologia ? `<small>${esc(m.posologia)}</small>` : ""}`, "medicamento", m.id)).join("")
             : '<div class="nada">Nenhum registrado.</div>'}</div>
 
-        <div class="bloco" style="grid-column:1/-1"><h4><span>Odontograma</span></h4><div id="fr_odo"></div></div>
+        <div class="bloco" style="grid-column:1/-1"><h4><span>Odontograma e plano de tratamento</span>
+          <button id="fr_plano">Editar plano de tratamento</button></h4><div id="fr_odo"></div></div>
 
         <div class="bloco" style="grid-column:1/-1"><h4><span>Últimos atendimentos</span></h4>
           ${hist.length ? hist.map(h => `<div class="linha">
@@ -1334,6 +1361,14 @@
 
     $("secProntuario").querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
     montarOdontograma($("fr_odo"), c.id, { editavel: false, dataNasc: c.data_nascimento });
+    // plano de tratamento para qualquer paciente, sem precisar estar em atendimento
+    $("fr_plano").onclick = () => {
+      const editando = !!$("fr_odo")._odo?.opts.modoPlano;
+      $("fr_plano").textContent = editando ? "Editar plano de tratamento" : "Concluir edição";
+      $("fr_plano").className = editando ? "" : "verde";
+      montarOdontograma($("fr_odo"), c.id, editando ? { editavel: false, dataNasc: c.data_nascimento }
+        : { editavel: true, modoPlano: true, dataNasc: c.data_nascimento });
+    };
   }
 
   async function removerItem(tipo, id){
@@ -1972,14 +2007,15 @@
   // Monta o odontograma dentro de "el". opts: { editavel, atendimentoId, dataNasc }
   async function montarOdontograma(el, cidadaoId, opts = {}){
     el.innerHTML = '<div class="nada">Carregando odontograma...</div>';
-    await spritePronto;
+    await Promise.all([spritePronto, financasPronto]);
     const [od, pr, ger, hi] = await Promise.all([
       sb.from("odontograma").select("*").eq("cidadao_id", cidadaoId),
-      sb.from("procedimentos_odonto").select("id, dente, faces, procedimento, status, realizado_em, atendimento_id, local, local_detalhe, descricao, dente_antes")
+      sb.from("procedimentos_odonto").select("*")
         .eq("cidadao_id", cidadaoId).neq("status", "Cancelado").order("criado_em"),
       sb.from("odonto_cidadao").select("*").eq("cidadao_id", cidadaoId).maybeSingle(),
-      sb.from("odontograma_historico").select("id, criado_em, dentes, geral").eq("cidadao_id", cidadaoId).order("criado_em", { ascending:false }).limit(30)
-    ]);
+      sb.from("odontograma_historico").select("id, criado_em, dentes, geral").eq("cidadao_id", cidadaoId).order("criado_em", { ascending:false }).limit(30),
+      financas?.convPaciente ? sb.from("cidadaos").select("pagamento, convenio_id, convenio_validade").eq("id", cidadaoId).maybeSingle() : { data: null }
+    ]).then(r => { cidOdo = r[4]?.data || null; return r.slice(0, 4); });
     const erro = [od, pr, ger, hi].find(r => r.error);
     if (erro){ el.innerHTML = `<div class="nada">Erro: ${esc(erro.error.message)}</div>`; return; }
     const anos = anosDe(opts.dataNasc), ant = el._odo;
@@ -1989,6 +2025,11 @@
       hist: hi.data, periodo: ant?.periodo && hi.data.some(h => h.id === ant.periodo) ? ant.periodo : "atual",
       denticao: ant?.denticao || (anos < 6 ? "dec" : anos < 13 ? "mista" : "perm")
     };
+    el._odo.cidadao = cidOdo;
+    if (finOk()){
+      if (ant?.cidadaoId === cidadaoId && pagadorValido(ant?.pagador)){ el._odo.pagador = ant.pagador; el._odo.origemPagador = ant.origemPagador; }
+      else [el._odo.pagador, el._odo.origemPagador] = pagadorPadrao(el._odo);
+    }
     desenharOdontograma(el);
   }
 
@@ -2055,9 +2096,10 @@
     const sugestoes = atual ? sugestoesDoOdontograma(st, pend) : [];
     const hoje = st.opts.atendimentoId ? st.procs.filter(p => p.status === "Realizado" && p.atendimento_id === st.opts.atendimentoId) : [];
     const linhaProc = p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
-        <small>${esc(textoLocal(p))}${p.realizado_em ? " · " + new Date(p.realizado_em).toLocaleDateString("pt-BR") : ""}${p.descricao ? " · " + esc(p.descricao) : ""}</small></div>
+        <small>${esc(textoLocal(p))}${(p.quantidade || 1) > 1 ? " · " + p.quantidade + "×" : ""}${p.realizado_em ? " · " + new Date(p.realizado_em).toLocaleDateString("pt-BR") : ""}${p.descricao ? " · " + esc(p.descricao) : ""}</small></div>
+        ${finOk() ? (p.pagador && chavePagador(p) !== st.pagador ? `<span class="pag-chip" title="Este item não segue o pagador do plano">${esc(p.pagador)}</span>` : "") + htmlPreco(p) : ""}
         <span class="tag-proc ${p.status}">${p.status}</span>
-        ${ed && p.status === "Planejado" ? `<button class="mini" data-feito="${p.id}">Fazer hoje</button>` : ""}
+        ${ed && p.status === "Planejado" && st.opts.atendimentoId ? `<button class="mini" data-feito="${p.id}">Fazer hoje</button>` : ""}
         ${ed ? `<button class="x" data-cancela="${p.id}" title="Cancelar">×</button>` : ""}</div>`;
     const opPeriodo = `<option value="atual" ${atual ? "selected" : ""}>Atual</option>` +
       st.hist.map(h => `<option value="${h.id}" ${st.periodo === h.id ? "selected" : ""}>${new Date(h.criado_em).toLocaleDateString("pt-BR")}</option>`).join("");
@@ -2071,8 +2113,10 @@
           <button class="sec mini" data-per="1" title="Mais recente">›</button></label>
         <div class="seg">${[["perm","Permanente"],["mista","Mista"],["dec","Decídua"]].map(([k,t]) => `<button data-den="${k}" class="${d === k ? "on" : ""}">${t}</button>`).join("")}</div>
         <span class="grow"></span>
-        ${ed ? `<button class="sec mini" data-geral-proc="1">+ Procedimento (sextante, arcada, outro)</button>` : `<span class="nada">${atual ? "Para editar, abra pelo atendimento" : "Odontograma de " + new Date(snap.criado_em).toLocaleDateString("pt-BR") + " (só leitura)"}</span>`}
+        ${ed ? `<button class="sec mini" data-geral-proc="1">+ Procedimento (sextante, arcada, outro)</button>` : `<span class="nada">${atual ? "Só leitura" : "Odontograma de " + new Date(snap.criado_em).toLocaleDateString("pt-BR") + " (só leitura)"}</span>`}
       </div>
+      ${ed && st.opts.modoPlano ? `<div class="modo-plano">Montando o plano de tratamento. Aqui você marca o odontograma e coloca procedimentos no plano;
+        o que for <b>realizado</b> é registrado dentro do atendimento.</div>` : ""}
       ${ed && st.geral.desfazer ? `<div class="odo-desfazer">Última ação: <b>${esc(st.geral.desfazer.acao)}</b>
         (${new Date(st.geral.desfazer.em).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" })})
         <button class="sec mini" id="odo_desfazer">↶ Desfazer</button></div>` : ""}
@@ -2086,7 +2130,9 @@
         <span><b style="color:#1e63d6">◯</b> Coroa</span><span><b>C</b> cariado · <b>R</b> restaurado · <b>Rc</b> restaurado c/ cárie · <b>H</b> hígido · <b>Si</b> selante indicado</span></div>
       ${hoje.length ? `<h4 style="margin:14px 0 4px;font-size:13px;color:var(--azul)">FEITO NESTE ATENDIMENTO (${hoje.length})</h4><div class="proc-lista">${hoje.map(linhaProc).join("")}</div>` : ""}
       <h4 style="margin:14px 0 4px;font-size:13px;color:#c62828">PLANO DE TRATAMENTO · A FAZER (${pend.length})</h4>
+      ${htmlLinhaPagador(st, ed)}
       <div class="proc-lista">${pend.length ? pend.map(linhaProc).join("") : `<div class="nada">${sugestoes.length ? "Nenhum procedimento colocado no plano ainda." : "Nada pendente."}</div>`}</div>
+      ${htmlTotaisPlano(pend)}
       ${sugestoes.length ? `<h4 style="margin:14px 0 4px;font-size:13px;color:#9a5b00">MARCADO EM VERMELHO NO ODONTOGRAMA, SEM PROCEDIMENTO NO PLANO (${sugestoes.length})</h4>
         <div class="proc-lista">${sugestoes.map((g, i) => `<div class="linha"><div class="grow"><b>Dente ${g.dente} · ${esc(g.motivo)}</b>
           <small>Sugestão: ${esc(g.proc)}${g.faces.length ? " · " + g.faces.map(f => rotuloFace(g.dente, f)).join(", ") : ""}</small></div>
@@ -2105,13 +2151,23 @@
     el.querySelectorAll("[data-feito]").forEach(b => b.onclick = () => realizarPlanejado(el, b.dataset.feito));
     const planejar = async lista => {
       const { error } = await sb.from("procedimentos_odonto").insert(lista.map(g => ({ cidadao_id: st.cidadaoId, unidade_id: unidade.id,
-        dente: g.dente, faces: g.faces, procedimento: g.proc, status: "Planejado", local: "Dente" })));
+        dente: g.dente, faces: g.faces, procedimento: g.proc, status: "Planejado", local: "Dente", ...camposPagador(g.proc, st.pagador) })));
       if (error){ alert("Erro: " + error.message); return; }
       montarOdontograma(el, st.cidadaoId, st.opts);
     };
     el.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => planejar([sugestoes[+b.dataset.sug]]));
     if (el.querySelector("#sug_todas")) el.querySelector("#sug_todas").onclick = () => planejar(sugestoes);
     el.querySelectorAll("[data-cancela]").forEach(b => b.onclick = () => desfazerProcedimento(el, st.procs.find(x => x.id === b.dataset.cancela)));
+    // "trocar" o pagador do plano → recalcula os itens que seguiam o pagador antigo
+    if (el.querySelector("#plano_todos")) el.querySelector("#plano_todos").onchange = async e => {
+      const k = e.target.value, antigo = st.pagador; if (!k) return;
+      const lista = pend.filter(p => !p.pagador || chavePagador(p) === antigo);
+      if (lista.length && !confirm(`Passar o plano para "${nomePagador(k)}"?\nOs valores de ${lista.length} procedimento(s) serão recalculados.`)){ e.target.value = ""; return; }
+      e.target.disabled = true;
+      const rs = await Promise.all(lista.map(p => sb.from("procedimentos_odonto").update(camposPagador(p.procedimento, k, p.quantidade || 1)).eq("id", p.id)));
+      const er = rs.find(r => r.error); if (er) alert("Erro: " + er.error.message);
+      st.pagador = k; st.origemPagador = "escolhido agora"; montarOdontograma(el, st.cidadaoId, st.opts);
+    };
     if (el.querySelector("#odo_desfazer")) el.querySelector("#odo_desfazer").onclick = () => desfazerUltima(el);
     el.querySelectorAll("[data-geral]").forEach(c => c.onchange = async () => {
       const k = c.dataset.geral, antes = { ...st.geral }, novo = { ...st.geral, [k]: c.checked };
@@ -2205,10 +2261,13 @@
       <div class="bloco" style="margin-top:14px;background:#F7F4EE">
         <label style="margin-top:0">Procedimento (evolução odontológica)</label>
         <select id="dg_proc">${listaProcedimentos().filter(p => p[1]).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
+        ${finOk() ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><div id="dg_preco" class="nada"></div>
+          <button type="button" class="link-sutil" id="dg_outro">outro pagador para este item</button>
+          <select id="dg_pag" class="sel-pag oculto">${opcoesPagador().map(([k, t]) => `<option value="${k}" ${k === st.pagador ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : ""}
         <label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional">
         <div class="nada" style="margin-top:6px">Procedimentos por face usam as faces marcadas em <b style="color:#e53935">vermelho</b>; ao realizar, elas ficam <b style="color:#1e63d6">azuis</b>.</div>
         <div class="acoes" style="justify-content:flex-start;margin-top:8px">
-          <button type="button" class="verde mini" id="dg_fazer">Realizado hoje</button>
+          ${st.opts.atendimentoId ? `<button type="button" class="verde mini" id="dg_fazer">Realizado hoje</button>` : ""}
           <button type="button" class="sec mini" id="dg_planejar">Colocar no plano (a fazer)</button></div>
         ${procsDente.length ? `<div style="margin-top:8px">${procsDente.map(p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
           <small>${p.faces.map(f => rotuloFace(n, f)).join(", ") || "dente inteiro"}</small></div>
@@ -2265,6 +2324,11 @@
       reg.estados = [...s]; redesenha();
     });
     const lerRaiz = () => { const t = $("dg_raiz").value; reg.raiz = t ? { tipo: t, tratado: $("dg_raiz_ok").checked } : null; redesenha(); };
+    if (finOk()){
+      const precoAoVivo = () => { $("dg_preco").innerHTML = textoPreco(calcularPreco($("dg_proc").value, $("dg_pag").value)); };
+      $("dg_proc").addEventListener("change", precoAoVivo); $("dg_pag").addEventListener("change", precoAoVivo); precoAoVivo();
+      $("dg_outro").onclick = () => { $("dg_outro").classList.add("oculto"); $("dg_pag").classList.remove("oculto"); $("dg_pag").focus(); };
+    }
     $("dg_raiz").onchange = lerRaiz; $("dg_raiz_ok").onchange = lerRaiz;
 
     const addProc = async status => {
@@ -2274,7 +2338,7 @@
       const faces = cfg[2] ? vermelhas : [];
       const { error } = await sb.from("procedimentos_odonto").insert({
         cidadao_id: st.cidadaoId, unidade_id: unidade.id, dente: n, faces, procedimento: nome, status, local: "Dente",
-        dente_antes: fotoDente(st, n),
+        dente_antes: fotoDente(st, n), ...(finOk() ? camposPagador(nome, $("dg_pag").value) : {}),
         descricao: $("dg_desc").value.trim() || null,
         atendimento_id: status === "Realizado" ? st.opts.atendimentoId : null,
         realizado_em: status === "Realizado" ? new Date().toISOString() : null });
@@ -2285,7 +2349,7 @@
       if (e2) return msg("Erro: " + e2.message);
       fecharModal(); montarOdontograma(el, st.cidadaoId, st.opts);
     };
-    $("dg_fazer").onclick = () => addProc("Realizado");
+    if ($("dg_fazer")) $("dg_fazer").onclick = () => addProc("Realizado");
     $("dg_planejar").onclick = () => addProc("Planejado");
 
     $("dg_salvar").onclick = async () => {
@@ -2306,10 +2370,13 @@
       <div id="pg_det" style="margin-top:8px"></div>
       <label>Procedimentos</label>
       <div class="rapidos" id="pg_lista">${listaProcedimentos().filter(p => !p[1]).map(p => `<button type="button" data-p="${esc(p[0])}">${esc(p[0])}</button>`).join("")}</div>
+      ${finOk() ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><div id="pg_preco" class="nada"></div>
+        <button type="button" class="link-sutil" id="pg_outro">outro pagador para este item</button>
+        <select id="pg_pag" class="sel-pag oculto">${opcoesPagador().map(([k, t]) => `<option value="${k}" ${k === st.pagador ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : ""}
       <label>Descrição da evolução</label><input id="pg_desc" placeholder="Opcional">
       <div id="pg_msg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button>
-        <button class="sec" id="pg_plan">Colocar no plano</button><button class="verde" id="pg_fazer">Realizado hoje</button></div>`, true);
+        <button class="${st.opts.atendimentoId ? "sec" : ""}" id="pg_plan">Colocar no plano</button>${st.opts.atendimentoId ? `<button class="verde" id="pg_fazer">Realizado hoje</button>` : ""}</div>`, true);
     let local = "Boca toda", escolhidos = [];
     const detalhe = () => {
       $("pg_det").innerHTML = local === "Sextante"
@@ -2317,12 +2384,22 @@
         : local === "Arcada" ? `<label class="chk"><input type="checkbox" name="pg_arc" value="Superior"> Superior (maxila)</label><label class="chk"><input type="checkbox" name="pg_arc" value="Inferior"> Inferior (mandíbula)</label>`
         : local === "Outro" ? `<input id="pg_outro" placeholder="Ex.: língua, palato, mucosa jugal, lábio">` : "";
     };
+    // quantidade = nº de sextantes ou arcadas marcados (raspagem em 2 sextantes = 2×)
+    const qtd = () => local === "Sextante" ? Math.max(1, document.querySelectorAll('input[name="pg_sx"]:checked').length)
+      : local === "Arcada" ? Math.max(1, document.querySelectorAll('input[name="pg_arc"]:checked').length) : 1;
+    const precoAoVivo = () => { if (!finOk()) return;
+      if (!escolhidos.length){ $("pg_preco").textContent = "Escolha o procedimento para ver o valor."; return; }
+      const itens = escolhidos.map(p => calcularPreco(p, $("pg_pag").value, qtd()));
+      $("pg_preco").innerHTML = itens.length === 1 ? textoPreco(itens[0]) : textoPreco(somarPrecos(itens)) + ` <small>(${itens.length} procedimentos)</small>`; };
     $("pg_loc").querySelectorAll("button").forEach(b => b.onclick = () => { local = b.dataset.loc;
-      $("pg_loc").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); detalhe(); });
+      $("pg_loc").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); detalhe(); precoAoVivo(); });
     $("pg_lista").querySelectorAll("button").forEach(b => b.onclick = () => {
       const p = b.dataset.p; escolhidos = escolhidos.includes(p) ? escolhidos.filter(x => x !== p) : [...escolhidos, p];
-      b.classList.toggle("on", escolhidos.includes(p)); });
-    detalhe();
+      b.classList.toggle("on", escolhidos.includes(p)); precoAoVivo(); });
+    $("pg_det").addEventListener("change", precoAoVivo);
+    if (finOk()){ $("pg_pag").onchange = precoAoVivo;
+      $("pg_outro").onclick = () => { $("pg_outro").classList.add("oculto"); $("pg_pag").classList.remove("oculto"); $("pg_pag").focus(); }; }
+    detalhe(); precoAoVivo();
     const salvar = async status => {
       const m = t => { $("pg_msg").className = "msg erro"; $("pg_msg").textContent = t; };
       if (!escolhidos.length) return m("Escolha pelo menos um procedimento.");
@@ -2334,11 +2411,12 @@
       const { error } = await sb.from("procedimentos_odonto").insert(escolhidos.map(p => ({
         cidadao_id: st.cidadaoId, unidade_id: unidade.id, procedimento: p, status,
         local: local === "Boca toda" ? "Geral" : local, local_detalhe: det, descricao: $("pg_desc").value.trim() || null,
+        ...(finOk() ? camposPagador(p, $("pg_pag").value, qtd()) : {}),
         atendimento_id: status === "Realizado" ? st.opts.atendimentoId : null, realizado_em: status === "Realizado" ? agora : null })));
       if (error) return m("Erro: " + error.message);
       fecharModal(); montarOdontograma(el, st.cidadaoId, st.opts);
     };
-    $("pg_fazer").onclick = () => salvar("Realizado");
+    if ($("pg_fazer")) $("pg_fazer").onclick = () => salvar("Realizado");
     $("pg_plan").onclick = () => salvar("Planejado");
   }
 
@@ -2809,6 +2887,7 @@
   async function montarConfigFinanceiro(){
     if (!$("cfg_fin")) return;
     const e = await carregarDadosFin();
+    carregarFinancas();
     e ? mostrarErroFin(e) : desenharConfigFin();
   }
 
@@ -3015,8 +3094,139 @@
     $("pr_salvar").disabled = false;
     const e = rs.find(r => r.error)?.error;
     if (e) return msg("Erro: " + e.message);
+    carregarFinancas();
     await desenharPrecos();
     msg("Preços salvos.", true);
+  }
+
+  // ================= FINANCEIRO · ETAPA 3: "QUEM PAGA" E VALORES NO PLANO =================
+  let financas = null;                          // { ok, tabelas, ativas, particular, precos: Map("tabela|procedimento" → preço) }
+  let financasPronto = Promise.resolve(null);
+  let colCid = null, cidOdo = null;   // auxiliares de leitura
+  const finOk = () => !!financas?.ok;
+  const fmtR = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // lê as tabelas e os preços da unidade (uma vez ao entrar e depois de salvar em Configurações)
+  async function carregarFinancas(){
+    const [tab, pre, col] = await Promise.all([
+      sb.from("tabelas_preco").select("id, nome, tipo, ativo").eq("unidade_id", unidade.id),
+      sb.from("precos").select("tabela_id, procedimento_id, valor, coberto").eq("unidade_id", unidade.id),
+      sb.from("procedimentos_odonto").select("pagador").limit(1),    // confere se o modulo13b já foi rodado
+      sb.from("cidadaos").select("pagamento").limit(1)               // confere se o modulo13c já foi rodado
+    ]).then(r => { colCid = r[3]; return r.slice(0, 3); });
+    if (tab.error || pre.error || col.error || !tab.data.length){ financas = { ok: false }; return financas; }
+    const ativas = tab.data.filter(t => t.ativo).sort((a, b) => (a.tipo === "Particular" ? 0 : 1) - (b.tipo === "Particular" ? 0 : 1));
+    financas = { ok: true, tabelas: tab.data, ativas, particular: tab.data.find(t => t.tipo === "Particular"),
+      precos: new Map(pre.data.map(p => [p.tabela_id + "|" + p.procedimento_id, p])), convPaciente: !colCid?.error };
+    return financas;
+  }
+  const opcoesPagador = () => [["SUS", "SUS"], ...financas.ativas.map(t => [t.id, t.nome])];
+  const nomePagador = k => k === "SUS" ? "SUS" : financas.tabelas.find(t => t.id === k)?.nome || "—";
+  const pagadorValido = k => !!k && (k === "SUS" || financas?.ativas?.some(t => t.id === k));
+  const chavePagador = p => p.pagador === "SUS" ? "SUS" : p.tabela_id || "";
+
+  // pagador do plano → [chave, de onde veio]. Ordem: o que o plano já usa · cadastro do paciente · último usado · padrão
+  function pagadorPadrao(st){
+    const conta = {};
+    st.procs.filter(p => p.status === "Planejado" && pagadorValido(chavePagador(p))).forEach(p => conta[chavePagador(p)] = (conta[chavePagador(p)] || 0) + 1);
+    const maisUsado = Object.entries(conta).sort((a, b) => b[1] - a[1])[0];
+    if (maisUsado) return [maisUsado[0], "conforme o plano"];
+    const c = st.cidadao, part = financas.particular;
+    if (c?.pagamento === "SUS") return ["SUS", "conforme o cadastro"];
+    if (c?.pagamento === "Convênio" && pagadorValido(c.convenio_id)) return [c.convenio_id, "conforme o cadastro"];
+    if (c?.pagamento === "Particular" && part?.ativo) return [part.id, "conforme o cadastro"];
+    const ult = [...st.procs].reverse().find(p => p.pagador);
+    if (ult && pagadorValido(chavePagador(ult))) return [chavePagador(ult), "último usado"];
+    return [part?.ativo && [...financas.precos.values()].some(p => p.tabela_id === part.id) ? part.id : "SUS", "padrão — defina no cadastro do paciente"];
+  }
+  // "Plano pelo Odontoprev (conforme o cadastro) · trocar"
+  function htmlLinhaPagador(st, ed){
+    if (!finOk()) return "";
+    const c = st.cidadao, vencida = c?.pagamento === "Convênio" && c.convenio_id === st.pagador && c.convenio_validade && c.convenio_validade < hojeISO();
+    return `<div class="plano-pag">Plano pelo <b>${esc(nomePagador(st.pagador))}</b>${st.origemPagador ? `<small>(${esc(st.origemPagador)})</small>` : ""}
+      ${vencida ? `<b style="color:#b3261e">· carteirinha vencida em ${dataBR(c.convenio_validade)}</b>` : ""}
+      ${ed ? `<select id="plano_todos" class="sel-pag"><option value="">trocar…</option>${opcoesPagador().filter(([k]) => k !== st.pagador)
+        .map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select>` : ""}</div>`;
+  }
+  // campos de atendimento/convênio no cadastro do cidadão
+  function htmlFormPagamento(){
+    if (!finOk() || !financas.convPaciente) return "";
+    const convs = financas.ativas.filter(t => t.tipo === "Convênio");
+    return `<h3>Atendimento e convênio</h3>
+      <div class="grade">
+        <div><label>Como é atendido</label><select name="pagamento" id="fp_pag" onchange="mostrarCamposConvenio()">
+          <option value="">Não definido</option><option>SUS</option><option>Particular</option><option>Convênio</option></select></div>
+        <div class="fp-conv"><label class="obrig">Convênio</label><select name="convenio_id"><option value=""></option>
+          ${convs.map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join("")}</select></div>
+        <div class="fp-conv"><label>Nº da carteirinha</label><input name="convenio_carteirinha"></div>
+        <div class="fp-conv"><label>Validade da carteirinha</label><input name="convenio_validade" type="date"></div>
+      </div>`;
+  }
+  function mostrarCamposConvenio(){
+    const conv = $("fp_pag")?.value === "Convênio";
+    document.querySelectorAll("#formPagamento .fp-conv").forEach(d => d.classList.toggle("oculto", !conv));
+  }
+  // selo na folha de rosto: "Odontoprev · cart. 123 · válida até 10/12/2027"
+  function htmlPagamentoPaciente(c){
+    if (!c.pagamento) return "";
+    if (c.pagamento !== "Convênio") return `<span style="margin-top:6px"><span class="pag-chip">${esc(c.pagamento)}</span></span>`;
+    const t = financas?.tabelas?.find(x => x.id === c.convenio_id), venc = c.convenio_validade && c.convenio_validade < hojeISO();
+    return `<span style="margin-top:6px"><span class="pag-chip">${esc(t?.nome || "Convênio")}</span>${c.convenio_carteirinha ? "cart. " + esc(c.convenio_carteirinha) : ""}${c.convenio_validade
+      ? (venc ? ` <b style="color:#b3261e">· carteirinha vencida em ${dataBR(c.convenio_validade)}</b>` : " · válida até " + dataBR(c.convenio_validade)) : ""}</span>`;
+  }
+
+  // quanto custa um procedimento para um pagador
+  function calcularPreco(nomeProc, k, qtd = 1){
+    const r = { pagador: nomePagador(k), tabela_id: k === "SUS" ? null : k, quantidade: qtd, valor_paciente: 0, valor_convenio: 0, coberto: null };
+    if (k === "SUS") return r;
+    const proc = catalogo?.find(p => p.nome === nomeProc), t = financas.tabelas.find(x => x.id === k);
+    const preco = id => proc ? financas.precos.get(id + "|" + proc.id) : null;
+    const part = financas.particular ? preco(financas.particular.id) : null;
+    const particular = part ? Math.round(part.valor * qtd * 100) / 100 : null;   // null = sem preço cadastrado
+    if (!t || t.tipo === "Particular"){ r.valor_paciente = particular; return r; }
+    const c = preco(t.id);
+    if (c?.coberto){ r.coberto = true; r.valor_convenio = Math.round(c.valor * qtd * 100) / 100; }
+    else { r.coberto = false; r.valor_paciente = particular; }   // convênio não cobre → paciente paga o Particular
+    return r;
+  }
+  const camposPagador = (nomeProc, k, qtd = 1) => finOk() && k ? calcularPreco(nomeProc, k, qtd) : {};
+  const somarPrecos = l => l.reduce((a, x) => ({ ...x, valor_paciente: a.valor_paciente == null || x.valor_paciente == null ? null : a.valor_paciente + x.valor_paciente,
+    valor_convenio: a.valor_convenio + (x.valor_convenio || 0), coberto: a.coberto || x.coberto }), { valor_paciente: 0, valor_convenio: 0, coberto: false });
+
+  // texto do preço (usado nas janelas, enquanto escolhe)
+  function textoPreco(r){
+    if (r.pagador === "SUS") return "<b>SUS</b> · sem cobrança";
+    if (r.coberto) return `<b style="color:var(--verde)">Coberto pelo ${esc(r.pagador)}</b> · paciente não paga${r.valor_convenio ? " · convênio paga " + fmtR(r.valor_convenio) : ""}`;
+    const pre = r.coberto === false ? `<b style="color:#9a5b00">${esc(r.pagador)} não cobre</b> · ` : "";
+    return r.valor_paciente == null ? pre + `<b style="color:#b3261e">Sem preço Particular</b> · cadastre em Configurações`
+      : pre + `Paciente paga <b style="color:var(--verde)">${fmtR(r.valor_paciente)}</b>`;
+  }
+  // valor ao lado de cada item do plano
+  function htmlPreco(p){
+    if (!p.pagador) return `<span class="preco-proc sem" title="Escolha quem paga">—</span>`;
+    if (p.pagador === "SUS") return `<span class="preco-proc" style="color:var(--suave)">R$ 0,00</span>`;
+    if (p.coberto) return `<span class="preco-proc" title="Convênio paga ${fmtR(p.valor_convenio)}">coberto</span>`;
+    if (p.valor_paciente == null) return `<span class="preco-proc sem" title="Cadastre o preço em Configurações → Particular">sem preço</span>`;
+    return `<span class="preco-proc" ${p.coberto === false ? `title="${esc(p.pagador)} não cobre: paciente paga o Particular"` : ""}>${p.coberto === false ? "não coberto · " : ""}${fmtR(p.valor_paciente)}</span>`;
+  }
+  // totais do plano: quanto o paciente paga, o que cada convênio cobre, itens SUS e pendências
+  function htmlTotaisPlano(pend){
+    if (!finOk() || !pend.length) return "";
+    let paciente = 0, sus = 0, semPreco = 0, semPagador = 0;
+    const conv = {};
+    pend.forEach(p => {
+      if (!p.pagador) return semPagador++;
+      if (p.pagador === "SUS") return sus++;
+      if (p.coberto){ const c = conv[p.pagador] || (conv[p.pagador] = { n: 0, v: 0 }); c.n++; c.v += Number(p.valor_convenio || 0); return; }
+      if (p.valor_paciente == null) semPreco++; else paciente += Number(p.valor_paciente);
+    });
+    return `<div class="totais-plano">
+      <div class="principal">Paciente paga<b>${fmtR(paciente)}</b></div>
+      ${Object.entries(conv).map(([n, c]) => `<div>${esc(n)} cobre<b>${c.n} proc.</b>${c.v ? "repasse " + fmtR(c.v) : ""}</div>`).join("")}
+      ${sus ? `<div>SUS<b>${sus} proc.</b></div>` : ""}
+      ${semPreco ? `<div class="aviso">Sem preço<b>${semPreco} proc.</b>cadastre em Configurações</div>` : ""}
+      ${semPagador ? `<div class="aviso">Sem pagador<b>${semPagador} proc.</b>use “trocar” acima</div>` : ""}
+    </div>`;
   }
 
   // ================= PRESCRIÇÃO =================
