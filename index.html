@@ -551,7 +551,45 @@
   .fundo-modal{position:fixed;inset:0;background:rgba(20,32,36,.42);display:flex;align-items:flex-start;
                justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
   .modal{animation:surgir .18s ease-out;box-shadow:0 20px 50px rgba(31,42,46,.22);background:var(--cartao);border-radius:14px;width:100%;max-width:480px;padding:18px 18px 16px}
+  .fundo-modal.centro-v .modal{margin:auto 0}
   .modal h3{margin:0 0 4px;font-size:17px}
+
+  /* janela da consulta (clicar no cartão da agenda) */
+  .modal.agm{position:relative;max-width:520px;padding:22px 24px 16px;border-radius:18px}
+  .agm-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;padding:0;background:transparent;color:var(--suave);
+    border:0;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .agm-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .agm-x:hover{background:color-mix(in srgb,var(--texto) 7%,var(--cartao));color:var(--texto)}
+  .agm-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding-right:38px}
+  .modal .agm-nome{margin:0;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.3}
+  .agm-tel{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;line-height:1;
+    background:color-mix(in srgb,var(--azul) 9%,var(--cartao));color:var(--texto);border:1px solid color-mix(in srgb,var(--azul) 16%,var(--cartao))}
+  .agm-tel:hover{background:color-mix(in srgb,var(--azul) 16%,var(--cartao))}
+  .agm-tel svg,.agm-pront svg,.agm-quando svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .agm-tel svg{color:var(--suave)}
+  .agm-pront{display:flex;align-items:center;gap:6px;margin-top:8px;padding:0;background:none;border:0;color:var(--azul);font-size:13px;font-weight:600;line-height:1}
+  html[data-tema="escuro"] .agm-pront{color:color-mix(in srgb,var(--azul) 45%,#fff)}
+  .agm-pront:hover{background:none;text-decoration:underline}
+  .agm-quando{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--borda);font-size:14.5px}
+  .agm-quando svg{color:var(--suave)}
+  .agm-obs{margin-top:6px;font-size:13px;color:var(--suave)}
+  .agm-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .agm-st button{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:var(--cartao);color:var(--texto);
+    border:1px solid var(--borda);font-weight:500;line-height:1;text-align:left}
+  .agm-st button i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+  .agm-st button:hover{background:color-mix(in srgb,var(--texto) 5%,var(--cartao))}
+  .agm-st button.on{background:color-mix(in srgb,var(--c) 14%,var(--cartao));border-color:color-mix(in srgb,var(--c) 45%,var(--cartao));font-weight:700;cursor:default}
+  .agm-atender{width:100%;margin-top:10px}
+  .agm-ic{display:flex;justify-content:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--borda)}
+  .agm-ic button{width:56px;height:42px;padding:0;border-radius:12px;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);
+    display:flex;align-items:center;justify-content:center}
+  .agm-ic button:hover{background:color-mix(in srgb,var(--texto) 6%,var(--cartao))}
+  .agm-ic svg{width:21px;height:21px}
+  .agm-ic .zap{color:#1DA851} .agm-ic .del{color:var(--erro)}
+  .agm-rod{margin-top:12px;text-align:center;font-size:12px;color:var(--suave)}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:90;max-width:min(92vw,440px);
+    background:#2B3340;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.2s}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
   .modal .sub{color:var(--suave);font-size:13px}
   .resultados{max-height:220px;overflow-y:auto;border:1px solid var(--borda);border-radius:8px;margin-top:8px}
   .resultados .item{padding:8px 10px}
@@ -1037,7 +1075,22 @@
 
   // ================= JANELA =================
   function abrirModal(html, largo){ $("modal").className = "modal" + (largo ? " largo-m" : ""); $("modal").style.maxWidth = "";
+    $("fundoModal").classList.remove("centro-v");
     $("modal").innerHTML = html; $("fundoModal").classList.remove("oculto"); }
+
+  // aviso rápido embaixo da tela
+  function aviso(t){
+    let el = $("toast"); if (!el){ el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add("on"); clearTimeout(aviso._t); aviso._t = setTimeout(() => el.classList.remove("on"), 3200);
+  }
+  async function copiarTexto(t){
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch(e){
+      const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(x){}
+      ta.remove(); return ok;
+    }
+  }
   function fecharModal(){ $("fundoModal").classList.add("oculto"); $("modal").innerHTML = ""; }
 
   // Componente: escolher cidadão dentro da janela
@@ -1166,6 +1219,7 @@
     $("agPendX").onclick = () => { pacientePendente = null; mostrarPendente(); };
   }
 
+  let agQuemOk = true;   // a tabela já tem "quem agendou" (modulo21)?
   let agendaDoDia = [], agAmanha = [], agCarregando = false, agDias = [];   // agendaDoDia = consultas da semana na tela
   async function carregarAgenda(){
     const prof = $("profAgenda").value;
@@ -1179,13 +1233,15 @@
       if (!$("diaAgenda").value) $("diaAgenda").value = hojeISO();
       desenharMiniCal();
       const ini = inicioSemana($("diaAgenda").value), fim = somaDias(ini, 6), hoje = hojeISO(), amanha = somaDias(hoje, 1);
-      const [ag, am, fi] = await Promise.all([
-        sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, observacao, cidadao_id, cidadaos(nome, nome_social, data_nascimento, telefone)")
-          .eq("unidade_id", unidade.id).eq("profissional_id", prof).gte("data", ini).lte("data", fim).order("hora"),
+      const lerSemana = () => sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, observacao, profissional_id, cidadao_id, cidadaos(nome, nome_social, data_nascimento, telefone)"
+          + (agQuemOk ? ", criado_por, criado_em" : "")).eq("unidade_id", unidade.id).eq("profissional_id", prof).gte("data", ini).lte("data", fim).order("hora");
+      let [ag, am, fi] = await Promise.all([
+        lerSemana(),
         sb.from("agendamentos").select("id, data, hora, status, profissional_id, cidadao_id, cidadaos(nome, nome_social, telefone)")
           .eq("unidade_id", unidade.id).eq("data", amanha).eq("status", "Agendado").order("hora"),
         sb.from("fila_atendimento").select("id", { count: "exact", head: true }).eq("unidade_id", unidade.id).in("status", ["Aguardando", "Em atendimento"])
       ]);
+      if (ag.error && agQuemOk && /criado_/.test(ag.error.message)){ agQuemOk = false; ag = await lerSemana(); }   // modulo21 ainda não rodado
       if (ag.error){ $("gradeAgenda").innerHTML = `<div class="vazio" style="grid-column:1/-1">Erro: ${esc(ag.error.message)}</div>`; return; }
       agendaDoDia = ag.data; agAmanha = am.data || [];
       $("agEsperaN").textContent = fi.count || "";
@@ -1357,45 +1413,96 @@
   const FILA_CAMPOS = "id, status, origem, servico, chegada, observacao, agendamento_id, profissional_id, cidadao_id, risco, cidadaos(nome, nome_social, data_nascimento)";
   let voltarAtend = "agenda";   // para onde o atendimento volta ao sair
 
+  const ST_AG = [["Agendado", "Agendado"], ["Confirmado", "Confirmado"], ["Cidadão presente", "Chegou"], ["Em atendimento", "Em atendimento"],
+    ["Atendido", "Atendido"], ["Faltou", "Faltou"], ["Cancelado", "Desmarcado"]];
+  const SVG = (d, extra = "") => `<svg viewBox="0 0 24 24" ${extra}>${d}</svg>`;
+  const IC_AG = {
+    copiar: SVG('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'),
+    doc: SVG('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+    cal: SVG('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    zap: SVG('<path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/>'),
+    editar: SVG('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'),
+    lixo: SVG('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>', 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')
+  };
+  const fmtTel = t => { const d = soDigitos(t).replace(/^55(?=\d{10,11}$)/, "");
+    return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : t; };
+  const primeiroNome = n => { const p = String(n || "").trim().split(/\s+/)[0] || ""; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); };
+
+  // mensagem de WhatsApp da consulta (nome, dia, hora, profissional e endereço)
+  function msgConsulta(a){
+    const hoje = hojeISO(), rel = a.data === hoje ? " (hoje)" : a.data === somaDias(hoje, 1) ? " (amanhã)" : "";
+    const prof = colegas.find(c => c.id === a.profissional_id)?.nome, end = String(aparUni.endereco || "").trim();
+    const l = [`Olá, ${primeiroNome(nomeCid(a.cidadaos))}! Tudo bem?`, "",
+      `Passando para lembrar da sua consulta em *${unidade.nome}*:`, "",
+      `📅 ${DIAS_NOME[diaSemana(a.data)]}, ${dataBR(a.data).slice(0, 5)}${rel}`, `⏰ ${horaHM(a.hora)}`];
+    if (prof) l.push(`🦷 Com ${prof}`);
+    if (end) l.push(`📍 ${end}`);
+    l.push("", a.status === "Confirmado" ? "Até lá! Se precisar remarcar, é só responder esta mensagem."
+      : "Você confirma sua presença? Responda *SIM* ou *NÃO*.");
+    return l.join("\n");
+  }
+  // abre o WhatsApp com a mensagem pronta; sem telefone, copia a mensagem
+  async function zapConsulta(a){
+    const msg = msgConsulta(a); let d = soDigitos(a.cidadaos?.telefone);
+    if (d.length >= 10){ if (d.length <= 11) d = "55" + d; window.open(`https://wa.me/${d}?text=${encodeURIComponent(msg)}`, "_blank"); return; }
+    aviso(await copiarTexto(msg) ? "Telefone não encontrado no cadastro. A mensagem foi copiada: é só colar no WhatsApp."
+      : "Telefone não encontrado no cadastro.");
+  }
+
   function abrirAgendamento(id){
     const a = agendaDoDia.find(x => x.id === id);
     if (!a) return;
-    const ehHoje = a.data === hojeISO(), aguardando = ["Agendado","Confirmado"].includes(a.status);
-    const dt = new Date(a.data + "T12:00").toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" });
-    const st = (s, rot) => a.status === s ? "" : `<button class="sec" data-st="${s}">${rot}</button>`;
-    abrirModal(`<h3>${esc(nomeCid(a.cidadaos))}</h3>
-      <div class="sub">${esc(dt.replace(/^./, x => x.toUpperCase()))} · ${horaHM(a.hora)} · ${a.duracao_min} min · ${esc(a.tipo)}</div>
-      <div style="margin-top:10px"><span class="st ${classeStatus(a.status)}">${esc(rotuloAg(a.status))}</span>
-        ${a.cidadaos?.data_nascimento ? `<span class="nada" style="margin-left:8px">${esc(idade(a.cidadaos.data_nascimento))}</span>` : ""}</div>
-      ${a.observacao ? `<p style="font-size:14px;margin:10px 0 0">${esc(a.observacao)}</p>` : ""}
-      <div class="ag-acoes">
-        ${ehHoje && (aguardando || a.status === "Cidadão presente" || a.status === "Em atendimento")
-          ? `<button class="verde largo" id="agAtender">${a.status === "Em atendimento" ? "Abrir atendimento" : "Atender"}</button>` : ""}
-        ${ehHoje && aguardando ? `<button class="sec largo" id="agChegou">Chegou · vai para a sala de espera</button>` : ""}
-        ${aguardando || ["Faltou","Cancelado"].includes(a.status) ? `<div class="linha2">
-          ${a.status === "Agendado" ? st("Confirmado", "Confirmado") : st("Agendado", "Desconfirmar")}
-          ${st("Faltou", "Faltou")}${aguardando ? st("Cancelado", "Desmarcar") : ""}</div>` : ""}
-        <div class="linha2"><button class="sec" id="agFicha">Abrir ficha</button><button class="sec" id="agRemarcar">Remarcar</button></div>
-      </div>
-      <div class="acoes"><button class="vermelho mini" id="btnExcluirAg">Excluir</button>
-        <span style="flex:1"></span><button class="sec" onclick="fecharModal()">Fechar</button></div>`);
+    const ehHoje = a.data === hojeISO(), ini = horaHM(a.hora), fim = hDe(minDe(ini) + (a.duracao_min || PASSO));
+    const dt = DIAS_NOME[diaSemana(a.data)] + ", " + new Date(a.data + "T12:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+    const tel = String(a.cidadaos?.telefone || "").trim();
+    const podeAtender = ehHoje && ["Agendado", "Confirmado", "Cidadão presente", "Em atendimento"].includes(a.status);
+    let quem = "";
+    if (a.criado_em){
+      const d = new Date(a.criado_em), nome = a.criado_por === usuario.id ? usuario.nome : colegas.find(c => c.id === a.criado_por)?.nome;
+      quem = `Agendado${nome ? " por " + esc(nome) : ""} em ${d.toLocaleDateString("pt-BR")} às ${d.toTimeString().slice(0, 5)}`;
+    }
+    abrirModal(`<button class="agm-x" onclick="fecharModal()" title="Fechar">${SVG('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
+      <div class="agm-cab"><h3 class="agm-nome">${esc(nomeCid(a.cidadaos))}</h3>
+        ${tel ? `<button class="agm-tel" id="agmTel" title="Copiar telefone">${esc(fmtTel(tel))}${IC_AG.copiar}</button>` : ""}</div>
+      <button class="agm-pront" id="agFicha">${IC_AG.doc}Prontuário</button>
+      <div class="agm-quando">${IC_AG.cal}<span>${esc(dt)} • ${ini} às ${fim}</span></div>
+      ${a.observacao ? `<div class="agm-obs">${esc(a.observacao)}</div>` : ""}
+      <div class="agm-st">${ST_AG.map(([s, r]) => `<button class="${classeStatus(s)}${a.status === s ? " on" : ""}" data-st="${esc(s)}"><i></i>${r}</button>`).join("")}</div>
+      ${podeAtender ? `<button class="verde agm-atender" id="agAtender">${a.status === "Em atendimento" ? "Abrir atendimento" : "Atender"}</button>` : ""}
+      <div class="agm-ic">
+        <button class="zap" id="agmZap" title="${tel ? "Mandar mensagem no WhatsApp" : "Copiar mensagem (sem telefone cadastrado)"}">${IC_AG.zap}</button>
+        <button id="agRemarcar" title="Editar ou remarcar">${IC_AG.editar}</button>
+        <button class="del" id="btnExcluirAg" title="Excluir">${IC_AG.lixo}</button></div>
+      ${quem ? `<div class="agm-rod">${quem}</div>` : ""}`);
+    $("modal").classList.add("agm"); $("fundoModal").classList.add("centro-v");
+
     $("modal").querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
+      const s = b.dataset.st;
+      if (s === a.status) return;
+      if (s === "Em atendimento" && ehHoje) return atenderAgendamento(a);
+      if (s === "Cancelado" && !confirm("Desmarcar esta consulta? O horário fica livre na agenda.")) return;
       b.disabled = true;
-      const { error } = await sb.from("agendamentos").update({ status: b.dataset.st }).eq("id", id);
-      if (error){ b.disabled = false; return alert("Erro: " + error.message); }
+      try {
+        if (s === "Cidadão presente" && ehHoje){   // chegou: entra na sala de espera (uma vez só)
+          const { data: ja, error: e1 } = await sb.from("fila_atendimento").select("id").eq("agendamento_id", a.id).in("status", ["Aguardando", "Em atendimento"]).limit(1);
+          if (e1) throw e1;
+          if (!ja?.length){
+            const { error } = await sb.from("fila_atendimento").insert({ unidade_id: unidade.id, cidadao_id: a.cidadao_id, agendamento_id: a.id,
+              profissional_id: $("profAgenda").value, origem: "Agendado", servico: "Odontologia" });
+            if (error) throw error;
+          }
+        } else if (a.status === "Cidadão presente" && !["Em atendimento", "Atendido"].includes(s)){
+          await sb.from("fila_atendimento").delete().eq("agendamento_id", a.id).eq("status", "Aguardando");   // marcou "Chegou" sem querer
+        }
+        const { error } = await sb.from("agendamentos").update({ status: s }).eq("id", id);
+        if (error) throw error;
+      } catch(e){ b.disabled = false; return alert("Erro: " + e.message); }
       fecharModal(); carregarAgenda();
     });
-    if ($("agChegou")) $("agChegou").onclick = async () => {
-      $("agChegou").disabled = true;
-      const { error } = await sb.from("fila_atendimento").insert({
-        unidade_id: unidade.id, cidadao_id: a.cidadao_id, agendamento_id: a.id,
-        profissional_id: $("profAgenda").value, origem: "Agendado", servico: "Odontologia" });
-      if (error){ $("agChegou").disabled = false; return alert("Erro: " + error.message); }
-      await sb.from("agendamentos").update({ status: "Cidadão presente" }).eq("id", id);
-      fecharModal(); carregarAgenda();
-    };
+    if ($("agmTel")) $("agmTel").onclick = async () => aviso(await copiarTexto(soDigitos(tel)) ? "Telefone copiado." : "Não consegui copiar o telefone.");
     if ($("agAtender")) $("agAtender").onclick = () => atenderAgendamento(a);
     $("agFicha").onclick = () => { fecharModal(); irProntuario(a.cidadao_id, { aba: "agenda", rotulo: "Agenda", depois: carregarAgenda }); };
+    $("agmZap").onclick = () => zapConsulta(a);
     $("agRemarcar").onclick = () => remarcar(a);
     $("btnExcluirAg").onclick = async () => {
       if (!confirm("Excluir esta consulta da agenda?")) return;
@@ -1407,7 +1514,7 @@
 
   // Atender direto da agenda: coloca na sala de espera (se ainda não estiver) e já abre o atendimento
   async function atenderAgendamento(a){
-    const b = $("agAtender"); b.disabled = true;
+    const b = $("agAtender") || {}; b.disabled = true;
     const falha = e => { b.disabled = false; alert("Erro: " + e.message); };
     let { data: f, error } = await sb.from("fila_atendimento").select(FILA_CAMPOS)
       .eq("agendamento_id", a.id).in("status", ["Aguardando", "Em atendimento"]).limit(1).maybeSingle();
@@ -1430,21 +1537,33 @@
     fecharModal(); abrirAtendimento(f);
   }
 
+  // editar / remarcar: dia, horário, duração, tipo e observação
   function remarcar(a){
-    abrirModal(`<h3>Remarcar</h3><div class="sub">${esc(nomeCid(a.cidadaos))} · estava ${dataBR(a.data)} às ${horaHM(a.hora)}</div>
+    const tipos = TIPOS.includes(a.tipo) || !a.tipo ? TIPOS : [a.tipo, ...TIPOS];
+    abrirModal(`<h3>Editar consulta</h3><div class="sub">${esc(nomeCid(a.cidadaos))} · ${dataBR(a.data)} às ${horaHM(a.hora)}</div>
       <div class="grade">
-        <div><label>Novo dia</label><input id="rmData" type="date" value="${a.data}"></div>
+        <div><label>Dia</label><input id="rmData" type="date" value="${a.data}"></div>
         <div><label>Horário</label><input id="rmHora" type="time" value="${horaHM(a.hora)}"></div>
       </div>
-      <label>Duração</label><select id="rmDur">${opcoesDur(a.duracao_min || 30)}</select>
+      <div class="grade">
+        <div><label>Duração</label><select id="rmDur">${opcoesDur(a.duracao_min || 30)}</select></div>
+        <div><label>Tipo</label><select id="rmTipo">${tipos.map(t => `<option ${t === a.tipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+      </div>
+      <label>Observação</label><input id="rmObs" value="${esc(a.observacao || "")}">
       <div id="rmMsg" class="msg"></div>
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="rmOk">Remarcar</button></div>`);
+      <div class="acoes"><button class="sec" id="rmVolta">Voltar</button><button id="rmOk">Salvar</button></div>`);
+    $("modal").style.maxWidth = "520px"; $("fundoModal").classList.add("centro-v");
+    $("rmVolta").onclick = () => abrirAgendamento(a.id);
     $("rmOk").onclick = async () => {
       if (!$("rmData").value || !$("rmHora").value){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Informe o dia e o horário."; return; }
+      const mudouHora = $("rmData").value !== a.data || $("rmHora").value !== horaHM(a.hora);
       const ja = conflito($("rmData").value, $("rmHora").value, +$("rmDur").value, a.id);
-      if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Remarcar mesmo assim (encaixe)?`)) return;
+      if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Salvar mesmo assim (encaixe)?`)) return;
       $("rmOk").disabled = true;
-      const { error } = await sb.from("agendamentos").update({ data: $("rmData").value, hora: $("rmHora").value, duracao_min: +$("rmDur").value, status: "Agendado" }).eq("id", a.id);
+      const mud = { data: $("rmData").value, hora: $("rmHora").value, duracao_min: +$("rmDur").value,
+        tipo: $("rmTipo").value, observacao: $("rmObs").value.trim() || null };
+      if (mudouHora) mud.status = "Agendado";   // mudou o dia/horário: precisa confirmar de novo
+      const { error } = await sb.from("agendamentos").update(mud).eq("id", a.id);
       if (error){ $("rmOk").disabled = false; $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Erro: " + error.message; return; }
       $("diaAgenda").value = $("rmData").value;
       fecharModal(); carregarAgenda();
@@ -1635,7 +1754,6 @@
 
   // confirmar as consultas de amanhã (WhatsApp + marcar Confirmado)
   function confirmarAmanha(lista, dia){
-    const msg = a => `Olá, ${nomeCid(a.cidadaos).split(" ")[0]}! Aqui é da ${tipoUni === "Unidade de saúde" ? "equipe de saúde bucal da " : ""}${unidade.nome}. Lembrando da sua consulta amanhã, ${dataBR(dia)}, às ${horaHM(a.hora)}. Você confirma? Responda SIM ou NÃO.`;
     abrirModal(`<h3>Confirmar consultas de amanhã</h3><div class="sub">${dataBR(dia)} · ${lista.length} sem confirmação</div>
       <div style="margin-top:8px">${lista.map(a => `<div class="linha" data-cf="${a.id}">
         <div class="pn-hora">${horaHM(a.hora)}</div>
@@ -1647,7 +1765,7 @@
     $("cf_fechar").onclick = () => { fecharModal(); carregarPainel(); };
     $("modal").querySelectorAll("[data-cfw]").forEach(b => b.onclick = () => {
       const a = lista.find(x => x.id === b.dataset.cfw); let tel = soDigitos(a.cidadaos.telefone); if (tel.length <= 11) tel = "55" + tel;
-      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg(a))}`, "_blank"); });
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msgConsulta(a))}`, "_blank"); });
     $("modal").querySelectorAll("[data-cfok]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       const { error } = await sb.from("agendamentos").update({ status: "Confirmado" }).eq("id", b.dataset.cfok);
@@ -3634,6 +3752,7 @@
   function cfgConsultorio(){
     $("cfg_corpo").innerHTML = `<div class="bloco">
       <div class="cfg-linha"><span>Nome</span><div><input id="co_nome" value="${esc(unidade.nome)}" maxlength="120" style="flex:1;margin:0;min-width:220px"><button id="co_nome_ok">Salvar</button></div></div>
+      <div class="cfg-linha"><span>Endereço</span><div><input id="co_end" value="${esc(aparUni.endereco || "")}" maxlength="200" placeholder="Rua, número, bairro, cidade" style="flex:1;margin:0;min-width:220px"><button id="co_end_ok">Salvar</button></div></div>
       <div class="cfg-linha"><span>Logo</span><div><div class="logo-prev">${logoUni ? `<img src="${logoUni}" alt="">` : "sem logo"}</div>
         <label class="arq">Escolher logo<input type="file" id="co_logo" accept="image/*" style="display:none"></label>
         ${logoUni ? `<button class="sec" id="co_semlogo">Tirar logo</button>` : ""}</div></div>
@@ -3648,6 +3767,11 @@
       const { data, error } = await sb.from("unidades").update({ nome }).eq("id", unidade.id).select("id");
       if (error || !data?.length) return msgCfg("co_msg", error ? "Erro: " + error.message : "Só o administrador pode mudar o nome.");
       unidade.nome = nome; $("topoUnidade").textContent = nome; msgCfg("co_msg", "Nome salvo.", true);
+    };
+    $("co_end_ok").onclick = async () => {   // vai na mensagem de WhatsApp da consulta
+      const apar = { ...aparUni, endereco: $("co_end").value.trim().replace(/\s+/g, " ") };
+      if (!(await salvar({ aparencia: apar }))) return;
+      aparUni = apar; gravarLocal("po_apar", aparUni); msgCfg("co_msg", "Endereço salvo.", true);
     };
     $("cfg_corpo").querySelectorAll("[data-tipo]").forEach(b => b.onclick = async () => {
       if (!(await salvar({ tipo: b.dataset.tipo }))) return;
