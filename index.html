@@ -215,18 +215,35 @@
   .tag-proc{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
   .tag-proc.Planejado{background:var(--salvia);color:var(--verde)}
   .tag-proc.Realizado{background:#e5efff;color:#3A70C9}
-  .dente-grande{width:150px;margin:4px auto 0}
-  .dg-topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;margin:10px 0 4px}
-  .dg-anat{width:58px;justify-self:end}
+  .dente-grande{width:122px;margin:4px auto 0}
+  .dg-layout{display:grid;grid-template-columns:350px 1fr;gap:12px;margin-top:12px;align-items:start}
+  @media (max-width:900px){ .dg-layout{grid-template-columns:1fr} }
+  .dg-col{display:flex;flex-direction:column;gap:12px}
+  .dg-card{background:#F6F9F9;border:1px solid var(--borda);border-radius:12px;padding:12px 14px}
+  .dg-ctit{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);margin-bottom:8px}
+  .dg-marc{font-weight:500;text-transform:none;letter-spacing:0;color:var(--suave);font-size:12px}
+  .dg-card label,.dg-proc-linha label{color:var(--texto);font-weight:600;font-size:12.5px;margin:0 0 5px}
+  .dg-card input,.dg-card select{background:#fff}
+  .dg-campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dg-blocos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dg-bloco{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px}
+  .dg-btit{font-size:12.5px;font-weight:700;color:var(--texto);margin-bottom:8px}
+  .dg-bloco .dg-chips{grid-template-columns:1fr 1fr}
+  .dg-noplano{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .dg-noplano .dot,.pag-chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  .dg-proc-linha{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end}
+  .dg-proc-bts{display:flex;gap:8px}
+  .dg-topo{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:18px;margin:2px 0 4px}
+  .dg-anat{width:52px}
   .dg-centro{text-align:center}
   .dg-faces{font-size:12px;color:var(--suave);min-height:16px;margin-top:2px}
-  .dg-leg{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--texto);justify-self:start}
+  .dg-leg{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--texto)}
   .dg-leg span{display:flex;align-items:center;gap:8px}
   .dg-leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
   .dg-grupos{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;align-items:start;margin-top:14px;padding-top:12px;border-top:1px solid var(--borda)}
   .dg-glabel{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);padding-top:7px}
   .dg-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px}
-  .dg-chips button{background:#fff;color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:500;
+  .dg-chips button{background:#F6F9F9;color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:500;
     text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dg-chips button:hover{background:var(--salvia);border-color:var(--salvia)}
   .dg-chips button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
@@ -300,6 +317,9 @@
   .orc-l.total{border-top:2px solid var(--verde);margin-top:4px;padding-top:6px}
   .orc-l.total b{font-size:22px;color:var(--verde)}
   .orc-so-voce{margin-top:10px;border:1px dashed #c9b27a;background:#FBF8F3;border-radius:10px;padding:8px 12px;font-size:12px;color:#7a5a12;line-height:1.6}
+  .etapa-tit{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--texto);padding:10px 0 4px;border-top:1px solid var(--borda)}
+  .proc-lista .etapa-tit:first-child{border-top:0;padding-top:2px}
+  .etapa-tit .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
   .alertas-linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:600}
   .alertas-linha span{border-radius:20px;padding:4px 12px}
   .alertas-linha .al-v{background:#fdecea;color:#a3271f} .alertas-linha .al-l{background:#fff4e0;color:#8a5300}
@@ -631,7 +651,8 @@
     if (usuario.admin){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
     carregarConfigUnidade();
     catalogo = null; financas = null;
-    financasPronto = Promise.all([carregarCatalogo(), carregarFinancas()]);   // procedimentos e preços (usados no odontograma)
+    financasPronto = Promise.all([carregarCatalogo(), carregarFinancas(),
+      sb.from("procedimentos_odonto").select("etapa").limit(1).then(r => { etapaOk = !r.error; })]);   // procedimentos e preços (usados no odontograma)
 
     // profissionais da unidade (para agenda e fila)
     const { data } = await sb.from("lotacoes")
@@ -1816,14 +1837,15 @@
     "Tratamento endodôntico realizado","Lesão de furca tratada"];
   // condições organizadas em grupos (o nome guardado não muda; só o rótulo fica mais curto)
   const GRUPOS_SIT = [
-    ["Situação", ["Hígido","Hígido selado","Cariado","Restaurado","Restaurado com cárie","Mancha branca ativa","Selante indicado","Fratura"]],
-    ["Periodonto", ["Cálculo dental","Retração gengival","Possui lesão de furca","Lesão de furca tratada"]],
-    ["Ausência e extração", ["Ausente","Extraído","Incluso","Resto radicular","Extração indicada"]],
+    ["Coroa", ["Hígido","Hígido selado","Cariado","Restaurado","Restaurado com cárie","Mancha branca ativa","Selante indicado","Fratura"]],
+    ["Raiz e periodonto", ["Necessita de tratamento endodôntico","Tratamento endodôntico realizado","Cárie da raiz","Raiz restaurada",
+      "Cálculo dental","Retração gengival","Possui lesão de furca","Lesão de furca tratada"]],
     ["Prótese e implante", ["Coroa","Prótese coronária/unitária","Prótese parcial removível","Prótese temporária","Implante","Pilar","Núcleo (pino)"]],
-    ["Raiz e endodontia", ["Necessita de tratamento endodôntico","Tratamento endodôntico realizado","Cárie da raiz","Raiz restaurada"]]];
+    ["Ausência e extração", ["Ausente","Extraído","Incluso","Resto radicular","Extração indicada"]]];
   const ROTULO_SIT = { "Necessita de tratamento endodôntico": "Necessita endodontia", "Tratamento endodôntico realizado": "Endodontia realizada",
     "Prótese coronária/unitária": "Prótese unitária", "Possui lesão de furca": "Lesão de furca", "Núcleo (pino)": "Núcleo / pino",
-    "Restaurado com cárie": "Restaurado c/ cárie", "Prótese parcial removível": "Prótese parcial (PPR)" };
+    "Restaurado com cárie": "Restaurado c/ cárie", "Prótese parcial removível": "PPR", "Mancha branca ativa": "Mancha branca",
+    "Lesão de furca tratada": "Furca tratada", "Cálculo dental": "Cálculo", "Prótese temporária": "Prótese provisória" };
   const SIT_SO_PERMANENTE = ["Coroa","Pilar","Prótese parcial removível","Prótese coronária/unitária","Prótese temporária"];
   const SIT_EXCLUSIVAS = ["Ausente","Extraído","Incluso"];
   const DENTES_FURCA = [14,15,16,17,18,24,25,26,27,28,34,35,36,37,38,44,45,46,47,48];
@@ -2216,6 +2238,8 @@
     const linhaProc = p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
         <small>${esc(textoLocal(p))}${(p.quantidade || 1) > 1 ? " · " + p.quantidade + "×" : ""}${p.realizado_em ? " · " + new Date(p.realizado_em).toLocaleDateString("pt-BR") : ""}${p.descricao ? " · " + esc(p.descricao) : ""}</small></div>
         ${verValores ? (p.pagador && chavePagador(p) !== st.pagador ? `<span class="pag-chip" title="Este item não segue o pagador do plano">${esc(p.pagador)}</span>` : "") + htmlPreco(p) : ""}
+        ${ed && etapaOk && st.opts.modoPlano && p.status === "Planejado" ? `<select class="sel-pag" data-etp="${p.id}" title="Etapa do tratamento">${ETAPAS.map((n, k) =>
+          `<option value="${k + 1}" ${k + 1 === etapaDe(p) ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
         <span class="tag-proc ${p.status}">${p.status}</span>
         ${ed && p.status === "Planejado" && st.opts.atendimentoId ? `<button class="mini" data-feito="${p.id}">Fazer hoje</button>` : ""}
         ${ed ? `<button class="x" data-cancela="${p.id}" title="Cancelar">×</button>` : ""}</div>`;
@@ -2243,7 +2267,9 @@
       ${hoje.length ? `<div class="odo-tit">Feito neste atendimento <span class="cont">${hoje.length}</span></div><div class="proc-lista">${hoje.map(linhaProc).join("")}</div>` : ""}
       <div class="odo-tit">Plano de tratamento <span class="cont">${pend.length}</span></div>
       ${verValores ? htmlLinhaPagador(st, ed) : ""}
-      <div class="proc-lista">${pend.length ? pend.map(linhaProc).join("") : `<div class="nada">${sugestoes.length ? "Nenhum procedimento colocado no plano ainda." : "Nada pendente."}</div>`}</div>
+      <div class="proc-lista">${pend.length ? [1,2,3,4,5].map(e => { const its = pend.filter(p => etapaDe(p) === e);
+          return its.length ? `<div class="etapa-tit"><i class="dot" style="background:${COR_ETAPA[e - 1]}"></i>${ETAPAS[e - 1]}</div>` + its.map(linhaProc).join("") : ""; }).join("")
+        : `<div class="nada">${sugestoes.length ? "Nenhum procedimento colocado no plano ainda." : "Nada pendente."}</div>`}</div>
       ${verValores ? htmlTotaisPlano(pend) : ""}
       ${finOk() && atual && pend.length && !st.opts.atendimentoId && st.opts.editavel ? `<div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:8px">
         ${financas.orcOk ? `<button id="odo_orc">Gerar orçamento</button>` : `<span class="nada" style="color:#9a5b00">Para gerar orçamento, rode o modulo15_orcamentos.sql no Supabase.</span>`}</div>` : ""}
@@ -2256,13 +2282,19 @@
     pintarPendentes();
     el.querySelectorAll("[data-den]").forEach(b => b.onclick = () => { st.denticao = b.dataset.den; desenharOdontograma(el); });
     if (el.querySelector("#odo_orc")) el.querySelector("#odo_orc").onclick = () => abrirOrcamento(el);
+    el.querySelectorAll("[data-etp]").forEach(sel => sel.onchange = async () => {
+      sel.disabled = true;
+      const { error } = await sb.from("procedimentos_odonto").update({ etapa: +sel.value }).eq("id", sel.dataset.etp);
+      if (error){ sel.disabled = false; return alert("Erro: " + error.message); }
+      montarOdontograma(el, st.cidadaoId, st.opts);
+    });
     if (!ed) return;
     el.querySelectorAll(".dente").forEach(t => t.onclick = () => abrirDente(el, +t.dataset.d));
     el.querySelector("[data-geral-proc]").onclick = () => abrirProcGeral(el);
     el.querySelectorAll("[data-feito]").forEach(b => b.onclick = () => realizarPlanejado(el, b.dataset.feito));
     const planejar = async lista => {
       const { error } = await sb.from("procedimentos_odonto").insert(lista.map(g => ({ cidadao_id: st.cidadaoId, unidade_id: unidade.id,
-        dente: g.dente, faces: g.faces, procedimento: g.proc, status: "Planejado", local: "Dente", ...camposPagador(g.proc, st.pagador) })));
+        dente: g.dente, faces: g.faces, procedimento: g.proc, status: "Planejado", local: "Dente", ...camposPagador(g.proc, st.pagador), ...(etapaOk ? { etapa: etapaSugerida(g.proc) } : {}) })));
       if (error){ alert("Erro: " + error.message); return; }
       montarOdontograma(el, st.cidadaoId, st.opts);
     };
@@ -2353,47 +2385,56 @@
     const chips = lista => lista.filter(pode).map(e => `<button type="button" data-est="${e}" title="${esc(e)}">${esc(ROTULO_SIT[e] || e)}</button>`).join("");
     const ac = estiloOdo === "Acadêmico", bol = (c, cheio) => `<i style="background:${cheio ? c : "#fff"};border:2px solid ${c}"></i>`;
 
-    abrirModal(`<h3>Dente ${n}</h3><div class="sub">${nomeDente(n)} · marque a situação do dente; o procedimento é opcional</div>
-      <div class="dg-topo">
-        <div id="dg_anat" class="dg-anat"></div>
-        <div class="dg-centro"><div class="dente-grande" id="dg"></div><div id="dg_faces" class="dg-faces"></div></div>
-        <div class="dg-leg">
-          <span>${bol("#D9534F", !ac)}A tratar</span><span>${bol("#3A70C9", true)}Tratado</span><span>${bol(COR_PRETA, !ac)}Insatisfatório</span></div>
+    const etapaOpts = sel => ETAPAS.map((e, k) => `<option value="${k + 1}" ${k + 1 === sel ? "selected" : ""}>${e}</option>`).join("");
+    abrirModal(`<h3>Dente ${n}</h3><div class="sub">${nomeDente(n)}</div>
+      <div class="dg-layout">
+        <div class="dg-col">
+          <div class="dg-card"><div class="dg-ctit">Faces</div>
+            <div class="dg-topo">
+              <div id="dg_anat" class="dg-anat"></div>
+              <div class="dg-centro"><div class="dente-grande" id="dg"></div></div>
+              <div class="dg-leg"><span>${bol("#D9534F", !ac)}A tratar</span><span>${bol("#3A70C9", true)}Tratado</span><span>${bol(COR_PRETA, !ac)}Insatisfatório</span></div>
+            </div>
+            <div id="dg_faces" class="dg-faces"></div></div>
+          <div class="dg-card"><div class="dg-ctit">Raiz</div>
+            <div class="dg-campos">
+              <div><label>Tipo</label><select id="dg_raiz"><option value="">Nenhum</option>${RAIZ_TIPOS.map(r => `<option ${reg.raiz?.tipo === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+              <div><label>Situação</label><select id="dg_raiz_st">${[["atratar","A tratar"],["tratada","Tratada"],["insat","Insatisfatória"]]
+                .map(([k, t]) => `<option value="${k}" ${estadoRaiz(reg.raiz) === k ? "selected" : ""}>${t}</option>`).join("")}</select></div></div></div>
+          <div class="dg-card"><div class="dg-ctit">Observação</div>
+            <input id="dg_obs" value="${esc(reg.observacao)}" placeholder="Ex.: restauração satisfatória, sem queixas"></div>
+        </div>
+        <div class="dg-card"><div class="dg-ctit">Condições <span id="dg_marcadas" class="dg-marc"></span></div>
+          <div class="dg-blocos">${GRUPOS_SIT.map(([g, l]) => { const c = chips(l); return c ? `<div class="dg-bloco"><div class="dg-btit">${g}</div><div class="dg-chips">${c}</div></div>` : ""; }).join("")}</div>
+        </div>
       </div>
 
-      <div class="dg-grupos">${GRUPOS_SIT.map(([g, l]) => { const c = chips(l); return c ? `<div class="dg-glabel">${g}</div><div class="dg-chips">${c}</div>` : ""; }).join("")}</div>
-
-      <div class="grade" style="margin-top:4px">
-        <div><label>Raiz</label><select id="dg_raiz"><option value="">Nenhum</option>${RAIZ_TIPOS.map(r => `<option ${reg.raiz?.tipo === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
-        <div><label>Situação da raiz</label><select id="dg_raiz_st">${[["atratar","A tratar"],["tratada","Tratada (satisfatória)"],["insat","Insatisfatória (refazer)"]]
-          .map(([k, t]) => `<option value="${k}" ${estadoRaiz(reg.raiz) === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-      </div>
-
-      <label>Observação do dente</label><input id="dg_obs" value="${esc(reg.observacao)}" placeholder="Ex.: restauração satisfatória, sem queixas">
-
-      ${procsDente.length ? `<div style="margin-top:12px"><label style="margin:0 0 4px">No plano para este dente</label>${procsDente.map(p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
-        <small>${textoFaces(n, p.faces) || "dente inteiro"}</small></div><span class="tag-proc Planejado">A fazer</span></div>`).join("")}</div>` : ""}
-
-      <button type="button" class="link-sutil" id="dg_abrir_proc" style="margin-top:14px;font-size:13px">+ Lançar procedimento neste dente (opcional)</button>
-      <div class="bloco oculto" id="dg_bloco_proc" style="margin-top:8px;background:#F6F9F9">
-        <label style="margin-top:0">Procedimento</label>
-        <select id="dg_proc"><option value="">Escolha o procedimento</option>${listaProcedimentos().filter(p => p[1] && procCabeNoDente(p[0], n)).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
+      <div class="dg-card" style="margin-top:12px"><div class="dg-ctit">Procedimento <span class="dg-marc">opcional</span></div>
+        ${procsDente.length ? `<div class="dg-noplano">${procsDente.map(p => `<span class="pag-chip"><i class="dot" style="background:${COR_ETAPA[(p.etapa || etapaSugerida(p.procedimento)) - 1]}"></i>${esc(p.procedimento)}${p.faces?.length ? " · " + siglasFaces(n, p.faces) : ""}</span>`).join("")}</div>` : ""}
+        <div class="dg-proc-linha">
+          <div><label>Procedimento</label><select id="dg_proc"><option value="">Escolha o procedimento</option>${listaProcedimentos().filter(p => p[1] && procCabeNoDente(p[0], n)).map(p => `<option>${esc(p[0])}</option>`).join("")}</select></div>
+          <div><label>Etapa do tratamento</label><select id="dg_etapa">${etapaOpts(3)}</select></div>
+          <div class="dg-proc-bts">
+            <button type="button" class="sec" id="dg_planejar">Colocar no plano</button>
+            ${st.opts.atendimentoId ? `<button type="button" class="verde" id="dg_fazer">Realizado hoje</button>` : ""}</div>
+        </div>
         <div id="dg_alerta"></div>
-        ${finOk() && !st.opts.atendimentoId ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><div id="dg_preco" class="nada"></div>
+        ${finOk() && !st.opts.atendimentoId ? `<div id="dg_preco_box" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><div id="dg_preco" class="nada"></div>
           <button type="button" class="link-sutil" id="dg_outro">outro pagador para este item</button>
           <select id="dg_pag" class="sel-pag oculto">${opcoesPagador().map(([k, t]) => `<option value="${k}" ${k === st.pagador ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : ""}
-        <label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional">
-        <div class="nada" style="margin-top:6px">Procedimentos por face usam as faces marcadas em <b style="color:#D9534F">vermelho</b> ou <b style="color:#1F2A2E">preto</b>; ao realizar, elas ficam <b style="color:#3A70C9">azuis</b>.</div>
-        <div class="acoes" style="justify-content:flex-start;margin-top:8px">
-          ${st.opts.atendimentoId ? `<button type="button" class="verde mini" id="dg_fazer">Realizado hoje</button>` : ""}
-          <button type="button" class="sec mini" id="dg_planejar">Colocar no plano (a fazer)</button></div>
+        <div id="dg_desc_box" class="oculto"><label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional"></div>
       </div>
 
       <div id="dg_msg" class="msg"></div>
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="dg_salvar">Salvar situação do dente</button></div>`, true);
-    $("modal").style.maxWidth = "720px";
-    $("dg_proc").addEventListener("change", () => $("dg_alerta").innerHTML = htmlAlertasProc([$("dg_proc").value], st.saude));
-    $("dg_abrir_proc").onclick = () => { $("dg_abrir_proc").classList.add("oculto"); $("dg_bloco_proc").classList.remove("oculto"); $("dg_proc").focus(); };
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="dg_salvar">Salvar dente</button></div>`, true);
+    $("modal").style.maxWidth = "1120px";
+    $("dg_proc").addEventListener("change", () => {
+      const nome = $("dg_proc").value;
+      $("dg_alerta").innerHTML = htmlAlertasProc([nome], st.saude);
+      if (nome) $("dg_etapa").value = etapaSugerida(nome);
+      $("dg_desc_box").classList.toggle("oculto", !nome);
+      if ($("dg_preco_box")) $("dg_preco_box").style.display = nome ? "flex" : "none";
+    });
 
     const redesenha = () => {
       $("dg").innerHTML = svgDente(n, reg);
@@ -2409,6 +2450,7 @@
         else if (!FACE_PRETA(at)) reg.faces[k] = "Insatisfatório"; else delete reg.faces[k];
         redesenha(); });
       $("modal").querySelectorAll("[data-est]").forEach(x => x.classList.toggle("on", reg.estados.includes(x.dataset.est)));
+      $("dg_marcadas").textContent = reg.estados.length ? "· " + reg.estados.map(e => ROTULO_SIT[e] || e).join(", ") : "";
     };
     redesenha();
     const msg = t => { $("dg_msg").className = "msg erro"; $("dg_msg").textContent = t; };
@@ -2454,13 +2496,14 @@
 
     const addProc = async status => {
       const nome = $("dg_proc").value, cfg = listaProcedimentos().find(p => p[0] === nome);
-      if (!nome || !cfg) return msg("Escolha o procedimento. Se quiser só registrar a situação do dente, use “Salvar situação do dente”.");
+      if (!nome || !cfg) return msg("Escolha o procedimento. Para só registrar a situação do dente, use “Salvar dente”.");
       const vermelhas = Object.keys(reg.faces).filter(f => FACE_A_TRATAR(reg.faces[f]));   // vermelhas (a tratar) e pretas (refazer)
       if (cfg[2] && !vermelhas.length) return msg("Esse procedimento é por face: toque nas faces do dente até ficarem vermelhas (ou pretas, para refazer).");
       const faces = cfg[2] ? vermelhas : [];
       const { error } = await sb.from("procedimentos_odonto").insert({
         cidadao_id: st.cidadaoId, unidade_id: unidade.id, dente: n, faces, procedimento: nome, status, local: "Dente",
         dente_antes: fotoDente(st, n), ...(finOk() ? camposPagador(nome, $("dg_pag")?.value || st.pagador) : {}),
+        ...(etapaOk ? { etapa: +$("dg_etapa").value } : {}),
         descricao: $("dg_desc").value.trim() || null,
         atendimento_id: status === "Realizado" ? st.opts.atendimentoId : null,
         realizado_em: status === "Realizado" ? new Date().toISOString() : null });
@@ -2534,7 +2577,7 @@
       const { error } = await sb.from("procedimentos_odonto").insert(escolhidos.map(p => ({
         cidadao_id: st.cidadaoId, unidade_id: unidade.id, procedimento: p, status,
         local: local === "Boca toda" ? "Geral" : local, local_detalhe: det, descricao: $("pg_desc").value.trim() || null,
-        ...(finOk() ? camposPagador(p, $("pg_pag")?.value || st.pagador, qtd()) : {}),
+        ...(finOk() ? camposPagador(p, $("pg_pag")?.value || st.pagador, qtd()) : {}), ...(etapaOk ? { etapa: etapaSugerida(p) } : {}),
         atendimento_id: status === "Realizado" ? st.opts.atendimentoId : null, realizado_em: status === "Realizado" ? agora : null })));
       if (error) return m("Erro: " + error.message);
       fecharModal(); montarOdontograma(el, st.cidadaoId, st.opts);
@@ -3265,6 +3308,8 @@
   let financas = null;                          // { ok, tabelas, ativas, particular, precos: Map("tabela|procedimento" → preço) }
   let financasPronto = Promise.resolve(null);
   let colCid = null, colOrc = null, cidOdo = null, saudeOdo = null;   // auxiliares de leitura
+  let etapaOk = false;   // a coluna "etapa" do plano existe (modulo17)?
+  const etapaDe = p => p.etapa || etapaSugerida(p.procedimento);
   const finOk = () => !!financas?.ok;
   const fmtR = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -3439,7 +3484,7 @@
       local: textoLocal(p) + ((p.quantidade || 1) > 1 ? " · " + p.quantidade + "×" : ""),
       pagador: p.pagador || "", coberto: !!p.coberto, sus: p.pagador === "SUS",
       valor: p.coberto || p.pagador === "SUS" ? 0 : p.valor_paciente, valor_convenio: Number(p.valor_convenio || 0),
-      incluir: true, etapa: etapaSugerida(p.procedimento) }));
+      incluir: true, etapa: etapaDe(p) }));
     const ordenar = () => itens.sort((a, b) => a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99));
     ordenar();
 
@@ -3447,8 +3492,7 @@
       <div class="sub">${esc(nomeCid(c))} · plano pelo <b>${esc(nomePagador(st.pagador))}</b></div>
       <div class="orc-grade">
         <div>
-          <div class="fin-barra" style="margin-top:10px"><b style="flex:1;font-size:14px">Procedimentos do plano</b>
-            <button type="button" class="link-sutil" id="oc_sugerir">sugerir ordem do tratamento</button></div>
+          <div class="fin-barra" style="margin-top:10px"><b style="flex:1;font-size:14px">Procedimentos do plano</b></div>
           <div class="cfg-scroll"><table class="tab-cfg" id="oc_tab"><tbody></tbody></table></div>
         </div>
         <div>
@@ -3493,20 +3537,17 @@
       $("oc_tab").querySelector("tbody").innerHTML = itens.map((i, k) => {
         let s = "";
         if (i.incluir && i.etapa !== etapa){ etapa = i.etapa;
-          s += `<tr class="grupo grupo-orc"><td colspan="4"><i class="dot" style="background:${COR_ETAPA[etapa - 1]}"></i>${nomeEtapa(etapa)} · <span data-etot="${etapa}">${fmtR(conta.porEtapa[etapa] || 0)}</span></td></tr>`; }
-        if (!i.incluir && etapa !== "fora"){ etapa = "fora"; s += `<tr class="grupo"><td colspan="4">Fora deste orçamento</td></tr>`; }
+          s += `<tr class="grupo grupo-orc"><td colspan="3"><i class="dot" style="background:${COR_ETAPA[etapa - 1]}"></i>${nomeEtapa(etapa)} · <span data-etot="${etapa}">${fmtR(conta.porEtapa[etapa] || 0)}</span></td></tr>`; }
+        if (!i.incluir && etapa !== "fora"){ etapa = "fora"; s += `<tr class="grupo"><td colspan="3">Fora deste orçamento</td></tr>`; }
         const fixo = i.coberto ? "coberto" : i.sus ? "SUS" : null;
         return s + `<tr class="${i.incluir ? "" : "inativo"}">
           <td class="c" style="width:28px"><input type="checkbox" data-inc="${k}" ${i.incluir ? "checked" : ""}></td>
           <td><b style="font-size:13px">${esc(i.procedimento)}</b><small>${esc(i.local)}${i.pagador && i.pagador !== nomePagador(st.pagador) ? " · " + esc(i.pagador) : ""}${i.coberto ? " · coberto pelo " + esc(i.pagador) : ""}</small></td>
-          <td style="width:176px"><select class="sel-pag" style="max-width:176px;width:176px" data-et="${k}" ${i.incluir ? "" : "disabled"}>${ETAPAS.map((n, e) => `<option value="${e + 1}" ${e + 1 === i.etapa ? "selected" : ""}>${n}</option>`).join("")}</select></td>
           <td style="width:110px">${fixo ? `<span class="preco-proc" style="color:var(--suave)">${fixo}</span>`
             : `<input class="valor" data-val="${k}" inputmode="decimal" value="${i.valor == null ? "" : fmtValor(i.valor)}" placeholder="sem preço" style="${i.valor == null ? "border-color:#e57373" : ""}">`}</td></tr>`;
       }).join("");
       const tb = $("oc_tab").querySelector("tbody");
       tb.querySelectorAll("[data-inc]").forEach(x => x.onchange = () => { itens[+x.dataset.inc].incluir = x.checked;
-        itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); });
-      tb.querySelectorAll("[data-et]").forEach(x => x.onchange = () => { itens[+x.dataset.et].etapa = +x.value;
         itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); });
       tb.querySelectorAll("[data-val]").forEach(x => {
         x.oninput = () => { const v = lerValor(x.value); itens[+x.dataset.val].valor = v == null || isNaN(v) ? null : v;
@@ -3533,8 +3574,6 @@
     ["oc_desc","oc_av_desc","oc_bo_taxa","oc_bo_max","oc_ca_max"].forEach(id => $(id).oninput = atualizar);
     ["oc_desc_tipo","oc_ent_tipo","oc_av","oc_ca","oc_bo"].forEach(id => $(id).onchange = atualizar);
     $("oc_entrada").oninput = atualizar;
-    $("oc_sugerir").onclick = () => { itens.forEach(i => i.etapa = etapaSugerida(i.procedimento));
-      itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); };
 
     // monta o orçamento a partir da janela (ou devolve a mensagem de erro)
     const montar = () => {
