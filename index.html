@@ -2675,11 +2675,13 @@
   let previaSprite = null, previaURL = null;
 
   async function abrirConfig(){
-    await spritePronto;
+    // carrega tudo antes e desenha a tela de uma vez só (sem "pulo")
+    if (!$("abaConfig").innerHTML.trim()) $("abaConfig").innerHTML = '<div class="vazio">Carregando configurações...</div>';
+    const [, erroFin] = await Promise.all([spritePronto, carregarDadosFin()]);
     const tem = !!sprite;
     $("abaConfig").innerHTML = `
       <div class="barra"><h2>Configurações</h2></div>
-      <div id="cfg_fin"><div class="bloco"><div class="nada">Carregando procedimentos...</div></div></div>
+      <div id="cfg_fin"></div>
       <div class="bloco" style="margin-top:12px">
         <h4><span>Imagem do odontograma</span></h4>
         <p style="font-size:14px;margin:4px 0 10px">Escolha uma imagem com os dentes para o odontograma de <b>${esc(unidade.nome)}</b>.
@@ -2703,7 +2705,7 @@
       if (error) return cfgMsg("Erro: " + error.message);
       sprite = null; spritePronto = Promise.resolve(null); abrirConfig();
     };
-    montarConfigFinanceiro();
+    erroFin ? mostrarErroFin(erroFin) : desenharConfigFin();
   }
   const cfgMsg = (t, ok) => { $("cfg_msg").className = "msg " + (ok ? "" : "erro"); $("cfg_msg").textContent = t; };
 
@@ -2746,7 +2748,6 @@
 
   // ================= FINANCEIRO · ETAPA 1: CATÁLOGO E TABELAS DE PREÇO =================
   let catalogo = null;          // procedimentos da unidade (null = usa a lista padrão do app)
-  let financeiroAtivo = false;  // a unidade cobra pelos procedimentos?
   let fin = null;               // estado da tela de Configurações → procedimentos e preços
   const GRUPOS_PROC = ["Diagnóstico e prevenção","Dentística","Endodontia","Periodontia","Cirurgia","Prótese","Radiologia","Urgência","Outros"];
   const ONDE = [["face","Dente e faces"],["dente","Dente inteiro"],["geral","Boca, sextante ou arcada"]];
@@ -2774,64 +2775,86 @@
     return catalogo;
   }
 
-  async function montarConfigFinanceiro(){
-    const box = $("cfg_fin"); if (!box) return;
-    const [cfg, cat, tab] = await Promise.all([
-      sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle(),
+  // lê catálogo e tabelas; na 1ª vez cria o catálogo padrão e as tabelas Particular, Odontoprev e Amil Dental.
+  // Devolve null se deu certo, ou o erro.
+  async function carregarDadosFin(){
+    const [cat, tab] = await Promise.all([
       sb.from("procedimentos_catalogo").select("*").eq("unidade_id", unidade.id),
       sb.from("tabelas_preco").select("*").eq("unidade_id", unidade.id).order("criado_em")
     ]);
-    const erro = cat.error || tab.error || cfg.error || (cfg.data && !("financeiro_ativo" in cfg.data) ? { message: "falta a coluna financeiro_ativo" } : null);
-    if (erro){ box.innerHTML = `<div class="bloco"><h4><span>Procedimentos e preços</span></h4>
-      <div class="nada">Para usar esta parte, rode o <b>modulo13_financeiro.sql</b> no SQL Editor do Supabase. <small>(${esc(erro.message)})</small></div></div>`; return; }
-    let procs = cat.data;
-    if (!procs.length){   // 1ª vez: cria o catálogo a partir da lista padrão do app
+    if (cat.error || tab.error) return cat.error || tab.error;
+    let procs = cat.data, tabelas = tab.data;
+    if (!procs.length){
       const r = await sb.from("procedimentos_catalogo").insert(PROCEDIMENTOS.map((p, i) => ({ unidade_id: unidade.id, nome: p[0],
         grupo: grupoPadrao(p[0]), por_dente: p[1], por_face: p[2], ordem: i }))).select();
-      if (r.error){ box.innerHTML = `<div class="bloco"><div class="nada">Erro ao criar o catálogo: ${esc(r.error.message)}</div></div>`; return; }
+      if (r.error) return r.error;
       procs = r.data;
     }
+    if (!tabelas.length){
+      const r = await sb.from("tabelas_preco").insert([["Particular","Particular"],["Odontoprev","Convênio"],["Amil Dental","Convênio"]]
+        .map(([nome, tipo]) => ({ unidade_id: unidade.id, nome, tipo }))).select();
+      if (r.error) return r.error;
+      tabelas = r.data;
+    }
     catalogo = ordenarProcs(procs);
-    financeiroAtivo = !!cfg.data?.financeiro_ativo;
+    const ativas = tabelas.filter(t => t.ativo).sort((a, b) => (a.tipo === "Particular" ? 0 : 1) - (b.tipo === "Particular" ? 0 : 1));
     const aba = fin?.aba;
-    fin = { todas: tab.data, tabelas: tab.data.filter(t => t.ativo), aba: "proc" };
-    if (financeiroAtivo && fin.tabelas.some(t => t.id === aba)) fin.aba = aba;
-    desenharConfigFin();
+    fin = { todas: tabelas, tabelas: ativas, aba: aba === "sus" || ativas.some(t => t.id === aba) ? aba : "proc" };
+    return null;
+  }
+  function mostrarErroFin(e){
+    $("cfg_fin").innerHTML = `<div class="bloco"><h4><span>Procedimentos e preços</span></h4>
+      <div class="nada">Para usar esta parte, rode o <b>modulo13_financeiro.sql</b> no SQL Editor do Supabase. <small>(${esc(e.message)})</small></div></div>`;
+  }
+  async function montarConfigFinanceiro(){
+    if (!$("cfg_fin")) return;
+    const e = await carregarDadosFin();
+    e ? mostrarErroFin(e) : desenharConfigFin();
   }
 
   // há linhas editadas e não salvas?
   const sairSemSalvar = () => !$("fin_corpo")?.querySelector("tr.mod") || confirm("Há alterações não salvas nesta tabela. Sair sem salvar?");
 
   function desenharConfigFin(){
-    const abas = [["proc", "Procedimentos"], ...(financeiroAtivo ? fin.tabelas.map(t => [t.id, t.nome]) : [])];
+    const abas = [["proc", "Procedimentos"], ["sus", "SUS"], ...fin.tabelas.map(t => [t.id, t.nome])];
     $("cfg_fin").innerHTML = `
-      <div class="bloco"><h4><span>Tipo de unidade</span></h4>
-        <label class="chk" style="font-size:14px;color:var(--texto);margin-top:0"><input type="checkbox" id="fin_on" ${financeiroAtivo ? "checked" : ""}>
-          <span><b>Esta unidade cobra pelos procedimentos</b> (consultório ou clínica: particular e/ou convênio)</span></label>
-        <div class="nada" style="margin-top:4px">Desmarcado = unidade do SUS: os procedimentos são só registrados, sem valores.</div></div>
-      <div class="bloco" style="margin-top:12px"><h4><span>Procedimentos${financeiroAtivo ? " e preços" : ""}</span></h4>
-        <div class="odo-topo"><div class="seg" id="fin_abas">${abas.map(([k, t]) => `<button data-fa="${k}" class="${fin.aba === k ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
-          ${financeiroAtivo ? `<button class="sec mini" id="fin_novoconv">+ Convênio</button>` : ""}</div>
+      <div class="bloco"><h4><span>Procedimentos e preços</span></h4>
+        <div class="nada" style="margin-top:-4px">Quem paga cada procedimento: <b>SUS</b> (sem cobrança), <b>Particular</b> ou um <b>convênio</b>.</div>
+        <div class="odo-topo" style="margin-top:10px"><div class="seg" id="fin_abas">${abas.map(([k, t]) => `<button data-fa="${k}" class="${fin.aba === k ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
+          <button class="sec mini" id="fin_novoconv">+ Convênio</button></div>
         <div id="fin_corpo"></div></div>`;
-    $("fin_on").onchange = alternarFinanceiro;
     $("fin_abas").querySelectorAll("[data-fa]").forEach(b => b.onclick = () => {
       if (b.dataset.fa === fin.aba || !sairSemSalvar()) return; fin.aba = b.dataset.fa; desenharConfigFin(); });
-    if ($("fin_novoconv")) $("fin_novoconv").onclick = novoConvenio;
-    fin.aba === "proc" ? desenharCatalogo() : desenharPrecos();
+    $("fin_novoconv").onclick = novoConvenio;
+    fin.aba === "proc" ? desenharCatalogo() : fin.aba === "sus" ? desenharSUS() : desenharPrecos();
   }
 
-  async function alternarFinanceiro(){
-    const on = $("fin_on").checked;
-    if (!on && !confirm("Desligar a cobrança nesta unidade?\nOs preços cadastrados ficam guardados e voltam se ligar de novo.")){ $("fin_on").checked = true; return; }
-    const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, financeiro_ativo: on });
-    if (error){ alert("Erro: " + error.message); $("fin_on").checked = !on; return; }
-    if (on && !fin.todas.length){   // 1ª vez: cria Particular + os dois convênios mais usados
-      const r = await sb.from("tabelas_preco").insert([["Particular","Particular"],["Odontoprev","Convênio"],["Amil Dental","Convênio"]]
-        .map(([nome, tipo]) => ({ unidade_id: unidade.id, nome, tipo })));
-      if (r.error) alert("Erro ao criar as tabelas de preço: " + r.error.message);
-    }
-    financeiroAtivo = on;
-    montarConfigFinanceiro();
+  // ---- aba "SUS": sem valores; só os códigos SIGTAP ----
+  function desenharSUS(){
+    const corpo = $("fin_corpo"), procs = catalogo.filter(p => p.ativo);
+    let grupo = null;
+    corpo.innerHTML = `
+      <div class="nada" style="margin-top:10px">No SUS não há cobrança: o procedimento lançado como SUS entra no orçamento como <b>R$ 0,00</b> e vai para a produção.
+        Aqui você preenche o <b>código SIGTAP</b> de cada procedimento. · <b>${procs.filter(p => p.codigo_sigtap).length} de ${procs.length}</b> com código.</div>
+      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th><th>Código SIGTAP</th></tr></thead>
+        <tbody>${procs.map(p => { let s = "";
+          if ((p.grupo || "Outros") !== grupo){ grupo = p.grupo || "Outros"; s += `<tr class="grupo"><td colspan="2">${esc(grupo)}</td></tr>`; }
+          return s + `<tr data-id="${p.id}"><td>${esc(p.nome)}</td>
+            <td><input data-k="codigo_sigtap" value="${esc(p.codigo_sigtap || "")}" placeholder="00.00.00.000-0" style="width:180px"></td></tr>`; }).join("")}</tbody></table></div>
+      <div class="fin-barra"><span class="grow"></span><span id="sus_msg" class="msg" style="margin:0"></span><button id="sus_salvar">Salvar códigos</button></div>`;
+    corpo.querySelector("tbody").addEventListener("input", e => e.target.closest("tr[data-id]")?.classList.add("mod"));
+    $("sus_salvar").onclick = async () => {
+      const msg = (t, ok) => { $("sus_msg").className = "msg " + (ok ? "ok" : "erro"); $("sus_msg").textContent = t; };
+      const linhas = [...corpo.querySelectorAll("tr.mod[data-id]")].map(tr => {
+        const p = catalogo.find(x => x.id === tr.dataset.id);
+        return { ...p, codigo_sigtap: tr.querySelector('[data-k="codigo_sigtap"]').value.trim() || null }; });
+      if (!linhas.length) return msg("Nada para salvar.", true);
+      $("sus_salvar").disabled = true;
+      const { error } = await sb.from("procedimentos_catalogo").upsert(linhas);
+      $("sus_salvar").disabled = false;
+      if (error) return msg("Erro: " + error.message);
+      await montarConfigFinanceiro(); msg("Códigos salvos.", true);
+    };
   }
 
   async function novoConvenio(){
@@ -2861,19 +2884,18 @@
     const linha = p => {
       let s = "";
       const g = p.grupo || "Outros";
-      if (p.id && g !== grupo){ grupo = g; s += `<tr class="grupo"><td colspan="6">${esc(g)}</td></tr>`; }
+      if (p.id && g !== grupo){ grupo = g; s += `<tr class="grupo"><td colspan="5">${esc(g)}</td></tr>`; }
       return s + `<tr data-id="${p.id || ""}" class="${p.id ? "" : "mod"} ${p.ativo === false ? "inativo" : ""}">
         <td style="min-width:220px"><input data-k="nome" value="${esc(p.nome || "")}" placeholder="Nome do procedimento"></td>
         <td>${sel("grupo", GRUPOS_PROC.map(x => [x, x]), g)}</td>
         <td>${sel("onde", ONDE, ondeDe(p))}</td>
-        <td><input data-k="codigo_sigtap" value="${esc(p.codigo_sigtap || "")}" placeholder="—" style="width:120px"></td>
         <td><input data-k="codigo_tuss" value="${esc(p.codigo_tuss || "")}" placeholder="—" style="width:110px"></td>
         <td class="c"><input type="checkbox" data-k="ativo" ${p.ativo === false ? "" : "checked"}></td></tr>`;
     };
     corpo.innerHTML = `
       <div class="nada" style="margin-top:8px">Esta lista aparece no odontograma. Para tirar um procedimento, desmarque <b>Ativo</b> (não apagamos, para não perder o histórico).
-        “Onde” define se pede dente e faces, só o dente, ou se é por sextante / arcada / boca toda.</div>
-      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th><th>Grupo</th><th>Onde</th><th>Código SIGTAP</th><th>Código TUSS</th><th class="c">Ativo</th></tr></thead>
+        O código SIGTAP fica na aba SUS. “Onde” define se pede dente e faces, só o dente, ou se é por sextante / arcada / boca toda.</div>
+      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th><th>Grupo</th><th>Onde</th><th>Código TUSS</th><th class="c">Ativo</th></tr></thead>
         <tbody>${catalogo.map(linha).join("")}</tbody></table></div>
       <div class="fin-barra"><button class="sec mini" id="cat_novo">+ Novo procedimento</button><span class="grow"></span>
         <span id="cat_msg" class="msg" style="margin:0"></span><button id="cat_salvar">Salvar procedimentos</button></div>`;
@@ -2881,7 +2903,7 @@
     const marcar = e => { const tr = e.target.closest("tr"); if (tr && !tr.classList.contains("grupo")) tr.classList.add("mod"); };
     tbody.addEventListener("input", marcar); tbody.addEventListener("change", marcar);
     $("cat_novo").onclick = () => {
-      if (!tbody.querySelector("tr.titulo-novo")) tbody.insertAdjacentHTML("beforeend", `<tr class="grupo titulo-novo"><td colspan="6">Novos</td></tr>`);
+      if (!tbody.querySelector("tr.titulo-novo")) tbody.insertAdjacentHTML("beforeend", `<tr class="grupo titulo-novo"><td colspan="5">Novos</td></tr>`);
       tbody.insertAdjacentHTML("beforeend", linha({ grupo: "Outros", por_dente: true, por_face: false, ativo: true }));
       tbody.lastElementChild.querySelector('[data-k="nome"]').focus();
     };
@@ -2901,7 +2923,7 @@
       if (!nome){ if (!tr.dataset.id) continue; val(tr, "nome").focus(); return msg("Um procedimento ficou sem nome."); }
       const onde = val(tr, "onde").value;
       const r = { unidade_id: unidade.id, nome, grupo: val(tr, "grupo").value, por_dente: onde !== "geral", por_face: onde === "face",
-        codigo_sigtap: val(tr, "codigo_sigtap").value.trim() || null, codigo_tuss: val(tr, "codigo_tuss").value.trim() || null,
+        codigo_tuss: val(tr, "codigo_tuss").value.trim() || null,
         ativo: val(tr, "ativo").checked };
       if (tr.dataset.id) atualizar.push({ id: tr.dataset.id, ...r }); else inserir.push({ ...r, ordem: 1000 + inserir.length });
     }
