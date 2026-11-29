@@ -1374,11 +1374,15 @@
           const b = blocosDia[d].find(x => x.r0 === r);
           if (b){
             const n = b.r1 - b.r0, alto = n >= 2;
-            const cards = b.itens.map(({ a }) => { const ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
-              return `<div class="cag ${classeStatus(a.status)}${alto ? " longo" : ""}" data-id="${a.id}"
+            const k = b.itens.length;
+            const cards = b.itens.map((x, i) => { const a = x.a, ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
+              const linhasCard = x.r1 - x.r0, altoCard = linhasCard >= 2;
+              const pos = `top:calc(${(x.r0 - b.r0) / n * 100}% + 2px);height:calc(${linhasCard / n * 100}% - 4px);left:calc(${i / k * 100}% + 2px);width:calc(${100 / k}% - 4px)`;
+              return `<div class="cag ${classeStatus(a.status)}${altoCard ? " longo" : ""}" data-id="${a.id}" style="position:absolute;${pos}"
                 title="${esc(ini + " às " + fim + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + rotuloAg(a.status))}">
-                <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${ini}–${fim} · ${durTxt(dur)}</small>` : ""}</div>`; }).join("");
-            html += `<div class="cel tem${base}" style="grid-row:${r + 2} / span ${n};grid-column:${c + 2}" data-d="${d}" data-h="${h}">${cards}
+                <span>${esc(nomeCid(a.cidadaos))}</span>${altoCard ? `<small>${ini}–${fim} · ${durTxt(dur)}</small>` : ""}</div>`; }).join("");
+            html += `<div class="cel tem${base}" style="grid-row:${r + 2} / span ${n};grid-column:${c + 2}" data-d="${d}" data-h="${h}">
+              <div style="position:relative;flex:1;min-width:0;align-self:stretch">${cards}</div>
               <div class="cmais" title="Encaixar outro paciente"><i>+</i></div></div>`;
             r = b.r1; continue;
           }
