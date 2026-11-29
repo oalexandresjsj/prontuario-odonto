@@ -4822,7 +4822,7 @@
   }
   // selo na folha de rosto: "Odontoprev · cart. 123 · válida até 10/12/2027"
   function htmlPagamentoPaciente(c){
-    if (!c.pagamento) return "";
+    if (!c.pagamento || c.pagamento === "SUS") return "";
     if (c.pagamento !== "Convênio") return `<span style="margin-top:6px"><span class="pag-chip">${esc(c.pagamento)}</span></span>`;
     const t = financas?.tabelas?.find(x => x.id === c.convenio_id), venc = c.convenio_validade && c.convenio_validade < hojeISO();
     return `<span style="margin-top:6px"><span class="pag-chip">${esc(t?.nome || "Convênio")}</span>${c.convenio_carteirinha ? "cart. " + esc(c.convenio_carteirinha) : ""}${c.convenio_validade
