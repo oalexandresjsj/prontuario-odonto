@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prontuário Odonto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    /* Paleta: Verde Cerrado (ações), Areia (fundo), Terracota (marca), Grafite (texto) + tons pastel */
-    --azul:#3B4A3A; --azul-esc:#2B372A; --fundo:#F0EBE1; --cartao:#FFFDF9;
-    --texto:#1C1E1A; --suave:#6B6F66; --borda:#E0D9CC; --erro:#c0392b; --ok:#1e8e4e;
+    /* Paleta clínica: Petróleo suave (ações), Gelo (fundo), Rosé (marca), Grafite (texto) + pastéis menta e nude */
+    --azul:#2E5E66; --azul-esc:#234A51; --fundo:#F3F6F6; --cartao:#FFFFFF;
+    --texto:#1F2A2E; --suave:#687A7E; --borda:#E1E8E8; --erro:#c0392b; --ok:#1e8e4e;
     --amarelo:#e0a100; --cinza:#9aa1ad; --roxo:#7b4fc9;
-    --verde:#3B4A3A; --terracota:#B4552D; --areia:#F0EBE1; --grafite:#1C1E1A;
-    --salvia:#E6ECE3; --salvia2:#D3DDCF; --pessego:#F6E3D8; --hover:#F5F1E9;
+    --verde:#2E5E66; --terracota:#B87C6E; --areia:#F3F6F6; --grafite:#1F2A2E;
+    --salvia:#E5F0EE; --salvia2:#EAF2F1; --pessego:#F6ECE8; --hover:#F1F6F5;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        background:var(--fundo);color:var(--texto);min-height:100vh}
   .oculto{display:none!important}
 
@@ -26,7 +26,7 @@
   #telaLogin,#telaUnidade{background:radial-gradient(circle at 12% 18%, var(--salvia2) 0, transparent 38%),
     radial-gradient(circle at 88% 85%, var(--pessego) 0, transparent 36%), var(--areia)}
   .cartao{background:var(--cartao);width:100%;max-width:400px;border-radius:18px;border:1px solid var(--borda);
-          box-shadow:0 6px 24px rgba(20,40,80,.08);padding:28px 24px}
+          box-shadow:0 6px 24px rgba(31,42,46,.07);padding:28px 24px}
   .logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
   .marca{width:38px;height:38px;border-radius:10px;background:var(--azul);
          color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
@@ -36,7 +36,7 @@
   label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
   input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:8px;
         font-size:15px;outline:none;background:#fff;font-family:inherit;color:inherit}
-  input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(59,74,58,.18)}
+  input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(46,94,102,.16)}
   button{padding:10px 14px;border:0;border-radius:10px;background:var(--azul);color:#fff;transition:background .15s,box-shadow .15s;
          font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
   button:hover{background:var(--azul-esc)}
@@ -56,28 +56,28 @@
 
   /* ---------- LAYOUT: MENU LATERAL ---------- */
   #telaSistema:not(.oculto){display:grid;grid-template-columns:248px 1fr;min-height:100vh}
-  .lateral{background:var(--salvia2);border-right:1px solid #C5D1C0;display:flex;flex-direction:column;padding:18px 12px;
+  .lateral{background:var(--salvia2);border-right:1px solid #DCE6E5;display:flex;flex-direction:column;padding:18px 12px;
     position:sticky;top:0;height:100vh;overflow-y:auto}
   .lat-marca{display:flex;gap:10px;align-items:center;padding:0 6px 16px}
   .lat-marca b{display:block;font-size:15px;color:var(--verde);letter-spacing:-.01em}
-  .lat-marca span{font-size:11px;color:#5E6B5C}
-  .marca{background:var(--terracota)!important;color:#fff;box-shadow:0 3px 10px rgba(180,85,45,.28)}
+  .lat-marca span{font-size:11px;color:#5F7276}
+  .marca{background:var(--terracota)!important;color:#fff;box-shadow:0 3px 10px rgba(184,124,110,.30)}
   .marca svg{width:22px;height:22px}
   .lat-unidade{background:rgba(255,253,249,.6);border-radius:10px;padding:8px 12px;margin:0 2px 14px}
-  .lat-unidade span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5E6B5C;font-weight:600}
+  .lat-unidade span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5F7276;font-weight:600}
   .lat-unidade b{font-size:14px;color:var(--verde)}
   nav.abas{display:flex;flex-direction:column;gap:3px;flex:1}
-  nav.abas a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#3F4B3E;font-weight:500;
+  nav.abas a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#34484C;font-weight:500;
     font-size:14px;text-decoration:none;cursor:pointer;border-left:3px solid transparent;transition:background .15s,color .15s}
   nav.abas a:hover{background:rgba(255,253,249,.55)}
   nav.abas a.ativa{background:var(--pessego);color:var(--terracota);font-weight:700;border-left-color:var(--terracota)}
   nav.abas svg,.lat-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-  .lat-rodape{border-top:1px solid #C5D1C0;padding-top:12px;margin-top:12px;display:flex;flex-direction:column;gap:2px}
+  .lat-rodape{border-top:1px solid #DCE6E5;padding-top:12px;margin-top:12px;display:flex;flex-direction:column;gap:2px}
   .lat-user{display:flex;gap:10px;align-items:center;padding:4px 6px 10px}
   .lat-user .avatar{width:36px;height:36px;background:var(--verde);color:#fff;font-size:13px}
   .lat-user b{display:block;font-size:13px;color:var(--grafite)}
-  .lat-user span{display:block;font-size:11px;color:#5E6B5C;line-height:1.3}
-  .lat-btn{background:transparent;color:#3F4B3E;display:flex;align-items:center;gap:11px;padding:8px 12px;font-weight:500;
+  .lat-user span{display:block;font-size:11px;color:#5F7276;line-height:1.3}
+  .lat-btn{background:transparent;color:#34484C;display:flex;align-items:center;gap:11px;padding:8px 12px;font-weight:500;
     font-size:13px;text-align:left;position:relative;border-radius:10px}
   .lat-btn:hover{background:rgba(255,253,249,.55)}
   .lat-btn .badge{position:static;margin-left:auto;box-shadow:none}
@@ -100,7 +100,7 @@
   .busca{position:relative;margin-bottom:12px}
   .busca input{padding-left:36px}
   .busca svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--suave)}
-  .lista{background:var(--cartao);border-radius:14px;border:1px solid var(--borda);overflow:hidden;box-shadow:0 1px 2px rgba(28,30,26,.04)}
+  .lista{background:var(--cartao);border-radius:14px;border:1px solid var(--borda);overflow:hidden;box-shadow:0 1px 2px rgba(31,42,46,.04)}
   .item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--borda);cursor:pointer}
   .item:first-child{border-top:0}
   .item:hover{background:var(--hover)}
@@ -122,7 +122,7 @@
   .slot .livre:hover{background:var(--salvia);color:var(--azul)}
   .ag{background:var(--cartao);border:1px solid var(--borda);border-left:5px solid var(--cinza);
       border-radius:7px;padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:center}
-  .ag:hover{box-shadow:0 2px 8px rgba(20,40,80,.08)}
+  .ag:hover{box-shadow:0 2px 8px rgba(31,42,46,.07)}
   .ag b{font-size:14px} .ag span{font-size:12px;color:var(--suave)}
   .ag .grow{flex:1;min-width:0}
   .st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
@@ -159,12 +159,12 @@
   .alerta{margin-top:10px;border-radius:12px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;font-weight:600}
   .alerta.vermelho{background:#fdecea;color:#b3261e;border:2px solid #e57373}
   .alerta.laranja{background:#fff4e0;color:#9a5b00;border:2px solid #f0b54a}
-  .alerta.neutro{background:#F4F1EA;color:var(--suave);border:1px dashed var(--borda);font-weight:400}
+  .alerta.neutro{background:#F1F5F5;color:var(--suave);border:1px dashed var(--borda);font-weight:400}
   .alerta .rot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none;padding-top:3px}
   .alerta .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{background:#fff;border-radius:20px;padding:4px 11px;font-size:14px;border:1px solid currentColor}
   .fr-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
-  .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,30,26,.04)}
+  .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(31,42,46,.04)}
   .bloco h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--verde);display:flex;align-items:center;font-weight:700}
   .bloco h4 span{flex:1}
   .bloco h4 button{padding:3px 9px;font-size:12px}
@@ -175,7 +175,7 @@
   .linha .x{background:none;color:var(--suave);padding:2px 7px;font-size:16px}
   .linha .x:hover{color:var(--erro);background:#fdecea}
   .vitais{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .vitais div{background:#F4F1EA;border-radius:8px;padding:7px 8px;font-size:12px;color:var(--suave)}
+  .vitais div{background:#F1F5F5;border-radius:8px;padding:7px 8px;font-size:12px;color:var(--suave)}
   .vitais b{display:block;font-size:17px;color:var(--texto)}
   .nada{color:var(--suave);font-size:13px;padding:4px 0}
   .rapidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -265,7 +265,7 @@
   .preco-proc.sem{color:#b3261e;font-weight:600}
   .sel-pag{width:auto;padding:3px 6px;font-size:12px;border-radius:6px;max-width:130px}
   .pag-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--salvia);color:var(--verde);white-space:nowrap}
-  .totais-plano{margin-top:8px;border:1px solid var(--borda);border-radius:10px;background:#F7F4EE;padding:10px 12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .totais-plano{margin-top:8px;border:1px solid var(--borda);border-radius:10px;background:#F6F9F9;padding:10px 12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
   .totais-plano div{font-size:12px;color:var(--suave)}
   .totais-plano b{display:block;font-size:18px;color:var(--texto);font-variant-numeric:tabular-nums}
   .totais-plano .principal b{font-size:22px;color:var(--verde)}
@@ -277,13 +277,13 @@
   .link-sutil:hover{background:none;color:var(--azul)}
   .orc-grade{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
   @media (max-width:860px){ .orc-grade{grid-template-columns:1fr} }
-  .orc-caixa{border:1px solid var(--borda);border-radius:10px;background:#F7F4EE;padding:10px 12px;margin-top:10px}
+  .orc-caixa{border:1px solid var(--borda);border-radius:10px;background:#F6F9F9;padding:10px 12px;margin-top:10px}
   .orc-caixa .chk{color:var(--texto);font-size:13px}
   .orc-caixa .chk input[type=text],.orc-caixa .valor{padding:4px 6px;font-size:13px;text-align:right}
   .orc-l{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:14px}
   .orc-l.total{border-top:2px solid var(--verde);margin-top:4px;padding-top:6px}
   .orc-l.total b{font-size:22px;color:var(--verde)}
-  .orc-so-voce{margin-top:10px;border:1px dashed #c9b27a;background:#fffaf0;border-radius:10px;padding:8px 12px;font-size:12px;color:#7a5a12;line-height:1.6}
+  .orc-so-voce{margin-top:10px;border:1px dashed #c9b27a;background:#FBF8F3;border-radius:10px;padding:8px 12px;font-size:12px;color:#7a5a12;line-height:1.6}
   .modo-plano{background:var(--salvia);color:var(--verde);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:8px}
 
   /* ---------- FILA ---------- */
@@ -306,9 +306,9 @@
 
   /* ---------- JANELA (MODAL) ---------- */
   @keyframes surgir{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
-  .fundo-modal{position:fixed;inset:0;background:rgba(15,25,45,.45);display:flex;align-items:flex-start;
+  .fundo-modal{position:fixed;inset:0;background:rgba(20,32,36,.42);display:flex;align-items:flex-start;
                justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
-  .modal{animation:surgir .18s ease-out;box-shadow:0 20px 50px rgba(28,30,26,.22);background:var(--cartao);border-radius:14px;width:100%;max-width:480px;padding:18px 18px 16px}
+  .modal{animation:surgir .18s ease-out;box-shadow:0 20px 50px rgba(31,42,46,.22);background:var(--cartao);border-radius:14px;width:100%;max-width:480px;padding:18px 18px 16px}
   .modal h3{margin:0 0 4px;font-size:17px}
   .modal .sub{color:var(--suave);font-size:13px}
   .resultados{max-height:220px;overflow-y:auto;border:1px solid var(--borda);border-radius:8px;margin-top:8px}
@@ -867,7 +867,7 @@
     at.data.forEach(a => alertas.push({ cor:"#7b4fc9", tit:"Atendimento de outro dia não finalizado",
       txt: `${nomeCid(a.cidadaos)} · iniciado em ${quando(a.inicio)}${a.profissionais ? " · " + a.profissionais.nome : ""}`, btn:"Continuar", fn: () => continuarAtendimento(a) }));
     const naoConf = agAmanha.filter(a => a.status === "Agendado");
-    if (naoConf.length) alertas.push({ cor:"#3B4A3A", tit:`${naoConf.length} consulta(s) de amanhã sem confirmação`, txt: "Confirme pelo WhatsApp para diminuir as faltas.", btn:"Confirmar", fn: () => confirmarAmanha(naoConf, amanha) });
+    if (naoConf.length) alertas.push({ cor:"#2E5E66", tit:`${naoConf.length} consulta(s) de amanhã sem confirmação`, txt: "Confirme pelo WhatsApp para diminuir as faltas.", btn:"Confirmar", fn: () => confirmarAmanha(naoConf, amanha) });
 
     // ---- fila agora (mesma ordem da aba Fila) ----
     const pesoRisco = { "Alto":0, "Intermediário":1, "Baixo":2, "Não aguda":3 }, pr = f => f.risco ? pesoRisco[f.risco] : 4;
@@ -1554,7 +1554,7 @@
         <textarea id="so_${k}" rows="3" placeholder="${dica}">${esc(at[k] || "")}</textarea>
         <div class="rapidos">${SOAP_RAPIDOS[k].map(t => `<button type="button" data-k="${k}">${esc(t)}</button>`).join("")}</div></div>`;
     const marcas = (nome, lista, sel) => `<div class="rapidos" style="margin-top:4px">${lista.map(v =>
-      `<label class="chk" style="margin:0;background:#F4F1EA;border-radius:20px;padding:5px 11px;color:var(--texto)">
+      `<label class="chk" style="margin:0;background:#F1F5F5;border-radius:20px;padding:5px 11px;color:var(--texto)">
         <input type="checkbox" name="${nome}" value="${esc(v)}" ${sel.includes(v) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div>`;
 
     tela.innerHTML = `
@@ -1598,7 +1598,7 @@
 
       <div class="bloco" style="margin-top:10px"><h4><span>Vigilância em saúde bucal</span></h4>${marcas("vig", VIGILANCIA, at.vigilancia || [])}
         <label class="obrig" style="margin-top:14px">Necessidade de prótese inferior/superior</label>
-        <div class="rapidos" style="margin-top:4px">${["Não avaliado","Não","Sim"].map(v => `<label class="chk" style="margin:0;background:#F4F1EA;border-radius:20px;padding:5px 11px;color:var(--texto)">
+        <div class="rapidos" style="margin-top:4px">${["Não avaliado","Não","Sim"].map(v => `<label class="chk" style="margin:0;background:#F1F5F5;border-radius:20px;padding:5px 11px;color:var(--texto)">
           <input type="radio" name="at_prot" value="${v}" ${at.necessidade_protese === v ? "checked" : ""}> ${v}</label>`).join("")}</div>
         <div class="nada" style="margin-top:4px">Se "Sim", detalhe no Plano se é parcial ou total, superior e/ou inferior.</div></div>
       <div class="bloco" style="margin-top:10px"><h4><span>Fornecimento</span></h4>${marcas("forn", FORNECIMENTO, at.fornecimento || [])}</div>
@@ -1732,8 +1732,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Atendimento odontológico</title>
       <style>@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11pt;margin:0;line-height:1.45}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #3B4A3A;padding-bottom:6px}.cab b{font-size:15pt;color:#3B4A3A}
-      h1{font-size:13pt;text-align:center;margin:14px 0}h2{font-size:11pt;margin:14px 0 4px;color:#3B4A3A;border-bottom:1px solid #ccc}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #2E5E66;padding-bottom:6px}.cab b{font-size:15pt;color:#2E5E66}
+      h1{font-size:13pt;text-align:center;margin:14px 0}h2{font-size:11pt;margin:14px 0 4px;color:#2E5E66;border-bottom:1px solid #ccc}
       .ass{margin-top:50px;text-align:center}.ass div{border-top:1px solid #111;width:280px;margin:0 auto 4px}</style></head><body>
       <div class="cab"><b>${esc(unidade.nome)}</b><span>${new Date(a.fim || a.inicio).toLocaleString("pt-BR")}</span></div>
       <h1>ATENDIMENTO ODONTOLÓGICO</h1>
@@ -1743,7 +1743,7 @@
       <h2>A · Avaliação</h2><p>${br(a.avaliacao)}</p><p><b>Vigilância em saúde bucal:</b> ${esc((a.vigilancia || []).join(", ") || "—")}<br>
         <b>Necessidade de prótese:</b> ${esc(a.necessidade_protese || "—")}</p>
       <h2>P · Plano</h2><p>${br(a.plano)}</p>
-      <p><b>Procedimentos realizados:</b><br>${(procs || []).map(x => "• " + esc(x.procedimento) + " — " + esc(textoLocal(x)) + (x.descricao ? " (" + esc(x.descricao) + ")" : "")).join("<br>") || "—"}</p>
+      <p><b>Procedimentos realizados:</b><br>${(procs || []).map(x => "• " + esc(nomeImpresso(x.procedimento)) + " — " + esc(textoLocal(x)) + (x.descricao ? " (" + esc(x.descricao) + ")" : "")).join("<br>") || "—"}</p>
       <p><b>Fornecimento:</b> ${esc((a.fornecimento || []).join(", ") || "—")}<br><b>Conduta:</b> ${esc(condutasDe(a).join(", ") || "—")}</p>
       <div class="ass"><div></div>${esc(p?.nome || "")}<br>${p?.conselho ? esc(p.conselho) + " " + esc(p.registro_conselho || "") + (p.uf_conselho ? "/" + esc(p.uf_conselho) : "") : ""}</div>
       <script>window.onload = () => setTimeout(() => print(), 200)<\/script></body></html>`);
@@ -1754,7 +1754,7 @@
   // Faces no padrão do PEC: vermelho = não tratado, azul = tratado (os nomes antigos continuam valendo)
   const COR_FACE = { "Não tratado":"#e53935", "Tratado":"#1e63d6",
     "Cárie":"#e53935", "Restaurada":"#1e63d6", "Restauração insatisfatória":"#e53935", "Selante":"#1e63d6" };
-  const COR_PRETA = "#1C1E1A";
+  const COR_PRETA = "#1F2A2E";
   COR_FACE["Insatisfatório"] = COR_PRETA; COR_FACE["Restauração insatisfatória"] = COR_PRETA;
   const FACE_VERMELHA = v => v === "Não tratado" || v === "Cárie";
   const FACE_PRETA = v => v === "Insatisfatório" || v === "Restauração insatisfatória";
@@ -1801,17 +1801,40 @@
     ["S4","Inferior posterior esquerdo (38 a 34)"],["S5","Inferior anterior (33 a 43)"],["S6","Inferior posterior direito (44 a 48)"]];
   const PROCEDIMENTOS = [
     // [nome, precisa de dente?, precisa de face?]
-    ["Restauração em resina composta", true, true], ["Restauração em ionômero de vidro", true, true],
+    ["Restauração em resina", true, true], ["Restauração em ionômero", true, true],
     ["Restauração em amálgama", true, true], ["Restauração provisória", true, true],
-    ["Selante", true, true], ["Tratamento endodôntico (canal)", true, false], ["Pulpotomia", true, false],
-    ["Exodontia de dente permanente", true, false], ["Exodontia de dente decíduo", true, false],
-    ["Coroa / prótese", true, false], ["Drenagem de abscesso", true, false], ["Radiografia periapical", true, false],
-    ["Ajuste oclusal", true, false], ["Remoção de resto radicular", true, false],
-    ["Exame clínico / primeira consulta", false, false], ["Profilaxia / remoção de placa", false, false],
-    ["Aplicação tópica de flúor", false, false], ["Raspagem supragengival", false, false],
+    ["Selante", true, true], ["Tratamento endodôntico unirradicular", true, false], ["Tratamento endodôntico multirradicular", true, false],
+    ["Pulpotomia", true, false], ["Exodontia", true, false], ["Exodontia de decíduo", true, false],
+    ["Coroa", true, false], ["Drenagem de abscesso", true, false], ["Radiografia periapical", true, false],
+    ["Ajuste oclusal", true, false], ["Exodontia de resto radicular", true, false],
+    ["Exame clínico", false, false], ["Profilaxia", false, false],
+    ["Aplicação de flúor", false, false], ["Raspagem supragengival", false, false],
     ["Raspagem subgengival", false, false], ["Orientação de higiene bucal", false, false],
     ["Escovação supervisionada", false, false]
   ];
+  const NOMES_NOVOS = { "Restauração em resina composta": "Restauração em resina", "Restauração em ionômero de vidro": "Restauração em ionômero",
+    "Tratamento endodôntico (canal)": "Tratamento endodôntico unirradicular", "Exodontia de dente permanente": "Exodontia",
+    "Exodontia de dente decíduo": "Exodontia de decíduo", "Coroa / prótese": "Coroa", "Remoção de resto radicular": "Exodontia de resto radicular",
+    "Exame clínico / primeira consulta": "Exame clínico", "Profilaxia / remoção de placa": "Profilaxia", "Aplicação tópica de flúor": "Aplicação de flúor" };
+  // escolhe o nome que existe na lista da unidade (nome novo; se a migração não foi rodada, o antigo)
+  function procDisponivel(novo){
+    const lista = listaProcedimentos().map(p => p[0]);
+    if (lista.includes(novo)) return novo;
+    const antigo = Object.keys(NOMES_NOVOS).find(k => NOMES_NOVOS[k] === novo);
+    return antigo && lista.includes(antigo) ? antigo : novo;
+  }
+  // canal: molares e 1º pré-molar superior = multirradicular; o resto = unirradicular
+  const multirradicular = n => n % 10 >= 6 || n === 14 || n === 24;
+  const procEndo = n => procDisponivel(multirradicular(n) ? "Tratamento endodôntico multirradicular" : "Tratamento endodôntico unirradicular");
+  // na janela do dente, esconde a endodontia que não combina com o dente (pré-molares mostram as duas)
+  function procCabeNoDente(nome, n){
+    const pm = n % 10 === 4 || n % 10 === 5;
+    if (/unirradicular/.test(nome)) return pm || !multirradicular(n);
+    if (/multirradicular/.test(nome)) return pm || multirradicular(n);
+    return true;
+  }
+  // nome para documentos do paciente: o "(canal)" só aparece no impresso
+  const nomeImpresso = nome => nome.replace(/^Tratamento endodôntico(?! \(canal\))/, "Tratamento endodôntico (canal)");
   const ARCADAS = {
     permSup: [[18,17,16,15,14,13,12,11],[21,22,23,24,25,26,27,28]],
     permInf: [[48,47,46,45,44,43,42,41],[31,32,33,34,35,36,37,38]],
@@ -2070,18 +2093,18 @@
       if (regComGeral(st, n, st.mapa, st.geral)?.proteseTotal || e.has("Ausente") || e.has("Extraído")) return;
       const add = (motivo, proc, re, faces = []) => { if (!temPlano(n, re)) out.push({ dente: n, motivo, proc, faces }); };
       if (e.has("Extração indicada") || e.has("Resto radicular"))
-        add(e.has("Resto radicular") ? "resto radicular" : "extração indicada", e.has("Resto radicular") ? "Remoção de resto radicular" : (dec ? "Exodontia de dente decíduo" : "Exodontia de dente permanente"), /Exodontia|resto radicular/);
+        add(e.has("Resto radicular") ? "resto radicular" : "extração indicada", procDisponivel(e.has("Resto radicular") ? "Exodontia de resto radicular" : dec ? "Exodontia de decíduo" : "Exodontia"), /Exodontia|resto radicular/);
       else {
         const vermelhas = Object.keys(r.faces || {}).filter(f => FACE_VERMELHA(r.faces[f])), pretas = Object.keys(r.faces || {}).filter(f => FACE_PRETA(r.faces[f]));
         if (vermelhas.length || pretas.length) add(vermelhas.length && pretas.length ? "faces a tratar e restauração insatisfatória" : vermelhas.length ? "faces a tratar" : "restauração insatisfatória (refazer)",
-          "Restauração em resina composta", /^Restauração/, [...vermelhas, ...pretas]);
-        else if (e.has("Cariado") || e.has("Restaurado com cárie")) add(e.has("Cariado") ? "cariado" : "restaurado com cárie", "Restauração em resina composta", /^Restauração/);
+          procDisponivel("Restauração em resina"), /^Restauração/, [...vermelhas, ...pretas]);
+        else if (e.has("Cariado") || e.has("Restaurado com cárie")) add(e.has("Cariado") ? "cariado" : "restaurado com cárie", procDisponivel("Restauração em resina"), /^Restauração/);
         if (e.has("Necessita de tratamento endodôntico") || e.has("Canal indicado") || (r.raiz?.tipo === "Endodontia" && !r.raiz.tratado && !r.raiz.insatisfatorio))
-          add("precisa de tratamento de canal", dec ? "Pulpotomia" : "Tratamento endodôntico (canal)", /endodôntico|Pulpotomia/);
-        if (r.raiz?.tipo === "Endodontia" && r.raiz.insatisfatorio) add("canal insatisfatório (retratamento)", "Tratamento endodôntico (canal)", /endodôntico/);
+          add("necessita de tratamento endodôntico", dec ? "Pulpotomia" : procEndo(n), /endodôntico|Pulpotomia/);
+        if (r.raiz?.tipo === "Endodontia" && r.raiz.insatisfatorio) add("endodontia insatisfatória (retratamento)", procEndo(n), /endodôntico/);
         if (e.has("Selante indicado")) add("selante indicado", "Selante", /^Selante/);
-        if (e.has("Cárie da raiz") || (r.raiz?.tipo === "Cárie de raiz" && !r.raiz.tratado)) add("cárie de raiz", "Restauração em ionômero de vidro", /ionômero/);
-        if (e.has("Fratura")) add("fratura", "Restauração em resina composta", /^Restauração/);
+        if (e.has("Cárie da raiz") || (r.raiz?.tipo === "Cárie de raiz" && !r.raiz.tratado)) add("cárie de raiz", procDisponivel("Restauração em ionômero"), /ionômero/);
+        if (e.has("Fratura")) add("fratura", procDisponivel("Restauração em resina"), /^Restauração/);
       }
     });
     return out.sort((a, b) => a.dente - b.dente);
@@ -2246,7 +2269,7 @@
       if (/^Exodontia|Remoção de resto/.test(proc)){ est.clear(); est.add("Extraído"); reg.faces = {}; reg.raiz = null; }
       if (/endodôntico/.test(proc)){ est.delete("Necessita de tratamento endodôntico"); est.delete("Canal indicado");
         est.add("Tratamento endodôntico realizado"); reg.raiz = { tipo: "Endodontia", tratado: true }; }
-      if (proc === "Coroa / prótese"){ est.add("Coroa"); est.delete("Hígido"); }
+      if (/^Coroa/.test(proc)){ est.add("Coroa"); est.delete("Hígido"); }
     } else {
       if (/^Exodontia|Remoção de resto/.test(proc)) est.add("Extração indicada");
       if (/endodôntico/.test(proc)){ est.add("Necessita de tratamento endodôntico"); reg.raiz = { tipo: "Endodontia", tratado: false }; }
@@ -2282,7 +2305,7 @@
         <div id="dg_anat" style="width:64px"></div>
         <div><div class="dente-grande" id="dg"></div>
           <div class="nada" style="text-align:center;max-width:170px">Toque nas faces: <b style="color:#e53935">1× a tratar</b>,
-            <b style="color:#1e63d6">2× tratado</b>, <b style="color:#1C1E1A">3× insatisfatório</b>, 4× limpa</div></div></div>
+            <b style="color:#1e63d6">2× tratado</b>, <b style="color:#1F2A2E">3× insatisfatório</b>, 4× limpa</div></div></div>
       <div id="dg_faces" class="sub" style="text-align:center;margin-top:4px"></div>
 
       <label>Problemas / condições</label>
@@ -2295,14 +2318,14 @@
           .map(([k, t]) => `<option value="${k}" ${estadoRaiz(reg.raiz) === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       </div>
 
-      <div class="bloco" style="margin-top:14px;background:#F7F4EE">
+      <div class="bloco" style="margin-top:14px;background:#F6F9F9">
         <label style="margin-top:0">Procedimento (evolução odontológica)</label>
-        <select id="dg_proc">${listaProcedimentos().filter(p => p[1]).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
+        <select id="dg_proc">${listaProcedimentos().filter(p => p[1] && procCabeNoDente(p[0], n)).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
         ${finOk() ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><div id="dg_preco" class="nada"></div>
           <button type="button" class="link-sutil" id="dg_outro">outro pagador para este item</button>
           <select id="dg_pag" class="sel-pag oculto">${opcoesPagador().map(([k, t]) => `<option value="${k}" ${k === st.pagador ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : ""}
         <label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional">
-        <div class="nada" style="margin-top:6px">Procedimentos por face usam as faces marcadas em <b style="color:#e53935">vermelho</b> ou <b style="color:#1C1E1A">preto</b>; ao realizar, elas ficam <b style="color:#1e63d6">azuis</b>.</div>
+        <div class="nada" style="margin-top:6px">Procedimentos por face usam as faces marcadas em <b style="color:#e53935">vermelho</b> ou <b style="color:#1F2A2E">preto</b>; ao realizar, elas ficam <b style="color:#1e63d6">azuis</b>.</div>
         <div class="acoes" style="justify-content:flex-start;margin-top:8px">
           ${st.opts.atendimentoId ? `<button type="button" class="verde mini" id="dg_fazer">Realizado hoje</button>` : ""}
           <button type="button" class="sec mini" id="dg_planejar">Colocar no plano (a fazer)</button></div>
@@ -2321,7 +2344,7 @@
       const grupo = fn => Object.keys(reg.faces).filter(f => fn(reg.faces[f])).map(f => rotuloFace(n, f)).join(", ");
       const vermelhas = grupo(FACE_VERMELHA), azuis = grupo(v => !FACE_A_TRATAR(v)), pretas = grupo(FACE_PRETA);
       $("dg_faces").innerHTML = [vermelhas ? `<b style="color:#e53935">A tratar:</b> ${vermelhas}` : "", azuis ? `<b style="color:#1e63d6">Tratado:</b> ${azuis}` : "",
-        pretas ? `<b style="color:#1C1E1A">Insatisfatório:</b> ${pretas}` : ""].filter(Boolean).join(" · ") || "Nenhuma face marcada";
+        pretas ? `<b style="color:#1F2A2E">Insatisfatório:</b> ${pretas}` : ""].filter(Boolean).join(" · ") || "Nenhuma face marcada";
       $("dg").querySelectorAll(".face").forEach(fc => fc.onclick = () => {
         const k = fc.dataset.f, at = reg.faces[k];
         // 1× a tratar (vermelho) → 2× tratado (azul) → 3× insatisfatório (preto) → 4× limpa
@@ -3320,7 +3343,7 @@
   // ================= ORÇAMENTO =================
   const ORC_PADRAO = { validade: 30, avistaDesc: 0, cartaoMax: 6, boletoMax: 36, boletoTaxa: 8 };
   const ETAPAS = ["Urgência", "Adequação do meio", "Tratamento", "Reabilitação", "Manutenção"];
-  const COR_ETAPA = ["#c0392b", "#B4552D", "#3B4A3A", "#1e63d6", "#7b4fc9"];
+  const COR_ETAPA = ["#C2665B", "#C49A48", "#2E5E66", "#5A7FA8", "#8B7BB0"];
   const nomeEtapa = e => ETAPAS[e - 1] || e + "ª etapa";
   const r2 = v => Math.round(v * 100) / 100;
   const nOrc = n => "Nº " + String(n || 0).padStart(4, "0");
@@ -3501,7 +3524,7 @@
       if (sprite?.base?.has(n)){ const cv = document.createElement("canvas"); cv.width = CV_W; cv.height = CV_H;
         pintarDenteImagem(cv, n, reg); img = `<img src="${cv.toDataURL("image/png")}">`; }
       else img = svgDenteAnat(n, reg);
-      const e = etapaDente[n], num = `<div class="n" ${e ? `style="background:${COR_ETAPA[e - 1]};color:#fff;border-color:${COR_ETAPA[e - 1]}"` : ""}>${n}</div>`;
+      const e = etapaDente[n], num = `<div class="n" ${e ? `style="background:${COR_ETAPA[e - 1]}22;color:${COR_ETAPA[e - 1]};border-color:${COR_ETAPA[e - 1]}"` : ""}>${n}</div>`;
       return `<div class="d">${superior(n) ? img + num : num + img}</div>`;
     };
     const lin = l => `<div class="lin"><div class="meia esq">${l[0].map(dente).join("")}</div><div class="meia">${l[1].map(dente).join("")}</div></div>`;
@@ -3513,7 +3536,7 @@
     const ac = estiloOdo === "Acadêmico", q = (c, cheio) => `<i style="background:${cheio ? c : "#fff"};border:2px solid ${c}"></i>`;
     return `<div class="odo">${corpo}</div>
       <div class="leg">${q("#e53935", !ac)}A tratar ${q("#1e63d6", true)}Tratado ${q(COR_PRETA, !ac)}Insatisfatório
-        <span class="sp"></span>${etapas.map(e => `<i style="background:${COR_ETAPA[e - 1]};border-color:${COR_ETAPA[e - 1]}"></i>${nomeEtapa(e)}`).join(" ")}</div>`;
+        <span class="sp"></span>${etapas.map(e => `<i style="background:${COR_ETAPA[e - 1]}22;border-color:${COR_ETAPA[e - 1]}"></i>${nomeEtapa(e)}`).join(" ")}</div>`;
   }
 
   async function imprimirOrcamento(o){
@@ -3529,51 +3552,51 @@
     const tabela = etapas.map(e => { const its = o.itens.filter(i => i.etapa === e), sub = r2(its.reduce((a, i) => a + Number(i.valor || 0), 0));
       const tudoCoberto = sub === 0 && its.every(i => i.coberto || i.sus);
       return `<tr class="et"><td colspan="2" style="border-left:5px solid ${COR_ETAPA[e - 1]}">${nomeEtapa(e)}</td><td class="v">${tudoCoberto ? (its.some(i => i.coberto) ? "Coberto" : "SUS") : fmtR(sub)}</td></tr>`
-        + its.map(i => `<tr><td>${esc(i.procedimento)}</td><td class="loc">${esc(i.local)}</td><td class="v ${i.coberto ? "cob" : ""}">${valorItem(i)}</td></tr>`).join(""); }).join("");
+        + its.map(i => `<tr><td>${esc(nomeImpresso(i.procedimento))}</td><td class="loc">${esc(i.local)}</td><td class="v ${i.coberto ? "cob" : ""}">${valorItem(i)}</td></tr>`).join(""); }).join("");
     const cobertos = o.itens.filter(i => i.coberto).length;
     const boleto = n => fmtR(saldo * (1 + (pg.boletoTaxa || 0) / 100) / n);    // taxa embutida, sem aparecer
-    const antes = o.entrada > 0 ? `entrada de <b>${fmtR(o.entrada)}</b> e o saldo em` : "em";
+    const antes = o.entrada > 0 ? `entrada de <b>${fmtR(o.entrada)}</b> e o saldo em<br>` : "";
     const formas = [
       pg.avista ? `<div class="fp"><b>À vista</b><span>${fmtR(o.total * (1 - (pg.avistaDesc || 0) / 100))}${pg.avistaDesc ? ` <small>(${fmtValor(pg.avistaDesc).replace(",00", "")}% de desconto)</small>` : ""}</span></div>` : "",
-      pg.cartao && saldo > 0 ? `<div class="fp"><b>Cartão de crédito</b><span>${antes}<br>${pg.cartaoMax > 1 ? `até <b>${pg.cartaoMax}x de ${fmtR(saldo / pg.cartaoMax)}</b> sem juros` : fmtR(saldo)}</span></div>` : "",
-      pg.boleto && saldo > 0 ? `<div class="fp"><b>Boleto parcelado</b><span>${antes}<br>${opcoesBoleto(pg.boletoMax).map(n => `<b>${n}x</b> de ${boleto(n)}`).join("<br>")}</span></div>` : ""
+      pg.cartao && saldo > 0 ? `<div class="fp"><b>Cartão de crédito</b><span>${antes}${pg.cartaoMax > 1 ? `até <b>${pg.cartaoMax}x de ${fmtR(saldo / pg.cartaoMax)}</b> sem juros` : fmtR(saldo)}</span></div>` : "",
+      pg.boleto && saldo > 0 ? `<div class="fp"><b>Boleto parcelado</b><span>${antes}${opcoesBoleto(pg.boletoMax).map(n => `<b>${n}x</b> de ${boleto(n)}`).join("<br>")}</span></div>` : ""
     ].join("");
     const w = window.open("", "_blank", "width=900,height=1000");
     if (!w){ alert("O navegador bloqueou a janela do orçamento. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento ${nOrc(o.numero)} · ${esc(nomeCid(c))}</title>
       <style>@page{size:A4;margin:10mm 12mm}
-      *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1C1E1A;font-size:9.5pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #3B4A3A;padding-bottom:8px}
-      .marca{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:9px;background:#B4552D;display:grid;place-items:center}
-      .logo svg{width:24px;height:24px}.marca b{font-size:15pt;color:#3B4A3A;display:block}.marca small{color:#6B6F66;font-size:8.5pt}
-      .num{text-align:right;color:#6B6F66;font-size:8.5pt}.num b{display:block;font-size:13pt;color:#B4552D;letter-spacing:.04em}
-      h1{font-size:15pt;margin:12px 0 2px;color:#1C1E1A;letter-spacing:.02em}
-      .pac{display:flex;flex-wrap:wrap;gap:4px 18px;background:#F0EBE1;border-radius:8px;padding:8px 12px;margin:8px 0 4px;font-size:9pt}
-      .pac b{color:#3B4A3A}
-      h2{font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:#3B4A3A;margin:10px 0 5px;padding-bottom:3px;border-bottom:1px solid #E0D9CC}
-      .odo{border:1px solid #E0D9CC;border-radius:8px;padding:6px 8px}
+      *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1F2A2E;font-size:9.5pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2E5E66;padding-bottom:8px}
+      .marca{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:9px;background:#B87C6E;display:grid;place-items:center}
+      .logo svg{width:24px;height:24px}.marca b{font-size:15pt;color:#2E5E66;display:block}.marca small{color:#687A7E;font-size:8.5pt}
+      .num{text-align:right;color:#687A7E;font-size:8.5pt}.num b{display:block;font-size:13pt;color:#B87C6E;letter-spacing:.04em}
+      h1{font-size:15pt;margin:12px 0 2px;color:#1F2A2E;letter-spacing:.02em}
+      .pac{display:flex;flex-wrap:wrap;gap:4px 18px;background:#F3F6F6;border-radius:8px;padding:8px 12px;margin:8px 0 4px;font-size:9pt}
+      .pac b{color:#2E5E66}
+      h2{font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:#2E5E66;margin:10px 0 5px;padding-bottom:3px;border-bottom:1px solid #E1E8E8}
+      .odo{border:1px solid #E1E8E8;border-radius:8px;padding:6px 8px}
       .lin{display:grid;grid-template-columns:1fr 1fr}.meia{display:flex;gap:2px;padding:0 3px}.meia.esq{justify-content:flex-end;border-right:1px dashed #b9bec7}
       .d{width:8.7%;flex:none;text-align:center}.d svg,.d img{display:block;width:100%;height:auto}
-      .d .n{font-size:6.5pt;font-weight:700;border:1px solid #E0D9CC;border-radius:4px;margin:1px 0;line-height:11px}
+      .d .n{font-size:6.5pt;font-weight:700;border:1px solid #E1E8E8;border-radius:4px;margin:1px 0;line-height:11px}
       .sep{border-top:1px dashed #b9bec7;margin:4px 0}
-      .leg{font-size:7.5pt;color:#6B6F66;margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+      .leg{font-size:7.5pt;color:#687A7E;margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
       .leg i{width:9px;height:9px;border-radius:2px;display:inline-block;border:2px solid;margin-left:6px}.leg .sp{flex:1}
-      table{width:100%;border-collapse:collapse}td{padding:4px 6px;border-bottom:1px solid #EEE8DC;vertical-align:top}
-      tr{page-break-inside:avoid}.et td{background:#E6ECE3;font-weight:700;color:#3B4A3A;font-size:9pt;border-bottom:0}
-      .loc{color:#6B6F66;font-size:8.5pt}.v{text-align:right;white-space:nowrap;width:90px}.cob{color:#1e8e4e;font-weight:700}
+      table{width:100%;border-collapse:collapse}td{padding:4px 6px;border-bottom:1px solid #E8EEEE;vertical-align:top}
+      tr{page-break-inside:avoid}.et td{background:#E5F0EE;font-weight:700;color:#2E5E66;font-size:9pt;border-bottom:0}
+      .loc{color:#687A7E;font-size:8.5pt}.v{text-align:right;white-space:nowrap;width:90px}.cob{color:#1e8e4e;font-weight:700}
       .resumo{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:10px;page-break-inside:avoid}
-      .cx{border:1px solid #E0D9CC;border-radius:8px;padding:9px 12px}
-      .l{display:flex;justify-content:space-between;padding:2px 0}.tot{border-top:2px solid #3B4A3A;margin-top:4px;padding-top:6px;font-size:12pt}
-      .tot b{font-size:15pt;color:#3B4A3A}.comeco{background:#F6E3D8;border-radius:6px;padding:7px 10px;margin-top:8px;color:#8a3d1d}
+      .cx{border:1px solid #E1E8E8;border-radius:8px;padding:9px 12px}
+      .l{display:flex;justify-content:space-between;padding:2px 0}.tot{border-top:2px solid #2E5E66;margin-top:4px;padding-top:6px;font-size:12pt}
+      .tot b{font-size:15pt;color:#2E5E66}.comeco{background:#F6ECE8;border-radius:6px;padding:7px 10px;margin-top:8px;color:#8C5246}
       .comeco b{font-size:12pt}
-      .fp{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #EEE8DC}.fp:last-child{border:0}
-      .fp b{color:#3B4A3A}.fp span{text-align:right}
+      .fp{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #E8EEEE}.fp:last-child{border:0}
+      .fp b{color:#2E5E66}.fp span{text-align:right}
       .obs{margin-top:10px;font-size:8.5pt;color:#555;white-space:pre-wrap}
-      .decl{margin-top:10px;border:1px solid #E0D9CC;border-radius:8px;padding:8px 12px;font-size:8.3pt;line-height:1.45;text-align:justify;page-break-inside:avoid}
+      .decl{margin-top:10px;border:1px solid #E1E8E8;border-radius:8px;padding:8px 12px;font-size:8.3pt;line-height:1.45;text-align:justify;page-break-inside:avoid}
       .decl .data{margin-top:10px;text-align:left}
       .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px;text-align:center;font-size:8.5pt;page-break-inside:avoid}
-      .ass div{border-top:1px solid #1C1E1A;padding-top:4px}
-      .rod{margin-top:8px;text-align:center;color:#6B6F66;font-size:7.5pt}</style></head><body>
+      .ass div{border-top:1px solid #1F2A2E;padding-top:4px}
+      .rod{margin-top:8px;text-align:center;color:#687A7E;font-size:7.5pt}</style></head><body>
       <div class="topo"><div class="marca"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
         <div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
         <div class="num"><b>ORÇAMENTO ${nOrc(o.numero)}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
@@ -3592,7 +3615,7 @@
           ${o.entrada > 0 ? `<div class="l" style="margin-top:6px"><span>Entrada${pg.entradaPct ? ` (${fmtValor(pg.entradaPct).replace(",00", "")}%)` : ""}</span><b>${fmtR(o.entrada)}</b></div>
             <div class="l"><span>Saldo a parcelar</span><span>${fmtR(saldo)}</span></div>` : ""}
         </div>
-        <div class="cx"><b style="font-size:8.5pt;letter-spacing:.1em;color:#3B4A3A">COMO PAGAR</b>${formas}</div>
+        <div class="cx"><b style="font-size:8.5pt;letter-spacing:.1em;color:#2E5E66">COMO PAGAR</b>${formas}</div>
       </div>
       ${o.observacoes ? `<div class="obs"><b>Observações:</b> ${esc(o.observacoes)}</div>` : ""}
       <div class="decl"><b>Declaração de ciência.</b> Declaro que fui informado(a) sobre o plano de tratamento odontológico apresentado,
@@ -3836,7 +3859,7 @@
     let ultimos = [];
     const alertas = () => {
       ultimos = verificarReceita(itens, ctx());
-      const cor = { alto:["#fdecea","#b3261e","⚠"], medio:["#fff4e0","#9a5b00","●"], info:["var(--salvia)","#3B4A3A","ℹ"] };
+      const cor = { alto:["#fdecea","#b3261e","⚠"], medio:["#fff4e0","#9a5b00","●"], info:["var(--salvia)","#2E5E66","ℹ"] };
       $("rx_alertas").innerHTML = ultimos.map(a => `<div style="background:${cor[a.nivel][0]};color:${cor[a.nivel][1]};border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px;font-weight:${a.nivel === "alto" ? 700 : 500}">${cor[a.nivel][2]} ${esc(a.txt)}</div>`).join("")
         + (ultimos.some(a => a.nivel === "alto") ? `<label class="chk" style="color:#b3261e;font-weight:600"><input type="checkbox" id="rx_ciente"> Li os alertas em vermelho e decidi manter a prescrição</label>` : "")
         + (itens.length && !ultimos.length ? '<div style="background:#e8f6ee;color:#1e7a46;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px">✓ Nenhum alerta encontrado com os dados do prontuário.</div>' : "");
@@ -3878,8 +3901,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Receita</title>
       <style>@page{size:A4;margin:18mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:14pt;margin:0}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #3B4A3A;padding-bottom:8px}
-      .cab b{font-size:17pt;color:#3B4A3A}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #2E5E66;padding-bottom:8px}
+      .cab b{font-size:17pt;color:#2E5E66}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
       h1{text-align:center;font-size:15pt;letter-spacing:.2em;margin:22px 0 14px}
       .pac{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.6;margin-bottom:16px}
       .via{font-weight:700;text-decoration:underline;margin:18px 0 8px}
@@ -3917,7 +3940,7 @@
       "Prótese dentária","Pacientes com necessidades especiais","Ortodontia","Odontopediatria"],
     "Outros serviços": ["Médico da equipe (clínico geral)","Cardiologia","Endocrinologia","Hematologia","Fonoaudiologia","Pronto-socorro / urgência hospitalar"]
   };
-  const MOTIVOS_ENC = ["Tratamento endodôntico (canal) — dente ","Doença periodontal avançada","Exodontia de terceiro molar incluso / semi-incluso",
+  const MOTIVOS_ENC = ["Tratamento endodôntico — dente ","Doença periodontal avançada","Exodontia de terceiro molar incluso / semi-incluso",
     "Lesão em mucosa a esclarecer — suspeita de malignidade","Confecção de prótese","Paciente não colaborador / necessidade de sedação",
     "Avaliação de risco antes de procedimento odontológico","Controle glicêmico antes de cirurgia","Controle da pressão arterial antes de procedimento",
     "Infecção odontogênica com sinais de disseminação"];
@@ -3986,7 +4009,7 @@
       <div class="so-acomp" style="display:none"><label class="obrig">Nome do acompanhante</label><input id="ate_acomp"></div>
       <label class="chk"><input type="checkbox" id="ate_cidok"> O paciente autorizou incluir o diagnóstico (CID) no atestado</label>
       <div id="ate_cidbox" style="display:none"><label>CID</label><input id="ate_cid" placeholder="Ex.: K04.7"></div>
-      <label>Prévia do texto</label><div id="ate_prev" class="bloco" style="background:#F7F4EE;font-size:14px;line-height:1.6"></div>
+      <label>Prévia do texto</label><div id="ate_prev" class="bloco" style="background:#F6F9F9;font-size:14px;line-height:1.6"></div>
       <div id="ate_msg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="verde" id="ate_ok">Emitir atestado</button></div>`, true);
     let modelo = "Comparecimento";
@@ -4085,8 +4108,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(d.tipo)}</title>
       <style>@page{size:A4;margin:18mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13pt;margin:0;line-height:1.5}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #3B4A3A;padding-bottom:8px}
-      .cab b{font-size:17pt;color:#3B4A3A}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #2E5E66;padding-bottom:8px}
+      .cab b{font-size:17pt;color:#2E5E66}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
       h1{text-align:center;font-size:15pt;letter-spacing:.15em;margin:22px 0 16px}
       .pac{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.6;margin-bottom:14px}
       .lista li{margin-bottom:6px}.texto{font-size:14pt;line-height:1.9;text-align:justify;margin-top:30px}.local{text-align:right;margin-top:30px}
@@ -4105,7 +4128,7 @@
     { k:"gestante", nome:"Gestantes sem consulta odontológica", cor:"#c2185b", desc:"Gestação ativa e nenhum atendimento odontológico desde o início." },
     { k:"retorno", nome:"Retorno pendente", cor:"#f2a900", desc:"Saíram com indicação de retorno e não têm consulta marcada." },
     { k:"faltoso", nome:"Faltosos (60 dias)", cor:"#555", desc:"Faltaram a uma consulta e não remarcaram." },
-    { k:"cronico", nome:"Hipertensos e diabéticos sem consulta no ano", cor:"#3B4A3A", desc:"Condição crônica e nenhum atendimento odontológico nos últimos 12 meses." }
+    { k:"cronico", nome:"Hipertensos e diabéticos sem consulta no ano", cor:"#2E5E66", desc:"Condição crônica e nenhum atendimento odontológico nos últimos 12 meses." }
   ];
   const MSG_WHATS = {
     tratamento: n => `Olá, ${n}! Aqui é da equipe de saúde bucal da ${unidade.nome}. Seu tratamento odontológico ainda não terminou. Vamos marcar a próxima consulta?`,
