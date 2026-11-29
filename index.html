@@ -4,21 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prontuário Odonto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    --azul:#1f5fbf; --azul-esc:#174a96; --fundo:#f3f5f9; --cartao:#fff;
-    --texto:#1d2433; --suave:#6b7385; --borda:#dde2ea; --erro:#c0392b; --ok:#1e8e4e;
+    /* Paleta: Verde Cerrado (ações), Areia (fundo), Terracota (marca), Grafite (texto) + tons pastel */
+    --azul:#3B4A3A; --azul-esc:#2B372A; --fundo:#F0EBE1; --cartao:#FFFDF9;
+    --texto:#1C1E1A; --suave:#6B6F66; --borda:#E0D9CC; --erro:#c0392b; --ok:#1e8e4e;
     --amarelo:#e0a100; --cinza:#9aa1ad; --roxo:#7b4fc9;
+    --verde:#3B4A3A; --terracota:#B4552D; --areia:#F0EBE1; --grafite:#1C1E1A;
+    --salvia:#E6ECE3; --salvia2:#D3DDCF; --pessego:#F6E3D8; --hover:#F5F1E9;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        background:var(--fundo);color:var(--texto);min-height:100vh}
   .oculto{display:none!important}
 
   /* ---------- LOGIN / UNIDADE ---------- */
   .centro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-  .cartao{background:var(--cartao);width:100%;max-width:380px;border-radius:14px;
+  #telaLogin,#telaUnidade{background:radial-gradient(circle at 12% 18%, var(--salvia2) 0, transparent 38%),
+    radial-gradient(circle at 88% 85%, var(--pessego) 0, transparent 36%), var(--areia)}
+  .cartao{background:var(--cartao);width:100%;max-width:400px;border-radius:18px;border:1px solid var(--borda);
           box-shadow:0 6px 24px rgba(20,40,80,.08);padding:28px 24px}
   .logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
   .marca{width:38px;height:38px;border-radius:10px;background:var(--azul);
@@ -29,39 +36,63 @@
   label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
   input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:8px;
         font-size:15px;outline:none;background:#fff;font-family:inherit;color:inherit}
-  input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(31,95,191,.15)}
-  button{padding:10px 14px;border:0;border-radius:8px;background:var(--azul);color:#fff;
+  input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(59,74,58,.18)}
+  button{padding:10px 14px;border:0;border-radius:10px;background:var(--azul);color:#fff;transition:background .15s,box-shadow .15s;
          font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
   button:hover{background:var(--azul-esc)}
   button:disabled{opacity:.6;cursor:wait}
   button.sec{background:#fff;color:var(--azul);border:1px solid var(--borda)}
-  button.sec:hover{background:#eef3fb}
+  button.sec:hover{background:var(--salvia)}
   button.mini{padding:6px 10px;font-size:12px}
   button.verde{background:var(--ok)} button.vermelho{background:var(--erro)}
   .largo{width:100%;margin-top:18px}
   .msg{margin-top:12px;font-size:13px;min-height:18px}
   .msg.erro{color:var(--erro)} .msg.ok{color:var(--ok)}
   .lot{border:1px solid var(--borda);border-radius:10px;padding:12px;margin-top:10px;cursor:pointer}
-  .lot:hover{border-color:var(--azul);background:#f7faff}
+  .lot:hover{border-color:var(--azul);background:var(--hover)}
   .lot b{display:block} .lot span{color:var(--suave);font-size:13px}
-  .tag{display:inline-block;background:#e8f0fc;color:var(--azul);font-size:11px;
+  .tag{display:inline-block;background:var(--salvia);color:var(--azul);font-size:11px;
        padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle;font-weight:600}
 
-  /* ---------- TOPO E ABAS ---------- */
-  header.topo{background:var(--azul);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
-  header.topo .marca{background:#fff;color:var(--azul);width:32px;height:32px;font-size:17px}
-  header.topo .info{flex:1;min-width:0}
-  header.topo .info b{display:block;font-size:15px}
-  header.topo .info span{font-size:12px;opacity:.85}
-  header.topo button{background:rgba(255,255,255,.15);padding:7px 11px;font-size:13px;position:relative}
+  /* ---------- LAYOUT: MENU LATERAL ---------- */
+  #telaSistema:not(.oculto){display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+  .lateral{background:var(--salvia2);border-right:1px solid #C5D1C0;display:flex;flex-direction:column;padding:18px 12px;
+    position:sticky;top:0;height:100vh;overflow-y:auto}
+  .lat-marca{display:flex;gap:10px;align-items:center;padding:0 6px 16px}
+  .lat-marca b{display:block;font-size:15px;color:var(--verde);letter-spacing:-.01em}
+  .lat-marca span{font-size:11px;color:#5E6B5C}
+  .marca{background:var(--terracota)!important;color:#fff;box-shadow:0 3px 10px rgba(180,85,45,.28)}
+  .marca svg{width:22px;height:22px}
+  .lat-unidade{background:rgba(255,253,249,.6);border-radius:10px;padding:8px 12px;margin:0 2px 14px}
+  .lat-unidade span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5E6B5C;font-weight:600}
+  .lat-unidade b{font-size:14px;color:var(--verde)}
+  nav.abas{display:flex;flex-direction:column;gap:3px;flex:1}
+  nav.abas a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#3F4B3E;font-weight:500;
+    font-size:14px;text-decoration:none;cursor:pointer;border-left:3px solid transparent;transition:background .15s,color .15s}
+  nav.abas a:hover{background:rgba(255,253,249,.55)}
+  nav.abas a.ativa{background:var(--pessego);color:var(--terracota);font-weight:700;border-left-color:var(--terracota)}
+  nav.abas svg,.lat-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .lat-rodape{border-top:1px solid #C5D1C0;padding-top:12px;margin-top:12px;display:flex;flex-direction:column;gap:2px}
+  .lat-user{display:flex;gap:10px;align-items:center;padding:4px 6px 10px}
+  .lat-user .avatar{width:36px;height:36px;background:var(--verde);color:#fff;font-size:13px}
+  .lat-user b{display:block;font-size:13px;color:var(--grafite)}
+  .lat-user span{display:block;font-size:11px;color:#5E6B5C;line-height:1.3}
+  .lat-btn{background:transparent;color:#3F4B3E;display:flex;align-items:center;gap:11px;padding:8px 12px;font-weight:500;
+    font-size:13px;text-align:left;position:relative;border-radius:10px}
+  .lat-btn:hover{background:rgba(255,253,249,.55)}
+  .lat-btn .badge{position:static;margin-left:auto;box-shadow:none}
+  main{padding:26px 30px!important;width:100%}
+  .barra h2{font-size:24px!important;letter-spacing:-.02em;color:var(--grafite)}
+  @media (max-width:900px){
+    #telaSistema:not(.oculto){grid-template-columns:1fr}
+    .lateral{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px}
+    .lat-marca,.lat-unidade{padding:0;margin:0} nav.abas{flex-direction:row;overflow-x:auto;flex-basis:100%}
+    nav.abas a span{display:none} .lat-rodape{flex-direction:row;border:0;margin:0;padding:0} .lat-user{display:none} .lat-btn span{display:none}
+  }
+
   .badge{display:none;position:absolute;top:-6px;right:-6px;background:#e53935;color:#fff;border-radius:20px;min-width:20px;height:20px;
     font-size:11px;font-weight:800;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--azul)}
   .badge.on{display:inline-block}
-  nav.abas{background:#fff;border-bottom:1px solid var(--borda);display:flex;gap:4px;padding:0 12px;overflow-x:auto}
-  nav.abas a{padding:12px 14px;color:var(--suave);text-decoration:none;font-weight:600;font-size:14px;
-             border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
-  nav.abas a.ativa{color:var(--azul);border-color:var(--azul)}
-  main{max-width:960px;margin:0 auto;padding:16px}
   .barra{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
   .barra h2{margin:0;font-size:20px;flex:1}
 
@@ -69,11 +100,11 @@
   .busca{position:relative;margin-bottom:12px}
   .busca input{padding-left:36px}
   .busca svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--suave)}
-  .lista{background:#fff;border-radius:12px;border:1px solid var(--borda);overflow:hidden}
+  .lista{background:var(--cartao);border-radius:14px;border:1px solid var(--borda);overflow:hidden;box-shadow:0 1px 2px rgba(28,30,26,.04)}
   .item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--borda);cursor:pointer}
   .item:first-child{border-top:0}
-  .item:hover{background:#f7faff}
-  .avatar{width:36px;height:36px;border-radius:50%;background:#e8f0fc;color:var(--azul);
+  .item:hover{background:var(--hover)}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--salvia);color:var(--azul);
           display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
   .item .dados{flex:1;min-width:0}
   .item .dados b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -88,8 +119,8 @@
   .slot .h{width:62px;flex:none;padding:12px 0 0 12px;font-size:13px;color:var(--suave);font-variant-numeric:tabular-nums}
   .slot .c{flex:1;padding:5px 8px;display:flex;flex-direction:column;gap:5px}
   .slot .livre{flex:1;border-radius:7px;color:transparent;cursor:pointer;font-size:13px;padding:8px}
-  .slot .livre:hover{background:#f2f6fd;color:var(--azul)}
-  .ag{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--cinza);
+  .slot .livre:hover{background:var(--salvia);color:var(--azul)}
+  .ag{background:var(--cartao);border:1px solid var(--borda);border-left:5px solid var(--cinza);
       border-radius:7px;padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:center}
   .ag:hover{box-shadow:0 2px 8px rgba(20,40,80,.08)}
   .ag b{font-size:14px} .ag span{font-size:12px;color:var(--suave)}
@@ -97,7 +128,7 @@
   .st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
 
   /* cores de status */
-  .s-Agendado{--c:var(--cinza)} .s-Confirmado{--c:var(--azul)}
+  .s-Agendado{--c:var(--cinza)} .s-Confirmado{--c:#3a6ea5}
   .s-Cidadão-presente,.s-Aguardando{--c:var(--amarelo)}
   .s-Em-atendimento{--c:var(--roxo)} .s-Atendido{--c:var(--ok)}
   .s-Faltou,.s-Não-aguardou{--c:#222} .s-Cancelado{--c:var(--erro)}
@@ -120,7 +151,7 @@
   .modal.largo-m{max-width:640px}
 
   /* ---------- FOLHA DE ROSTO ---------- */
-  .fr-topo{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .fr-topo{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .fr-topo .avatar{width:56px;height:56px;font-size:20px}
   .fr-topo .quem{flex:1;min-width:200px}
   .fr-topo .quem b{font-size:20px;display:block}
@@ -128,13 +159,13 @@
   .alerta{margin-top:10px;border-radius:12px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;font-weight:600}
   .alerta.vermelho{background:#fdecea;color:#b3261e;border:2px solid #e57373}
   .alerta.laranja{background:#fff4e0;color:#9a5b00;border:2px solid #f0b54a}
-  .alerta.neutro{background:#f4f5f7;color:var(--suave);border:1px dashed var(--borda);font-weight:400}
+  .alerta.neutro{background:#F4F1EA;color:var(--suave);border:1px dashed var(--borda);font-weight:400}
   .alerta .rot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none;padding-top:3px}
   .alerta .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{background:#fff;border-radius:20px;padding:4px 11px;font-size:14px;border:1px solid currentColor}
   .fr-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
-  .bloco{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:12px 14px}
-  .bloco h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--azul);display:flex;align-items:center}
+  .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,30,26,.04)}
+  .bloco h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--verde);display:flex;align-items:center;font-weight:700}
   .bloco h4 span{flex:1}
   .bloco h4 button{padding:3px 9px;font-size:12px}
   .linha{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--borda);font-size:14px}
@@ -144,12 +175,12 @@
   .linha .x{background:none;color:var(--suave);padding:2px 7px;font-size:16px}
   .linha .x:hover{color:var(--erro);background:#fdecea}
   .vitais{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .vitais div{background:#f6f8fb;border-radius:8px;padding:7px 8px;font-size:12px;color:var(--suave)}
+  .vitais div{background:#F4F1EA;border-radius:8px;padding:7px 8px;font-size:12px;color:var(--suave)}
   .vitais b{display:block;font-size:17px;color:var(--texto)}
   .nada{color:var(--suave);font-size:13px;padding:4px 0}
   .rapidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .rapidos button{background:#eef3fb;color:var(--azul);padding:5px 10px;font-size:12px;font-weight:600}
-  .rapidos button:hover{background:#dde8f8}
+  .rapidos button{background:var(--salvia);color:var(--azul);padding:5px 10px;font-size:12px;font-weight:600}
+  .rapidos button:hover{background:var(--salvia2)}
   /* ---------- ODONTOGRAMA ---------- */
   .odo-topo{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
   .odo-topo .grow{flex:1}
@@ -172,7 +203,7 @@
     font-size:11px;font-weight:700;color:var(--texto);background:#fff;font-variant-numeric:tabular-nums}
   .dente.marcado .num{border-color:var(--azul);color:var(--azul)}
   .dente.editavel{cursor:pointer;border-radius:8px}
-  .dente.editavel:hover{background:#eef3fb}
+  .dente.editavel:hover{background:var(--salvia)}
   @media (max-width:640px){ .odo-rot{display:none} .odo-linha{grid-template-columns:1fr 1fr} .odo-sep{margin-left:0}
     .odo-linha > .odo-metade:first-child{border-right:1px dashed #b9bec7;justify-content:flex-end}
     .odo-metade{gap:1px;padding:0 2px} .dente .num{font-size:8px;height:16px;line-height:14px;border-radius:4px} }
@@ -188,12 +219,12 @@
   .dente-grande polygon,.dente-grande rect.face{cursor:pointer}
   .rapidos button.on{background:var(--azul);color:#fff}
   .cards-acomp{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:8px}
-  .card-acomp{background:#fff;color:var(--texto);border:1px solid var(--borda);border-top:4px solid var(--c);border-radius:10px;
+  .card-acomp{background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-top:4px solid var(--c);border-radius:10px;
     padding:10px 12px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:2px}
-  .card-acomp:hover{background:#f7faff}
+  .card-acomp:hover{background:var(--hover)}
   .card-acomp b{font-size:26px;color:var(--c)} .card-acomp span{font-size:12px;color:var(--suave);line-height:1.3}
   .card-acomp.on{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 6%,#fff)}
-  main{max-width:1100px}
+  main{max-width:1240px;margin:0 auto}
   .fila .dados[data-pront]{cursor:pointer}
   .fila .dados[data-pront]:hover b{color:var(--azul);text-decoration:underline}
 
@@ -201,11 +232,11 @@
   .fila .item{cursor:default;flex-wrap:wrap}
   .fila .acoes-f{display:flex;gap:6px;flex-wrap:wrap}
   .resumo{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-  .resumo div{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--suave)}
+  .resumo div{background:var(--cartao);border:1px solid var(--borda);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--suave)}
   .resumo b{display:block;font-size:20px;color:var(--texto)}
 
   /* ---------- FORMULÁRIO ---------- */
-  .form{background:#fff;border-radius:12px;border:1px solid var(--borda);padding:6px 16px 18px}
+  .form{background:var(--cartao);border-radius:14px;border:1px solid var(--borda);padding:6px 16px 18px}
   .form h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--azul);
            margin:18px 0 0;padding-top:12px;border-top:1px solid var(--borda)}
   .form h3:first-child{border-top:0;padding-top:6px}
@@ -216,14 +247,15 @@
   .obrig::after{content:" *";color:var(--erro)}
 
   /* ---------- JANELA (MODAL) ---------- */
+  @keyframes surgir{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
   .fundo-modal{position:fixed;inset:0;background:rgba(15,25,45,.45);display:flex;align-items:flex-start;
                justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
-  .modal{background:#fff;border-radius:14px;width:100%;max-width:480px;padding:18px 18px 16px}
+  .modal{animation:surgir .18s ease-out;box-shadow:0 20px 50px rgba(28,30,26,.22);background:var(--cartao);border-radius:14px;width:100%;max-width:480px;padding:18px 18px 16px}
   .modal h3{margin:0 0 4px;font-size:17px}
   .modal .sub{color:var(--suave);font-size:13px}
   .resultados{max-height:220px;overflow-y:auto;border:1px solid var(--borda);border-radius:8px;margin-top:8px}
   .resultados .item{padding:8px 10px}
-  .escolhido{background:#eef3fb;border:1px solid var(--azul);border-radius:8px;padding:10px;margin-top:8px;
+  .escolhido{background:var(--salvia);border:1px solid var(--azul);border-radius:8px;padding:10px;margin-top:8px;
              display:flex;justify-content:space-between;align-items:center;gap:8px}
   .botoes-status{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 </style>
@@ -233,7 +265,7 @@
 <!-- =============== LOGIN =============== -->
 <div id="telaLogin" class="centro">
   <div class="cartao">
-    <div class="logo"><div class="marca">+</div>
+    <div class="logo"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
       <h1>Prontuário Odonto<small>Atenção Primária</small></h1></div>
     <form id="formLogin">
       <label for="email">E-mail</label>
@@ -277,7 +309,7 @@
 <!-- =============== ESCOLHA DA UNIDADE =============== -->
 <div id="telaUnidade" class="centro oculto">
   <div class="cartao">
-    <div class="logo"><div class="marca">+</div>
+    <div class="logo"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
       <h1>Prontuário Odonto<small>Atenção Primária</small></h1></div>
     <div id="ola" style="font-size:16px;font-weight:600"></div>
     <div style="color:var(--suave);font-size:13px;margin-top:4px">Escolha onde vai atender hoje:</div>
@@ -288,20 +320,24 @@
 
 <!-- =============== SISTEMA =============== -->
 <div id="telaSistema" class="oculto">
-  <header class="topo">
-    <div class="marca">+</div>
-    <div class="info"><b id="topoUnidade"></b><span id="topoUsuario"></span></div>
-    <button id="btnPedidos" class="oculto" onclick="abrirPedidos()" title="Usuários">Usuários <span id="badgePedidos" class="badge"></span></button>
-    <button onclick="mostrar('telaUnidade')">Trocar unidade</button>
-    <button onclick="sair()">Sair</button>
-  </header>
-  <nav class="abas">
-    <a data-aba="fila" onclick="abrirAba('fila')">Fila de atendimento</a>
-    <a data-aba="agenda" onclick="abrirAba('agenda')">Agenda</a>
-    <a data-aba="cidadaos" onclick="abrirAba('cidadaos')">Cidadãos</a>
-    <a data-aba="acomp" onclick="abrirAba('acomp')">Acompanhamentos</a>
-    <a data-aba="config" id="linkConfig" onclick="abrirAba('config')" style="margin-left:auto">Configurações</a>
-  </nav>
+  <aside class="lateral">
+    <div class="lat-marca"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
+      <div><b>Prontuário Odonto</b><span>Atenção Primária</span></div></div>
+    <div class="lat-unidade"><span>Unidade</span><b id="topoUnidade"></b></div>
+    <nav class="abas">
+      <a data-aba="fila" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Fila de atendimento</span></a>
+      <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
+      <a data-aba="cidadaos" onclick="abrirAba('cidadaos')"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5M14.5 9.5H18M14.5 13H18"/></svg><span>Cidadãos</span></a>
+      <a data-aba="acomp" onclick="abrirAba('acomp')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>Acompanhamentos</span></a>
+      <a data-aba="config" id="linkConfig" onclick="abrirAba('config')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></a>
+    </nav>
+    <div class="lat-rodape">
+      <div class="lat-user"><div class="avatar" id="latAvatar"></div><div><b id="latNome"></b><span id="topoUsuario"></span></div></div>
+      <button id="btnPedidos" class="lat-btn oculto" onclick="abrirPedidos()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"/></svg><span>Usuários</span><span id="badgePedidos" class="badge"></span></button>
+      <button class="lat-btn" onclick="mostrar('telaUnidade')"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg><span>Trocar unidade</span></button>
+      <button class="lat-btn" onclick="sair()"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sair</span></button>
+    </div>
+  </aside>
 
   <main>
     <!-- ========== FILA ========== -->
@@ -492,7 +528,8 @@
   async function entrarNaUnidade(lot){
     unidade = lot.unidades;
     $("topoUnidade").textContent = unidade.nome;
-    $("topoUsuario").textContent = usuario.nome + " · " + (lot.cbo_descricao ?? lot.perfil);
+    $("topoUsuario").textContent = lot.cbo_descricao ?? lot.perfil;
+    $("latNome").textContent = usuario.nome; $("latAvatar").textContent = iniciais(usuario.nome);
     mostrar("telaSistema");
     $("linkConfig").classList.toggle("oculto", !usuario.admin);
     $("btnPedidos").classList.toggle("oculto", !usuario.admin);
@@ -1252,7 +1289,7 @@
         <textarea id="so_${k}" rows="3" placeholder="${dica}">${esc(at[k] || "")}</textarea>
         <div class="rapidos">${SOAP_RAPIDOS[k].map(t => `<button type="button" data-k="${k}">${esc(t)}</button>`).join("")}</div></div>`;
     const marcas = (nome, lista, sel) => `<div class="rapidos" style="margin-top:4px">${lista.map(v =>
-      `<label class="chk" style="margin:0;background:#f6f8fb;border-radius:20px;padding:5px 11px;color:var(--texto)">
+      `<label class="chk" style="margin:0;background:#F4F1EA;border-radius:20px;padding:5px 11px;color:var(--texto)">
         <input type="checkbox" name="${nome}" value="${esc(v)}" ${sel.includes(v) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div>`;
 
     tela.innerHTML = `
@@ -1296,7 +1333,7 @@
 
       <div class="bloco" style="margin-top:10px"><h4><span>Vigilância em saúde bucal</span></h4>${marcas("vig", VIGILANCIA, at.vigilancia || [])}
         <label class="obrig" style="margin-top:14px">Necessidade de prótese inferior/superior</label>
-        <div class="rapidos" style="margin-top:4px">${["Não avaliado","Não","Sim"].map(v => `<label class="chk" style="margin:0;background:#f6f8fb;border-radius:20px;padding:5px 11px;color:var(--texto)">
+        <div class="rapidos" style="margin-top:4px">${["Não avaliado","Não","Sim"].map(v => `<label class="chk" style="margin:0;background:#F4F1EA;border-radius:20px;padding:5px 11px;color:var(--texto)">
           <input type="radio" name="at_prot" value="${v}" ${at.necessidade_protese === v ? "checked" : ""}> ${v}</label>`).join("")}</div>
         <div class="nada" style="margin-top:4px">Se "Sim", detalhe no Plano se é parcial ou total, superior e/ou inferior.</div></div>
       <div class="bloco" style="margin-top:10px"><h4><span>Fornecimento</span></h4>${marcas("forn", FORNECIMENTO, at.fornecimento || [])}</div>
@@ -1430,8 +1467,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Atendimento odontológico</title>
       <style>@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11pt;margin:0;line-height:1.45}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #1f5fbf;padding-bottom:6px}.cab b{font-size:15pt;color:#1f5fbf}
-      h1{font-size:13pt;text-align:center;margin:14px 0}h2{font-size:11pt;margin:14px 0 4px;color:#1f5fbf;border-bottom:1px solid #ccc}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #3B4A3A;padding-bottom:6px}.cab b{font-size:15pt;color:#3B4A3A}
+      h1{font-size:13pt;text-align:center;margin:14px 0}h2{font-size:11pt;margin:14px 0 4px;color:#3B4A3A;border-bottom:1px solid #ccc}
       .ass{margin-top:50px;text-align:center}.ass div{border-top:1px solid #111;width:280px;margin:0 auto 4px}</style></head><body>
       <div class="cab"><b>${esc(unidade.nome)}</b><span>${new Date(a.fim || a.inicio).toLocaleString("pt-BR")}</span></div>
       <h1>ATENDIMENTO ODONTOLÓGICO</h1>
@@ -1947,7 +1984,7 @@
         <div style="display:flex;align-items:flex-end"><label class="chk" style="margin-bottom:10px"><input type="checkbox" id="dg_raiz_ok" ${reg.raiz?.tratado ? "checked" : ""}> Raiz tratada</label></div>
       </div>
 
-      <div class="bloco" style="margin-top:14px;background:#f8fafd">
+      <div class="bloco" style="margin-top:14px;background:#F7F4EE">
         <label style="margin-top:0">Procedimento (evolução odontológica)</label>
         <select id="dg_proc">${PROCEDIMENTOS.filter(p => p[1]).map(p => `<option>${p[0]}</option>`).join("")}</select>
         <label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional">
@@ -2683,7 +2720,7 @@
     let ultimos = [];
     const alertas = () => {
       ultimos = verificarReceita(itens, ctx());
-      const cor = { alto:["#fdecea","#b3261e","⚠"], medio:["#fff4e0","#9a5b00","●"], info:["#eef3fb","#1f5fbf","ℹ"] };
+      const cor = { alto:["#fdecea","#b3261e","⚠"], medio:["#fff4e0","#9a5b00","●"], info:["var(--salvia)","#3B4A3A","ℹ"] };
       $("rx_alertas").innerHTML = ultimos.map(a => `<div style="background:${cor[a.nivel][0]};color:${cor[a.nivel][1]};border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px;font-weight:${a.nivel === "alto" ? 700 : 500}">${cor[a.nivel][2]} ${esc(a.txt)}</div>`).join("")
         + (ultimos.some(a => a.nivel === "alto") ? `<label class="chk" style="color:#b3261e;font-weight:600"><input type="checkbox" id="rx_ciente"> Li os alertas em vermelho e decidi manter a prescrição</label>` : "")
         + (itens.length && !ultimos.length ? '<div style="background:#e8f6ee;color:#1e7a46;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px">✓ Nenhum alerta encontrado com os dados do prontuário.</div>' : "");
@@ -2725,8 +2762,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Receita</title>
       <style>@page{size:A4;margin:18mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:14pt;margin:0}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #1f5fbf;padding-bottom:8px}
-      .cab b{font-size:17pt;color:#1f5fbf}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #3B4A3A;padding-bottom:8px}
+      .cab b{font-size:17pt;color:#3B4A3A}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
       h1{text-align:center;font-size:15pt;letter-spacing:.2em;margin:22px 0 14px}
       .pac{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.6;margin-bottom:16px}
       .via{font-weight:700;text-decoration:underline;margin:18px 0 8px}
@@ -2833,7 +2870,7 @@
       <div class="so-acomp" style="display:none"><label class="obrig">Nome do acompanhante</label><input id="ate_acomp"></div>
       <label class="chk"><input type="checkbox" id="ate_cidok"> O paciente autorizou incluir o diagnóstico (CID) no atestado</label>
       <div id="ate_cidbox" style="display:none"><label>CID</label><input id="ate_cid" placeholder="Ex.: K04.7"></div>
-      <label>Prévia do texto</label><div id="ate_prev" class="bloco" style="background:#f8fafd;font-size:14px;line-height:1.6"></div>
+      <label>Prévia do texto</label><div id="ate_prev" class="bloco" style="background:#F7F4EE;font-size:14px;line-height:1.6"></div>
       <div id="ate_msg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="verde" id="ate_ok">Emitir atestado</button></div>`, true);
     let modelo = "Comparecimento";
@@ -2932,8 +2969,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(d.tipo)}</title>
       <style>@page{size:A4;margin:18mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13pt;margin:0;line-height:1.5}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #1f5fbf;padding-bottom:8px}
-      .cab b{font-size:17pt;color:#1f5fbf}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #3B4A3A;padding-bottom:8px}
+      .cab b{font-size:17pt;color:#3B4A3A}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
       h1{text-align:center;font-size:15pt;letter-spacing:.15em;margin:22px 0 16px}
       .pac{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.6;margin-bottom:14px}
       .lista li{margin-bottom:6px}.texto{font-size:14pt;line-height:1.9;text-align:justify;margin-top:30px}.local{text-align:right;margin-top:30px}
@@ -2952,7 +2989,7 @@
     { k:"gestante", nome:"Gestantes sem consulta odontológica", cor:"#c2185b", desc:"Gestação ativa e nenhum atendimento odontológico desde o início." },
     { k:"retorno", nome:"Retorno pendente", cor:"#f2a900", desc:"Saíram com indicação de retorno e não têm consulta marcada." },
     { k:"faltoso", nome:"Faltosos (60 dias)", cor:"#555", desc:"Faltaram a uma consulta e não remarcaram." },
-    { k:"cronico", nome:"Hipertensos e diabéticos sem consulta no ano", cor:"#1f5fbf", desc:"Condição crônica e nenhum atendimento odontológico nos últimos 12 meses." }
+    { k:"cronico", nome:"Hipertensos e diabéticos sem consulta no ano", cor:"#3B4A3A", desc:"Condição crônica e nenhum atendimento odontológico nos últimos 12 meses." }
   ];
   const MSG_WHATS = {
     tratamento: n => `Olá, ${n}! Aqui é da equipe de saúde bucal da ${unidade.nome}. Seu tratamento odontológico ainda não terminou. Vamos marcar a próxima consulta?`,
