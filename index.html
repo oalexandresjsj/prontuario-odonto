@@ -70,17 +70,16 @@
   .lat-txt b{display:block;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
   .lat-txt span{display:block;font-size:11px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lat-rec,.lat-eng{background:transparent;color:rgba(255,255,255,.8);width:34px;height:34px;padding:0;justify-content:center;border-radius:10px;flex:none;position:relative}
-  .lat-eng{background:rgba(255,255,255,.12)}
   .lat-rec:hover,.lat-eng:hover,.lat-eng.ativa{background:rgba(255,255,255,.22);color:#fff}
   .lat-rec svg,.lat-eng svg,nav.abas svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .lat-eng .badge{top:-5px;right:-5px;box-shadow:0 0 0 2px var(--lat)}
-  .lat-perfil{display:flex;align-items:center;gap:12px;padding:0 2px 8px}
-  .lat-perfil .avatar{width:58px;height:58px;background:rgba(255,255,255,.16);color:#fff;font-size:19px;overflow:hidden}
+  .lat-perfil{display:flex;align-items:center;gap:12px;padding:12px 2px 0;margin-top:auto;border-top:1px solid rgba(255,255,255,.16)}
+  .lat-perfil .avatar{width:48px;height:48px;background:rgba(255,255,255,.16);color:#fff;font-size:19px;overflow:hidden}
   .lat-perfil .lat-txt span{font-size:12px;color:rgba(255,255,255,.78);font-weight:500}
-  .lat-perfil .lat-txt b{font-size:17px;font-weight:800;line-height:1.2}
+  .lat-perfil .lat-txt b{font-size:15.5px;font-weight:800;line-height:1.2}
   .lat-perfil .lat-eng{width:40px;height:40px;border-radius:12px}
   .avatar img{width:100%;height:100%;object-fit:cover}
-  .minical{padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.16);user-select:none}
+  .minical{padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.16);user-select:none;margin-top:2px}
   .mc-topo{display:flex;align-items:center;justify-content:space-between;padding:0 0 4px}
   .mc-topo b{font-size:13.5px;font-weight:800;color:#fff}
   .mc-topo button{background:transparent;color:rgba(255,255,255,.75);width:26px;height:26px;padding:0;justify-content:center;border-radius:50%;font-size:17px}
@@ -163,7 +162,7 @@
 
   #telaSistema.recolhido .lateral{padding:14px 10px;align-items:center}
   #telaSistema.recolhido .lat-txt,#telaSistema.recolhido .minical,#telaSistema.recolhido nav.abas a span,#telaSistema.recolhido .lat-marca{display:none}
-  #telaSistema.recolhido .lat-perfil{flex-direction:column;padding:4px 0 10px}
+  #telaSistema.recolhido .lat-perfil{flex-direction:column;padding:10px 0 0}
   #telaSistema.recolhido .lat-perfil .avatar{width:44px;height:44px;font-size:15px}
   #telaSistema.recolhido .lat-topo{justify-content:center;margin:0}
   #telaSistema.recolhido nav.abas a{justify-content:center;padding:11px}
@@ -243,12 +242,12 @@
   .cont{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;border-radius:9px;
         background:var(--azul);color:#fff;font-size:11px;font-weight:700;margin-left:6px}
   .cont:empty{display:none}
-  .ag-legenda{display:none;gap:14px;flex-wrap:wrap;margin:0 0 8px 2px;font-size:11.5px;color:var(--suave)}
+  .ag-legenda{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 8px 2px;font-size:11.5px;color:var(--suave)}
   .ag-legenda span{display:inline-flex;align-items:center;gap:5px}
   .ag-legenda i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
   .semana{display:grid;grid-template-columns:56px repeat(7,minmax(96px,1fr));background:var(--cartao);
           overflow:auto;height:calc(100vh - 92px);font-size:12px;
-          grid-template-rows:30px;grid-auto-rows:28px;align-content:start}
+          grid-template-rows:30px;grid-auto-rows:16px;align-content:start}
   .semana .cab{position:sticky;top:0;z-index:5;background:var(--cartao);border-bottom:2px solid var(--cel-bh);height:30px;
                display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:700;color:var(--cab);letter-spacing:.04em}
   .semana .cab.hoje{color:var(--terracota);border-bottom-color:var(--terracota)}
@@ -258,6 +257,11 @@
   .cel{min-height:0;border-top:1px solid var(--cel-bh);border-left:1px solid var(--cel-bv);padding:2px 3px;display:flex;gap:3px;
        align-items:stretch;cursor:pointer;min-width:0;background:var(--cel);position:relative}
   .cel.meia,.semana .hr.meia{border-top-color:var(--cel-b)}
+  .cel.quarto{border-top:1px dashed var(--cel-b)}
+  .cel.q1{padding:1px 3px}
+  .cel.q1 .cag{font-size:10px;line-height:1;border-bottom-width:2px;border-radius:4px;padding:0 5px;box-shadow:none}
+  .cel.q1 .chora{inset:1px 4px;font-size:10.5px}
+  .cel.q1 .chora svg{width:11px;height:11px}
   .cel.fechado{background:repeating-linear-gradient(135deg,var(--cel-fl) 0 6px,var(--cel-fd) 6px 12px)}
   .cel.hoje{background:var(--hoje-cel)}
   .cel.fechado.hoje{background:repeating-linear-gradient(135deg,var(--hoje-fl) 0 6px,var(--hoje-fd) 6px 12px)}
@@ -639,11 +643,6 @@
       <span id="topoUnidade" class="oculto"></span><div id="latLogo" class="oculto"></div>
       <button class="lat-rec" onclick="recolherLateral()" title="Recolher ou abrir o menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
     </div>
-    <div class="lat-perfil">
-      <div class="avatar" id="latAvatar"></div>
-      <div class="lat-txt"><span>Olá,</span><b id="latNome"></b><span id="topoUsuario" class="oculto"></span></div>
-      <button class="lat-eng" id="linkConfig" onclick="abrirAba('config')" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="badgePedidos" class="badge"></span></button>
-    </div>
     <div id="miniCal" class="minical"></div>
     <nav class="abas">
       <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
@@ -652,6 +651,11 @@
       <a data-aba="planos" onclick="abrirAba('planos')"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Planos e orçamentos</span></a>
       <a data-aba="acomp" class="so-sus" onclick="abrirAba('acomp')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>Acompanhamentos</span></a>
     </nav>
+    <div class="lat-perfil">
+      <div class="avatar" id="latAvatar"></div>
+      <div class="lat-txt"><span>Olá,</span><b id="latNome"></b><span id="topoUsuario" class="oculto"></span></div>
+      <button class="lat-eng" id="linkConfig" onclick="abrirAba('config')" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="badgePedidos" class="badge"></span></button>
+    </div>
   </aside>
 
   <main>
@@ -663,7 +667,7 @@
       <div class="barra">
         <button class="sec redondo so-cons" onclick="abrirAba('agenda')" title="Voltar para a agenda">‹</button>
         <h2>Sala de espera</h2>
-        <button onclick="novoNaFila()">+ Adicionar cidadão</button>
+        <button onclick="novoNaFila()">+ Adicionar paciente</button>
       </div>
       <div id="resumoFila" class="resumo"></div>
       <div id="listaFila" class="lista fila"><div class="vazio">Carregando...</div></div>
@@ -702,7 +706,7 @@
         </div>
         <div class="busca">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="busca" placeholder="Pesquise por nome, CPF ou Cartão SUS">
+          <input id="busca" placeholder="Pesquise por nome ou CPF">
         </div>
         <div id="lista" class="lista"><div class="vazio">Carregando...</div></div>
       </div>
@@ -710,7 +714,7 @@
       <!-- CIDADÃOS: FORMULÁRIO -->
       <div id="secForm" class="oculto">
         <div class="barra">
-          <h2 id="tituloForm">Novo cidadão</h2>
+          <h2 id="tituloForm">Novo paciente</h2>
           <button class="sec" onclick="fecharForm()">Voltar</button>
         </div>
         <form id="formCidadao" class="form">
@@ -719,7 +723,6 @@
             <div><label class="obrig">Nome completo</label><input name="nome" required></div>
             <div><label>Nome social</label><input name="nome_social"></div>
             <div><label>CPF</label><input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
-            <div><label>Cartão SUS (CNS)</label><input name="cns" inputmode="numeric" maxlength="18"></div>
             <div><label class="obrig">Data de nascimento</label><input name="data_nascimento" type="date" required></div>
             <div><label class="obrig">Sexo</label>
               <select name="sexo" required><option value=""></option><option>Feminino</option><option>Masculino</option><option>Ignorado</option></select></div>
@@ -1199,16 +1202,16 @@
       e.turnos.forEach((t, i) => { if (e.dias.some(d => d[i])){ mi = Math.min(mi, minDe(t.ini)); mf = Math.max(mf, minDe(t.fim)); } });
       if (mi >= mf){ mi = 8*60; mf = 18*60; }
       const slotM = a => { const m = minDe(horaHM(a.hora)); return m - m % PASSO; };
-      agendaDoDia.forEach(a => { const m = slotM(a); mi = Math.min(mi, m); mf = Math.max(mf, m + Math.max(PASSO, a.duracao_min || PASSO)); });
-      mi -= mi % PASSO;
+      agendaDoDia.filter(a => a.status !== "Cancelado").forEach(a => { const m = minDe(horaHM(a.hora)); mi = Math.min(mi, m - m % PASSO);
+        mf = Math.max(mf, m + (a.duracao_min || PASSO)); });
+      mi -= mi % PASSO; if (mf % PASSO) mf += PASSO - mf % PASSO;
       const linhas = []; for (let m = mi; m < mf; m += PASSO) linhas.push(hDe(m));
-      // cada consulta é um bloco que ocupa todas as linhas da sua duração (desmarcadas não ocupam)
-      const idx = new Map(linhas.map((h, k) => [h, k]));
+      // grade fina de 15 em 15 min (linhas visíveis de 30 em 30): consulta de 1h45 ocupa 3 linhas e meia
+      const Q = 15, nQ = (mf - mi) / Q, q = m => Math.floor((m - mi) / Q);
       const blocosDia = {};
       agDias.forEach(d => {
         const lista = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado")
-          .map(a => { const r0 = idx.get(hDe(slotM(a))), fimA = minDe(horaHM(a.hora)) + (a.duracao_min || PASSO);
-            return { a, r0, r1: Math.max(r0 + 1, Math.ceil((fimA - mi) / PASSO)) }; })
+          .map(a => { const ini = minDe(horaHM(a.hora)), r0 = q(ini); return { a, r0, r1: Math.max(r0 + 1, Math.ceil((ini + (a.duracao_min || PASSO) - mi) / Q)) }; })
           .sort((x, y) => x.r0 - y.r0 || x.a.hora.localeCompare(y.a.hora));
         const blocos = [];
         lista.forEach(x => { const b = blocos[blocos.length - 1];
@@ -1216,28 +1219,35 @@
         blocosDia[d] = blocos;
       });
       const durTxt = m => m % 60 === 0 ? `${m / 60}h` : m > 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
+      const RELOGIO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 
       $("gradeAgenda").style.gridTemplateColumns = `56px repeat(${agDias.length},minmax(96px,1fr))`;
       let html = '<div class="cab" style="left:0;z-index:6;grid-row:1;grid-column:1"></div>' + agDias.map((d, c) => {
         const n = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado").length;
         return `<div class="cab ${d === hoje ? "hoje" : ""}" style="grid-row:1;grid-column:${c + 2}">${DIAS_CURTO[diaSemana(d)]} ${d.slice(8,10)}/${d.slice(5,7)}<span class="cont">${n || ""}</span></div>`;
       }).join("");
-      linhas.forEach((h, k) => {
-        const meia = h.endsWith(":00") ? "" : " meia", lin = k + 2;
-        html += `<div class="hr${meia}" style="grid-row:${lin};grid-column:1">${h}</div>`;
-        agDias.forEach((d, c) => {
-          const base = `${meia}${horarioAberto(diaSemana(d), h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}`;
-          const b = blocosDia[d].find(x => k >= x.r0 && k < x.r1);
-          if (b && b.r0 !== k) return;                                    // linha coberta pelo bloco de cima
+      linhas.forEach((h, j) => html += `<div class="hr${h.endsWith(":00") ? "" : " meia"}" style="grid-row:${2 * j + 2} / span 2;grid-column:1">${h}</div>`);
+      const linhaTipo = k => { const m = mi + k * Q; return m % 60 === 0 ? "" : m % 30 === 0 ? " meia" : " quarto"; };
+      agDias.forEach((d, c) => {
+        const blocos = blocosDia[d], dow = diaSemana(d);
+        for (let k = 0; k < nQ; ){
+          const h = hDe(mi + k * Q), base = `${linhaTipo(k)}${horarioAberto(dow, h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}`;
+          const b = blocos.find(x => x.r0 === k);
           if (b){
-            const alto = b.r1 - b.r0 > 1;
+            const n = b.r1 - b.r0, alto = n >= 4;
             const cards = b.itens.map(({ a }) => { const ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
               return `<div class="cag ${classeStatus(a.status)}${alto ? " longo" : ""}" data-id="${a.id}"
                 title="${esc(ini + " às " + fim + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + rotuloAg(a.status))}">
-                <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${b.itens.length > 1 ? ini + " · " + durTxt(dur) : ini + "–" + fim + " · " + durTxt(dur)}</small>` : ini !== h ? `<small>${ini}</small>` : ""}</div>`; }).join("");
-            html += `<div class="cel tem${base}" style="grid-row:${lin} / span ${b.r1 - b.r0};grid-column:${c + 2}" data-d="${d}" data-h="${h}">${cards}</div>`;
-          } else html += `<div class="cel${base}" style="grid-row:${lin};grid-column:${c + 2}" data-d="${d}" data-h="${h}"><span class="chora"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>${h}</span></div>`;
-        });
+                <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${b.itens.length > 1 ? ini + " · " + durTxt(dur) : ini + "–" + fim + " · " + durTxt(dur)}</small>` : n >= 2 && ini !== h ? `<small>${ini}</small>` : ""}</div>`; }).join("");
+            html += `<div class="cel tem q${Math.min(n, 2)}${base}" style="grid-row:${k + 2} / span ${n};grid-column:${c + 2}" data-d="${d}" data-h="${h}">${cards}</div>`;
+            k = b.r1; continue;
+          }
+          // espaço livre: meia hora inteira quando dá; senão, um pedaço de 15 min
+          const livre2 = k % 2 === 0 && k + 1 < nQ && !blocos.some(x => x.r0 === k + 1);
+          const n = livre2 ? 2 : 1;
+          html += `<div class="cel q${n}${base}" style="grid-row:${k + 2} / span ${n};grid-column:${c + 2}" data-d="${d}" data-h="${h}"><span class="chora">${RELOGIO}${h}</span></div>`;
+          k += n;
+        }
       });
       $("gradeAgenda").innerHTML = html;
       $("gradeAgenda").querySelectorAll(".cel").forEach(el => el.onclick = ev => {
@@ -1320,7 +1330,7 @@
     const avisar = () => { const d = $("agData").value, h = $("agHora").value, av = [];
       if (d && h){
         if (d + "T" + h < hojeISO() + "T" + new Date().toTimeString().slice(0, 5)) av.push("Esse horário já passou.");
-        else if (!horarioAberto(diaSemana(d), hDe(minDe(h) - minDe(h) % PASSO))) av.push("Fora do horário de atendimento da escala.");
+        else if (!horarioAberto(diaSemana(d), h)) av.push("Fora do horário de atendimento da escala.");
         const ja = conflito(d, h, +$("agDur").value);
         if (ja) av.push(`Bate com ${nomeCid(ja.cidadaos)} às ${horaHM(ja.hora)}.`);
       }
@@ -1546,7 +1556,7 @@
         : `<button class="verde mini" data-pacao="abrir" data-pid="${f.id}">Abrir atendimento</button>`;
       return `<div class="item ${f.risco ? "com-risco " + cr : ""}">
         <div class="avatar">${esc(iniciais(nomeCid(f.cidadaos)))}</div>
-        <div class="dados" data-pront="${f.cidadao_id}" title="Abrir folha de rosto"><b>${esc(nomeCid(f.cidadaos))}</b>
+        <div class="dados" data-pront="${f.cidadao_id}" title="Abrir prontuário"><b>${esc(nomeCid(f.cidadaos))}</b>
           <span>${esc(idade(f.cidadaos?.data_nascimento))} · ${esc(f.servico)}${espera}</span></div>
         ${f.risco ? `<span class="risco ${cr}">${esc(f.risco)}</span>` : ""}
         ${f.status === "Em atendimento" ? `<span class="st ${classeStatus(f.status)}">Em atendimento</span>` : ""}
@@ -1585,7 +1595,7 @@
         <div class="bloco"><h4><span>Fila agora (${naFila.length})</span><button class="sec" data-ir="fila">Fila completa</button></h4>
           <div class="lista fila">${naFila.length ? naFila.slice(0, 8).map(linhaFila).join("") : '<div class="vazio">Ninguém aguardando.</div>'}</div>
           ${naFila.length > 8 ? `<div class="nada" style="margin-top:6px">E mais ${naFila.length - 8} na fila.</div>` : ""}
-          <div style="margin-top:10px"><button class="mini" id="pn_addfila">+ Adicionar cidadão à fila</button></div></div>
+          <div style="margin-top:10px"><button class="mini" id="pn_addfila">+ Adicionar paciente à sala de espera</button></div></div>
 
         <div class="bloco"><h4><span>Consultas de hoje (${validos.length})</span>
             ${souDaAgenda ? `<span class="seg" style="flex:none;margin-right:6px"><button data-pmin="1" class="${soMinhas ? "on" : ""}">Minhas</button><button data-pmin="0" class="${soMinhas ? "" : "on"}">Unidade</button></span>` : ""}
@@ -1684,7 +1694,7 @@
       const cr = f.risco ? "r-" + f.risco.replace(/\s+/g, "-") : "";
       return `<div class="item ${f.risco ? "com-risco " + cr : ""}">
         <div class="avatar">${esc(iniciais(nomeCid(f.cidadaos)))}</div>
-        <div class="dados" data-pront="${f.cidadao_id}" title="Abrir folha de rosto"><b>${esc(nomeCid(f.cidadaos))}</b>
+        <div class="dados" data-pront="${f.cidadao_id}" title="Abrir prontuário"><b>${esc(nomeCid(f.cidadaos))}</b>
           <span>${esc(idade(f.cidadaos?.data_nascimento))} · chegou ${new Date(f.chegada).toDateString() === new Date().toDateString() ? horaDe(f.chegada)
             : "em " + new Date(f.chegada).toLocaleDateString("pt-BR") + " às " + horaDe(f.chegada)} · ${esc(f.servico)}${f.profissionais ? " · " + esc(f.profissionais.nome) : ""} · ${esc(f.origem)}${f.observacao ? " · " + esc(f.observacao) : ""}</span></div>
         ${f.risco ? `<span class="risco ${cr}">${esc(f.risco)}</span>` : ""}
@@ -1704,7 +1714,7 @@
     let mudanca, statusAg = null;
     if (acao === "iniciar"){ mudanca = { status: "Em atendimento", inicio: agora, profissional_id: f.profissional_id ?? usuario.id }; statusAg = "Em atendimento"; }
     if (acao === "finalizar"){ mudanca = { status: "Atendido", fim: agora }; statusAg = "Atendido"; }
-    if (acao === "naoaguardou"){ if (!confirm("Marcar que o cidadão não aguardou?")) return; mudanca = { status: "Não aguardou", fim: agora }; statusAg = "Faltou"; }
+    if (acao === "naoaguardou"){ if (!confirm("Marcar que o paciente não aguardou?")) return; mudanca = { status: "Não aguardou", fim: agora }; statusAg = "Faltou"; }
     const { error } = await sb.from("fila_atendimento").update(mudanca).eq("id", id);
     if (error){ alert("Erro: " + error.message); return; }
     if (f.agendamento_id && statusAg) await sb.from("agendamentos").update({ status: statusAg }).eq("id", f.agendamento_id);
@@ -1729,7 +1739,7 @@
       <input id="es_motivo" list="listaMotivos" placeholder="Escolha ou digite" value="${esc(f.observacao && MOTIVOS.includes(f.observacao) ? f.observacao : "")}">
       <datalist id="listaMotivos">${MOTIVOS.map(m => `<option value="${m}">`).join("")}</datalist>
       <label>Descrição</label>
-      <textarea id="es_desc" rows="2" placeholder="O que o cidadão relata">${esc(f.observacao && !MOTIVOS.includes(f.observacao) ? f.observacao : "")}</textarea>
+      <textarea id="es_desc" rows="2" placeholder="O que o paciente relata">${esc(f.observacao && !MOTIVOS.includes(f.observacao) ? f.observacao : "")}</textarea>
 
       <label style="margin-top:16px;font-weight:700;color:var(--azul)">SINAIS VITAIS</label>
       <div class="grade g3">
@@ -1756,7 +1766,7 @@
 
       <label class="obrig" style="margin-top:14px">Desfecho</label>
       <select id="es_desf">
-        <option>Atendimento no dia</option><option>Liberar cidadão</option><option>Agendar consulta</option></select>
+        <option>Atendimento no dia</option><option>Liberar paciente</option><option>Agendar consulta</option></select>
       <label>Observação</label><input id="es_obs">
 
       <div id="es_msg" class="msg"></div>
@@ -1824,7 +1834,7 @@
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="fiSalvar">Adicionar</button></div>`);
     ligarEscolherCidadao();
     $("fiSalvar").onclick = async () => {
-      if (!cidadaoEscolhido){ $("fiMsg").className = "msg erro"; $("fiMsg").textContent = "Escolha o cidadão."; return; }
+      if (!cidadaoEscolhido){ $("fiMsg").className = "msg erro"; $("fiMsg").textContent = "Escolha o paciente."; return; }
       $("fiSalvar").disabled = true;
       const { error } = await sb.from("fila_atendimento").insert({
         unidade_id: unidade.id, cidadao_id: cidadaoEscolhido.id, origem: "Demanda espontânea",
@@ -1858,7 +1868,7 @@
     try { data = await consultaCidadaos(termo, 50); }
     catch(e){ $("lista").innerHTML = `<div class="vazio">Erro ao carregar: ${esc(e.message)}</div>`; return; }
     if (!data.length){
-      $("lista").innerHTML = `<div class="vazio">${termo ? "Nenhum cidadão encontrado." : "Nenhum cidadão cadastrado ainda. Clique em + Novo cidadão."}</div>`;
+      $("lista").innerHTML = `<div class="vazio">${termo ? "Nenhum paciente encontrado." : "Nenhum paciente cadastrado ainda. Clique em + Novo paciente."}</div>`;
       return;
     }
     $("lista").innerHTML = data.map(c => {
@@ -1877,7 +1887,7 @@
     $("formPagamento").innerHTML = htmlFormPagamento();   // só aparece se os SQLs do financeiro foram rodados
     form.reset(); $("msgForm").textContent = "";
     editandoId = id || null;
-    $("tituloForm").textContent = id ? "Editar cidadão" : "Novo cidadão";
+    $("tituloForm").textContent = id ? "Editar paciente" : "Novo paciente";
     if (id){
       const { data, error } = await sb.from("cidadaos").select("*").eq("id", id).single();
       if (error){ alert("Não foi possível abrir: " + error.message); return; }
@@ -1944,7 +1954,7 @@
     prontuarioId = id;
     await financasPronto;
     secaoCid("secProntuario");
-    $("secProntuario").innerHTML = '<div class="vazio">Carregando folha de rosto...</div>';
+    $("secProntuario").innerHTML = '<div class="vazio">Carregando prontuário...</div>';
     window.scrollTo(0, 0);
 
     const [cid, ale, pro, med, esc_, ate, prox] = await Promise.all([
@@ -1994,7 +2004,7 @@
       <button class="x" title="Remover" data-tipo="${tipo}" data-id="${idItem}">×</button></div>`;
 
     $("secProntuario").innerHTML = `
-      <div class="barra"><h2>Folha de rosto</h2>
+      <div class="barra"><h2>Prontuário</h2>
         <button class="sec" id="fr_agendar">Agendar</button>
         <button class="sec" onclick="abrirForm('${c.id}')">Editar cadastro</button>
         <button class="sec" onclick="voltarDoProntuario()">${voltarPara ? "← Voltar para " + esc(voltarPara.rotulo) : "← Voltar para Pacientes"}</button></div>
@@ -2053,7 +2063,7 @@
     const cfg = {
       alergia:     ["alergias", { ativo:false }, "Remover esta alergia?"],
       problema:    ["problemas", { situacao:"Resolvido" }, "Marcar este problema como resolvido?"],
-      medicamento: ["medicamentos_uso", { ativo:false }, "O cidadão parou de usar este medicamento?"]
+      medicamento: ["medicamentos_uso", { ativo:false }, "O paciente parou de usar este medicamento?"]
     }[tipo];
     if (!confirm(cfg[2])) return;
     const { error } = await sb.from(cfg[0]).update(cfg[1]).eq("id", id);
@@ -2233,7 +2243,7 @@
     tela.innerHTML = `
       <div class="barra"><h2>Atendimento odontológico</h2>
         <button class="sec" id="at_plano">Plano e orçamento</button>
-        <button class="sec" id="at_folha">Folha de rosto</button>
+        <button class="sec" id="at_folha">Prontuário</button>
         <button class="sec" id="at_voltar">Voltar à fila</button></div>
 
       <div class="fr-topo">
@@ -3531,8 +3541,8 @@
       const e = data?.agenda_escala;
       escalaAgenda = e && Array.isArray(e.dias) && e.dias.length === 7 && Array.isArray(e.turnos) ? e : null;
       aparUni = data?.aparencia || {}; gravarLocal("po_apar", aparUni);
-      PASSO = aparUni.passo === 15 ? 15 : 30;
-      logoUni = data?.logo || null; tipoUni = data?.tipo === "Unidade de saúde" ? "Unidade de saúde" : "Consultório";
+      PASSO = 30;
+      logoUni = data?.logo || null; tipoUni = "Consultório";
       document.body.classList.toggle("modo-sus", tipoUni === "Unidade de saúde");
       aplicarAparencia(); mostrarIdentidade();
     });
@@ -3627,7 +3637,6 @@
       <div class="cfg-linha"><span>Logo</span><div><div class="logo-prev">${logoUni ? `<img src="${logoUni}" alt="">` : "sem logo"}</div>
         <label class="arq">Escolher logo<input type="file" id="co_logo" accept="image/*" style="display:none"></label>
         ${logoUni ? `<button class="sec" id="co_semlogo">Tirar logo</button>` : ""}</div></div>
-      <div class="cfg-linha"><span>Tipo</span><div>${opcoes([["Consultório", "Consultório"], ["Unidade de saúde", "Unidade de saúde (SUS)"]], tipoUni, "data-tipo")}</div></div>
       <div id="co_msg" class="msg"></div></div>`;
     const salvar = async mud => {
       const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, ...mud });
@@ -3661,7 +3670,6 @@
         ${TURNOS.map((t, i) => `<div class="turno-hr"><span>${t}</span><input type="time" data-ti="${i}" value="${e.turnos[i].ini}"><span style="text-align:center">às</span><input type="time" data-tf="${i}" value="${e.turnos[i].fim}"></div>`).join("")}
       </div>
       <div class="bloco">
-        <div class="cfg-linha"><span>Intervalo</span><div>${opcoes([[30, "30 minutos"], [15, "15 minutos"]], PASSO, "data-passo")}</div></div>
         <div class="cfg-linha"><span>Semana começa</span><div>${opcoes([[0, "Domingo"], [1, "Segunda"]], primeiroDia(), "data-ini")}</div></div>
         <div class="cfg-linha"><span>Dias sem atendimento</span><div>${opcoes([[0, "Mostrar"], [1, "Esconder"]], aparUni.esconderDias ? 1 : 0, "data-esc")}</div></div>
       </div>
@@ -3672,10 +3680,10 @@
       $("cfg_corpo").querySelectorAll("[data-ti]").forEach(c => e.turnos[+c.dataset.ti].ini = c.value);
       $("cfg_corpo").querySelectorAll("[data-tf]").forEach(c => e.turnos[+c.dataset.tf].fim = c.value);
     };
-    const op = { passo: PASSO, inicioSemana: primeiroDia(), esconderDias: !!aparUni.esconderDias };
+    const op = { inicioSemana: primeiroDia(), esconderDias: !!aparUni.esconderDias };
     const marcar = (attr, k, conv) => $("cfg_corpo").querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => {
       op[k] = conv(b.getAttribute(attr)); $("cfg_corpo").querySelectorAll(`[${attr}]`).forEach(x => x.classList.toggle("on", x === b)); });
-    marcar("data-passo", "passo", Number); marcar("data-ini", "inicioSemana", Number); marcar("data-esc", "esconderDias", v => v === "1");
+    marcar("data-ini", "inicioSemana", Number); marcar("data-esc", "esconderDias", v => v === "1");
     $("ea_padrao").onclick = () => cfgAgenda(JSON.parse(JSON.stringify(ESCALA_PADRAO)));
     $("ea_ok").onclick = async () => {
       ler();
@@ -3686,7 +3694,7 @@
       const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, agenda_escala: e, aparencia: apar });
       $("ea_ok").disabled = false;
       if (error) return msgCfg("ea_msg", /agenda_escala|aparencia/.test(error.message) ? "Rode o modulo20_personalizacao.sql no Supabase." : "Erro: " + error.message);
-      escalaAgenda = e; aparUni = apar; gravarLocal("po_apar", aparUni); PASSO = op.passo;
+      escalaAgenda = e; aparUni = apar; gravarLocal("po_apar", aparUni);
       msgCfg("ea_msg", "Salvo.", true);
     };
   }
@@ -3860,17 +3868,17 @@
   const sairSemSalvar = () => !$("fin_corpo")?.querySelector("tr.mod") || confirm("Há alterações não salvas nesta tabela. Sair sem salvar?");
 
   function desenharConfigFin(){
-    const abas = [["proc", "Procedimentos"], ["sus", "SUS"], ...fin.tabelas.map(t => [t.id, t.nome])];
+    const abas = [["proc", "Procedimentos"], ...fin.tabelas.map(t => [t.id, t.nome])];
     $("cfg_fin").innerHTML = `
       <div class="bloco"><h4><span>Procedimentos e preços</span></h4>
-        <div class="nada" style="margin-top:-4px">Quem paga cada procedimento: <b>SUS</b> (sem cobrança), <b>Particular</b> ou um <b>convênio</b>.</div>
         <div class="odo-topo" style="margin-top:10px"><div class="seg" id="fin_abas">${abas.map(([k, t]) => `<button data-fa="${k}" class="${fin.aba === k ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
           <button class="sec mini" id="fin_novoconv">+ Convênio</button></div>
         <div id="fin_corpo"></div></div>`;
     $("fin_abas").querySelectorAll("[data-fa]").forEach(b => b.onclick = () => {
       if (b.dataset.fa === fin.aba || !sairSemSalvar()) return; fin.aba = b.dataset.fa; desenharConfigFin(); });
     $("fin_novoconv").onclick = novoConvenio;
-    fin.aba === "proc" ? desenharCatalogo() : fin.aba === "sus" ? desenharSUS() : desenharPrecos();
+    if (fin.aba === "sus") fin.aba = "proc";
+    fin.aba === "proc" ? desenharCatalogo() : desenharPrecos();
   }
 
   // ---- aba "SUS": sem valores; só os códigos SIGTAP ----
@@ -3938,7 +3946,7 @@
     };
     corpo.innerHTML = `
       <div class="nada" style="margin-top:8px">Esta lista aparece no odontograma. Para tirar um procedimento, desmarque <b>Ativo</b> (não apagamos, para não perder o histórico).
-        O código SIGTAP fica na aba SUS. “Onde” define se pede dente e faces, só o dente, ou se é por sextante / arcada / boca toda.</div>
+        “Onde” define se pede dente e faces, só o dente, ou se é por sextante / arcada / boca toda.</div>
       <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th><th>Grupo</th><th>Onde</th><th>Código TUSS</th><th class="c">Ativo</th></tr></thead>
         <tbody>${catalogo.map(linha).join("")}</tbody></table></div>
       <div class="fin-barra"><button class="sec mini" id="cat_novo">+ Novo procedimento</button><span class="grow"></span>
@@ -4091,8 +4099,9 @@
       precos: new Map(pre.data.map(p => [p.tabela_id + "|" + p.procedimento_id, p])), convPaciente: !colCid?.error, orcOk: !colOrc?.error };
     return financas;
   }
-  const opcoesPagador = () => [["SUS", "SUS"], ...financas.ativas.map(t => [t.id, t.nome])];
-  const nomePagador = k => k === "SUS" ? "SUS" : financas.tabelas.find(t => t.id === k)?.nome || "—";
+  // "SUS" ficou só para itens antigos: aparece como "Sem cobrança" e não é mais oferecido
+  const opcoesPagador = () => financas.ativas.map(t => [t.id, t.nome]);
+  const nomePagador = k => k === "SUS" ? "Sem cobrança" : financas.tabelas.find(t => t.id === k)?.nome || "—";
   const pagadorValido = k => !!k && (k === "SUS" || financas?.ativas?.some(t => t.id === k));
   const chavePagador = p => p.pagador === "SUS" ? "SUS" : p.tabela_id || "";
 
@@ -4103,12 +4112,11 @@
     const maisUsado = Object.entries(conta).sort((a, b) => b[1] - a[1])[0];
     if (maisUsado) return [maisUsado[0], "conforme o plano"];
     const c = st.cidadao, part = financas.particular;
-    if (c?.pagamento === "SUS") return ["SUS", "conforme o cadastro"];
     if (c?.pagamento === "Convênio" && pagadorValido(c.convenio_id)) return [c.convenio_id, "conforme o cadastro"];
     if (c?.pagamento === "Particular" && part?.ativo) return [part.id, "conforme o cadastro"];
     const ult = [...st.procs].reverse().find(p => p.pagador);
     if (ult && pagadorValido(chavePagador(ult))) return [chavePagador(ult), "último usado"];
-    return [part?.ativo && [...financas.precos.values()].some(p => p.tabela_id === part.id) ? part.id : "SUS", "padrão — defina no cadastro do paciente"];
+    return [part?.ativo ? part.id : (financas.ativas[0]?.id || "SUS"), "padrão"];
   }
   // "Plano pelo Odontoprev (conforme o cadastro) · trocar"
   function htmlLinhaPagador(st, ed){
@@ -4126,7 +4134,7 @@
     return `<h3>Atendimento e convênio</h3>
       <div class="grade">
         <div><label>Como é atendido</label><select name="pagamento" id="fp_pag" onchange="mostrarCamposConvenio()">
-          <option value="">Não definido</option><option>SUS</option><option>Particular</option><option>Convênio</option></select></div>
+          <option value="">Não definido</option><option>Particular</option><option>Convênio</option></select></div>
         <div class="fp-conv"><label class="obrig">Convênio</label><select name="convenio_id"><option value=""></option>
           ${convs.map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join("")}</select></div>
         <div class="fp-conv"><label>Nº da carteirinha</label><input name="convenio_carteirinha"></div>
@@ -4148,7 +4156,7 @@
 
   // quanto custa um procedimento para um pagador
   function calcularPreco(nomeProc, k, qtd = 1){
-    const r = { pagador: nomePagador(k), tabela_id: k === "SUS" ? null : k, quantidade: qtd, valor_paciente: 0, valor_convenio: 0, coberto: null };
+    const r = { pagador: k === "SUS" ? "SUS" : nomePagador(k), tabela_id: k === "SUS" ? null : k, quantidade: qtd, valor_paciente: 0, valor_convenio: 0, coberto: null };
     if (k === "SUS") return r;
     const proc = catalogo?.find(p => p.nome === nomeProc), t = financas.tabelas.find(x => x.id === k);
     const preco = id => proc ? financas.precos.get(id + "|" + proc.id) : null;
@@ -4166,7 +4174,7 @@
 
   // texto do preço (usado nas janelas, enquanto escolhe)
   function textoPreco(r){
-    if (r.pagador === "SUS") return "<b>SUS</b> · sem cobrança";
+    if (r.pagador === "SUS") return "<b>Sem cobrança</b>";
     if (r.coberto) return `<b style="color:var(--verde)">Coberto pelo ${esc(r.pagador)}</b> · paciente não paga${r.valor_convenio ? " · convênio paga " + fmtR(r.valor_convenio) : ""}`;
     const pre = r.coberto === false ? `<b style="color:#9a5b00">${esc(r.pagador)} não cobre</b> · ` : "";
     return r.valor_paciente == null ? pre + `<b style="color:#b3261e">Sem preço Particular</b> · cadastre em Configurações`
@@ -4194,7 +4202,7 @@
     return `<div class="totais-plano">
       <div class="principal">Paciente paga<b>${fmtR(paciente)}</b></div>
       ${Object.entries(conv).map(([n, c]) => `<div>${esc(n)} cobre<b>${c.n} proc.</b>${c.v ? "repasse " + fmtR(c.v) : ""}</div>`).join("")}
-      ${sus ? `<div>SUS<b>${sus} proc.</b></div>` : ""}
+      ${sus ? `<div>Sem cobrança<b>${sus} proc.</b></div>` : ""}
       ${semPreco ? `<div class="aviso">Sem preço<b>${semPreco} proc.</b>cadastre em Configurações</div>` : ""}
       ${semPagador ? `<div class="aviso">Sem pagador<b>${semPagador} proc.</b>use “trocar” acima</div>` : ""}
     </div>`;
@@ -4292,7 +4300,7 @@
         if (i.incluir && i.etapa !== etapa){ etapa = i.etapa;
           s += `<div class="oc-etapa"><span><i class="dot" style="background:${COR_ETAPA[etapa - 1]}"></i>${nomeEtapa(etapa)}</span><span data-etot="${etapa}">${fmtR(conta.porEtapaBruto[etapa] || 0)}</span></div>`; }
         if (!i.incluir && etapa !== "fora"){ etapa = "fora"; s += `<div class="oc-etapa fora"><span>Fora deste orçamento</span></div>`; }
-        const fixo = i.coberto ? "Coberto" : i.sus ? "SUS" : null;
+        const fixo = i.coberto ? "Coberto" : i.sus ? "Sem custo" : null;
         return s + `<div class="oc-item ${i.incluir ? "" : "inativo"}">
           <input type="checkbox" data-inc="${k}" ${i.incluir ? "checked" : ""}>
           <div class="oc-nome">${esc(i.procedimento)}<span>${esc(localCurto(i))}${i.pagador && i.pagador !== nomePagador(st.pagador) && !i.coberto ? " · " + esc(i.pagador) : ""}</span></div>
@@ -4399,7 +4407,7 @@
     const conv = c.pagamento === "Convênio" ? financas?.tabelas?.find(t => t.id === c.convenio_id)?.nome : null;
     const etapas = [...new Set(o.itens.map(i => i.etapa))].sort();
     const fator = o.subtotal ? o.total / o.subtotal : 1;
-    const valorItem = i => i.coberto ? "Coberto" : i.sus ? "SUS" : fmtR(i.valor);
+    const valorItem = i => i.coberto ? "Coberto" : i.sus ? "Sem custo" : fmtR(i.valor);
     const tabela = etapas.map(e => { const its = o.itens.filter(i => i.etapa === e), sub = r2(its.reduce((a, i) => a + Number(i.valor || 0), 0));
       const tudoCoberto = sub === 0 && its.every(i => i.coberto || i.sus);
       return `<tr class="et"><td colspan="2" style="border-left:5px solid ${COR_ETAPA[e - 1]}">${nomeEtapa(e)}</td><td class="v">${tudoCoberto ? (its.some(i => i.coberto) ? "Coberto" : "SUS") : fmtR(sub)}</td></tr>`
@@ -4647,7 +4655,7 @@
     if (error){ tela.innerHTML = `<div class="vazio">Erro: ${esc(error.message)}</div>`; return; }
     const orcOk = finOk() && financas.orcOk;
     tela.innerHTML = `
-      <div class="barra"><h2>Plano e orçamento</h2><button class="sec" id="pl_agendar">Agendar</button><button class="sec" id="pl_folha">Folha de rosto</button><button class="sec" id="pl_voltar">← Voltar</button></div>
+      <div class="barra"><h2>Plano e orçamento</h2><button class="sec" id="pl_agendar">Agendar</button><button class="sec" id="pl_folha">Prontuário</button><button class="sec" id="pl_voltar">← Voltar</button></div>
       <div class="fr-topo"><div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
         <div class="quem"><b>${esc(nomeCid(c))}</b>
           <span>${[idade(c.data_nascimento), c.telefone].filter(Boolean).map(esc).join(" · ")}</span>
@@ -5212,7 +5220,7 @@
           <div class="acoes-f" style="display:flex;gap:6px">
             ${c.telefone ? `<button class="sec mini" data-w="${c.id}">WhatsApp</button>` : ""}
             <button class="sec mini" data-ct="${c.id}">Registrar contato</button>
-            <button class="sec mini" data-fr="${c.id}">Folha de rosto</button>
+            <button class="sec mini" data-fr="${c.id}">Prontuário</button>
             <button class="mini" data-ag="${c.id}">Agendar</button></div></div>`; }).join("")
         : '<div class="vazio">Ninguém nesta lista. 🎉</div>'}</div>`;
     $("abaAcomp").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { acompFiltro = b.dataset.l; desenharAcomp(); });
