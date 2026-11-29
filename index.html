@@ -293,7 +293,8 @@
   .cmais{flex:0 0 26px;border:1px dashed var(--cel-bh);border-radius:7px;display:flex;align-items:center;justify-content:center;
          color:var(--suave);font-size:13px;background:rgba(255,255,255,.5)}
   .cmais b{display:none;font-size:10.5px;color:var(--terracota)}
-  .cel:hover .cmais{flex-basis:42px;border-color:var(--terracota);background:var(--hoje-fd)} .cel:hover .cmais b{display:block} .cel:hover .cmais i{display:none}
+  .cmais{flex:0 0 22px;cursor:pointer;background:transparent}
+  .cmais:hover{border-color:var(--terracota);color:var(--terracota);background:var(--hoje-fd)}
   .cmais i{font-style:normal}
   .esc-dia{display:grid;grid-template-columns:118px 1fr;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--borda)}
   .esc-dia:first-of-type{border-top:0}
@@ -1294,96 +1295,52 @@
         mf = Math.max(mf, m + (a.duracao_min || PASSO)); });
       mi -= mi % PASSO; if (mf % PASSO) mf += PASSO - mf % PASSO;
       const linhas = []; for (let m = mi; m < mf; m += PASSO) linhas.push(hDe(m));
-      // cada linha = 30 min, dividida em duas metades lado a lado (15 min cada):
-      // 30 min ocupa a linha toda, 15 min meia linha, 45 min uma linha + meia (em "L")
-      const Q = 15, nQ = (mf - mi) / Q, nR = nQ / 2, q = m => Math.floor((m - mi) / Q);
+      // cada linha = 30 min; a consulta ocupa as linhas do tempo dela e deixa um "+" no canto para encaixe
+      const nR = (mf - mi) / PASSO, linhaDe = m => Math.floor((m - mi) / PASSO);
       const blocosDia = {};
       agDias.forEach(d => {
         const lista = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado")
-          .map(a => { const ini = minDe(horaHM(a.hora)), q0 = q(ini); return { a, q0, q1: Math.max(q0 + 1, Math.ceil((ini + (a.duracao_min || PASSO) - mi) / Q)) }; })
-          .sort((x, y) => x.q0 - y.q0 || x.a.hora.localeCompare(y.a.hora));
-        let blocos = [];
+          .map(a => { const ini = minDe(horaHM(a.hora)), r0 = linhaDe(ini); return { a, r0, r1: Math.max(r0 + 1, Math.ceil((ini + (a.duracao_min || PASSO) - mi) / PASSO)) }; })
+          .sort((x, y) => x.r0 - y.r0 || x.a.hora.localeCompare(y.a.hora));
+        const blocos = [];
         lista.forEach(x => { const b = blocos[blocos.length - 1];
-          if (b && x.q0 < b.q1){ b.q1 = Math.max(b.q1, x.q1); b.itens.push(x); } else blocos.push({ q0: x.q0, q1: x.q1, itens: [x] }); });
-        // encaixe (horários que se encontram): ocupa linhas inteiras, um cartão ao lado do outro
-        for (let mudou = true; mudou; ){
-          mudou = false;
-          blocos.forEach(b => { if (b.itens.length > 1){ b.q0 -= b.q0 % 2; b.q1 += b.q1 % 2; } });
-          const junt = [];
-          blocos.forEach(b => { const u = junt[junt.length - 1];
-            if (u && b.q0 < u.q1){ u.q1 = Math.max(u.q1, b.q1); u.itens.push(...b.itens); mudou = true; } else junt.push({ ...b, itens: [...b.itens] }); });
-          blocos = junt;
-        }
+          if (b && x.r0 < b.r1){ b.r1 = Math.max(b.r1, x.r1); b.itens.push(x); } else blocos.push({ r0: x.r0, r1: x.r1, itens: [x] }); });
         blocosDia[d] = blocos;
       });
-      // pedaços de um intervalo de quartos [a, b): meia linha da direita, linhas inteiras, meia linha da esquerda
-      const pedacos = (a, b) => { const p = []; let k = a;
-        if (k % 2 && k < b){ p.push({ r: k >> 1, rs: 1, c: 1, cs: 1 }); k++; }
-        const n = Math.floor((b - k) / 2); if (n){ p.push({ r: k >> 1, rs: n, c: 0, cs: 2 }); k += 2 * n; }
-        if (k < b) p.push({ r: k >> 1, rs: 1, c: 0, cs: 1 });
-        return p; };
       const durTxt = m => m % 60 === 0 ? `${m / 60}h` : m > 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
       const RELOGIO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 
-      $("gradeAgenda").style.gridTemplateColumns = `56px repeat(${agDias.length * 2},minmax(46px,1fr))`;
+      $("gradeAgenda").style.gridTemplateColumns = `56px repeat(${agDias.length},minmax(110px,1fr))`;
       let html = '<div class="cab" style="left:0;z-index:6;grid-row:1;grid-column:1"></div>' + agDias.map((d, c) => {
         const n = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado").length;
-        return `<div class="cab ${d === hoje ? "hoje" : ""}" style="grid-row:1;grid-column:${2 * c + 2} / span 2">${DIAS_CURTO[diaSemana(d)]} ${d.slice(8,10)}/${d.slice(5,7)}<span class="cont">${n || ""}</span></div>`;
+        return `<div class="cab ${d === hoje ? "hoje" : ""}" style="grid-row:1;grid-column:${c + 2}">${DIAS_CURTO[diaSemana(d)]} ${d.slice(8,10)}/${d.slice(5,7)}<span class="cont">${n || ""}</span></div>`;
       }).join("");
       for (let r = 0; r < nR; r++){ const h = hDe(mi + r * PASSO);
         html += `<div class="hr${h.endsWith(":00") ? "" : " meia"}" style="grid-row:${r + 2};grid-column:1">${h}</div>`; }
-      const tit = a => { const ini = horaHM(a.hora), fim = hDe(minDe(ini) + (a.duracao_min || PASSO));
-        return esc(ini + " às " + fim + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + rotuloAg(a.status)); };
-      const celula = (d, c, k, p, classes, dentro) => {
-        const h = hDe(mi + k * Q), dow = diaSemana(d);
-        const cls = `cel${classes}${p.c === 1 ? " dir" : ""}${p.cs === 1 ? " meio" : ""}${(mi + p.r * PASSO) % 60 ? " meia" : ""}${horarioAberto(dow, h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}`;
-        return `<div class="${cls}" style="grid-row:${p.r + 2} / span ${p.rs};grid-column:${2 * c + 2 + p.c} / span ${p.cs}" data-d="${d}" data-h="${h}">${dentro}</div>`;
-      };
       agDias.forEach((d, c) => {
-        const ocup = new Array(nQ).fill(false);
-        blocosDia[d].forEach(b => {
-          for (let k = b.q0; k < b.q1; k++) ocup[k] = true;
-          const ps = pedacos(b.q0, b.q1);
-          if (b.itens.length > 1){   // encaixe: todos os cartões juntos
-            const p = ps[0], alto = p.rs >= 2;
-            const cards = b.itens.map(({ a }) => `<div class="cag ${classeStatus(a.status)}${alto ? " longo" : ""}" data-id="${a.id}" title="${tit(a)}">
-              <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${horaHM(a.hora)} · ${durTxt(a.duracao_min || PASSO)}</small>` : ""}</div>`).join("");
-            html += celula(d, c, b.q0, p, " tem", cards); return;
+        const dow = diaSemana(d);
+        for (let r = 0; r < nR; ){
+          const h = hDe(mi + r * PASSO), base = `${h.endsWith(":00") ? "" : " meia"}${horarioAberto(dow, h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}`;
+          const b = blocosDia[d].find(x => x.r0 === r);
+          if (b){
+            const n = b.r1 - b.r0, alto = n >= 2;
+            const cards = b.itens.map(({ a }) => { const ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
+              return `<div class="cag ${classeStatus(a.status)}${alto ? " longo" : ""}" data-id="${a.id}"
+                title="${esc(ini + " às " + fim + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + rotuloAg(a.status))}">
+                <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${ini}–${fim} · ${durTxt(dur)}</small>` : ""}</div>`; }).join("");
+            html += `<div class="cel tem${base}" style="grid-row:${r + 2} / span ${n};grid-column:${c + 2}" data-d="${d}" data-h="${h}">${cards}
+              <div class="cmais" title="Encaixar outro paciente"><i>+</i></div></div>`;
+            r = b.r1; continue;
           }
-          const a = b.itens[0].a, ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
-          const area = p => p.rs * p.cs, princ = ps.reduce((m, p) => area(p) > area(m) ? p : m, ps[0]);
-          if (ps.length === 1){
-            const p = ps[0], alto = p.rs >= 2;
-            html += celula(d, c, b.q0, p, " tem", `<div class="cag ${classeStatus(a.status)}${alto ? " longo" : ""}" data-id="${a.id}" title="${tit(a)}">
-              <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${ini}–${fim} · ${durTxt(dur)}</small>` : ""}</div>`);
-            return;
-          }
-          // forma em "L" (ou degrau): uma peça só, recortada no formato da consulta
-          ps.forEach(p => html += celula(d, c, p.r * 2 + p.c, p, " tem", ""));   // fundo
-          const rA = ps[0].r, N = ps[ps.length - 1].r + ps[ps.length - 1].rs - rA, pc = v => +(v * 100).toFixed(3) + "%";
-          const dir = b.q0 % 2 === 1, esq = b.q1 % 2 === 1;
-          const xT = dir ? "calc(50% + 2px)" : "0", yT = dir ? `calc(${pc(1 / N)} + 2px)` : "0";
-          const xB = esq ? "calc(50% - 2px)" : "100%", yB = esq ? `calc(${pc((N - 1) / N)} - 2px)` : "100%";
-          const clip = `polygon(${xT} 0,100% 0,100% ${yB},${xB} ${yB},${xB} 100%,0 100%,0 ${yT},${xT} ${yT})`;
-          const alto = princ.rs >= 2;
-          html += `<div class="forma" style="grid-row:${rA + 2} / span ${N};grid-column:${2 * c + 2} / span 2">
-            <div class="cag ${classeStatus(a.status)}" data-id="${a.id}" title="${tit(a)}" style="clip-path:${clip}">
-              <div class="cag-txt${alto ? " longo" : ""}" style="top:${pc((princ.r - rA) / N)};left:${princ.c * 50}%;width:${princ.cs * 50}%;height:${pc(princ.rs / N)}">
-                <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${ini}–${fim} · ${durTxt(dur)}</small>` : ""}</div></div></div>`;
-        });
-        // horários livres: a linha inteira, ou só a metade que sobrou
-        for (let r = 0; r < nR; r++){
-          const l = ocup[2 * r], dd = ocup[2 * r + 1];
-          if (l && dd) continue;
-          if (!l && !dd){ html += celula(d, c, 2 * r, { r, rs: 1, c: 0, cs: 2 }, "", `<span class="chora">${RELOGIO}${hDe(mi + r * PASSO)}</span>`); continue; }
-          const k = l ? 2 * r + 1 : 2 * r;
-          html += celula(d, c, k, { r, rs: 1, c: k % 2, cs: 1 }, "", `<span class="chora">${RELOGIO}${hDe(mi + k * Q)}</span>`);
+          html += `<div class="cel${base}" style="grid-row:${r + 2};grid-column:${c + 2}" data-d="${d}" data-h="${h}"><span class="chora">${RELOGIO}${h}</span></div>`;
+          r++;
         }
       });
       $("gradeAgenda").innerHTML = html;
       $("gradeAgenda").onclick = ev => {
         const c = ev.target.closest(".cag"); if (c) return abrirAgendamento(c.dataset.id);
-        const el = ev.target.closest(".cel"); if (el && !el.classList.contains("tem")) novoAgendamento(el.dataset.h, el.dataset.d);
+        const el = ev.target.closest(".cel"); if (!el) return;
+        if (!el.classList.contains("tem") || ev.target.closest(".cmais")) novoAgendamento(el.dataset.h, el.dataset.d);
       };
       marcarBuscaAg();
       // rola até perto do horário de agora (só na 1ª vez)
@@ -1430,8 +1387,8 @@
   document.addEventListener("click", e => { if (!e.target.closest(".ag-busca")) $("buscaAgRes")?.classList.add("oculto"); });
 
   // ---- marcar consulta ----
-  const DURACOES = [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 hora"], [75, "1h15"], [90, "1h30"], [105, "1h45"], [120, "2 horas"]];
-  const opcoesDur = atual => DURACOES.map(([v, t]) => `<option value="${v}" ${v === atual ? "selected" : ""}>${t}</option>`).join("");
+  const DURACOES = [[30, "30 min"], [60, "1 hora"], [90, "1h30"], [120, "2 horas"]];
+  const opcoesDur = atual => (DURACOES.some(([v]) => v === atual) ? DURACOES : [...DURACOES, [atual, atual + " min"]].sort((x, y) => x[0] - y[0])).map(([v, t]) => `<option value="${v}" ${v === atual ? "selected" : ""}>${t}</option>`).join("");
   // já tem alguém nesse horário (mesmo profissional, mesma semana na tela)?
   function conflito(dia, hora, dur, ignorar){
     const i0 = minDe(hora), i1 = i0 + dur;
