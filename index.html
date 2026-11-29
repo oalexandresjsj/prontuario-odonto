@@ -1355,6 +1355,16 @@
         const blocos = [];
         lista.forEach(x => { const b = blocos[blocos.length - 1];
           if (b && x.r0 < b.r1){ b.r1 = Math.max(b.r1, x.r1); b.itens.push(x); } else blocos.push({ r0: x.r0, r1: x.r1, itens: [x] }); });
+        blocos.forEach(b => {
+          const ordem = [...b.itens].sort((x, y) => (x.a.criado_em || "").localeCompare(y.a.criado_em || "") || x.r0 - y.r0);
+          const pista = [[], []];
+          ordem.forEach(x => {
+            const livre = p => !pista[p].some(y => x.r0 < y.r1 && y.r0 < x.r1);
+            x.pista = livre(0) ? 0 : livre(1) ? 1 : 0;
+            pista[x.pista].push(x);
+          });
+          b.duas = pista[1].length > 0;
+        });
         blocosDia[d] = blocos;
       });
       const durTxt = m => m % 60 === 0 ? `${m / 60}h` : m > 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
@@ -1374,10 +1384,10 @@
           const b = blocosDia[d].find(x => x.r0 === r);
           if (b){
             const n = b.r1 - b.r0, alto = n >= 2;
-            const k = b.itens.length;
-            const cards = b.itens.map((x, i) => { const a = x.a, ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
+            const k = b.duas ? 2 : 1;
+            const cards = b.itens.map(x => { const a = x.a, ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
               const linhasCard = x.r1 - x.r0, altoCard = linhasCard >= 2;
-              const pos = `top:calc(${(x.r0 - b.r0) / n * 100}% + 2px);height:calc(${linhasCard / n * 100}% - 4px);left:calc(${i / k * 100}% + 2px);width:calc(${100 / k}% - 4px)`;
+              const pos = `top:calc(${(x.r0 - b.r0) / n * 100}% + 2px);height:calc(${linhasCard / n * 100}% - 4px);left:calc(${(b.duas ? x.pista : 0) * 50}% + 2px);width:calc(${100 / k}% - 4px)`;
               return `<div class="cag ${classeStatus(a.status)}${altoCard ? " longo" : ""}" data-id="${a.id}" style="position:absolute;${pos}"
                 title="${esc(ini + " às " + fim + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + rotuloAg(a.status))}">
                 <span>${esc(nomeCid(a.cidadaos))}</span>${altoCard ? `<small>${ini}–${fim} · ${durTxt(dur)}</small>` : ""}</div>`; }).join("");
@@ -1465,6 +1475,15 @@
     return agendaDoDia.find(a => a.id !== ignorar && a.data === dia && a.status !== "Cancelado"
       && minDe(horaHM(a.hora)) < i1 && i0 < minDe(horaHM(a.hora)) + (a.duracao_min || PASSO));
   }
+    // já há 2 consultas em algum momento do novo horário? (máximo de 2 por bloco)
+  function lotado(dia, hora, dur, ignorar){
+    const i0 = minDe(hora), i1 = i0 + dur;
+    const ativos = agendaDoDia.filter(a => a.id !== ignorar && a.data === dia && a.status !== "Cancelado");
+    for (let t = i0; t < i1; t += 15){
+      if (ativos.filter(a => minDe(horaHM(a.hora)) <= t && t < minDe(horaHM(a.hora)) + (a.duracao_min || PASSO)).length >= 2) return true;
+    }
+    return false;
+  }
     function novoAgendamento(hora, dia){
     const prof = colegas.find(c => c.id === $("profAgenda").value);
     dia = dia || $("diaAgenda").value || hojeISO();
@@ -1490,6 +1509,7 @@
       if (d && h){
         if (d + "T" + h < hojeISO() + "T" + new Date().toTimeString().slice(0, 5)) av.push("Esse horário já passou.");
         else if (!horarioAberto(diaSemana(d), h)) av.push("Fora do horário de atendimento da escala.");
+        if (lotado(d, h, +$("agDur").value)) av.push("Horário cheio: já há duas pessoas.");
         const ja = conflito(d, h, +$("agDur").value);
         if (ja) av.push(`Bate com ${nomeCid(ja.cidadaos)} às ${horaHM(ja.hora)}.`);
       }
@@ -1501,6 +1521,7 @@
       if (!$("agData").value) return erro("Informe o dia.");
       const eH = erroHora30($("agHora").value); if (eH) return erro(eH);
       $("agHora").value = horaValida($("agHora").value);
+      if (lotado($("agData").value, $("agHora").value, +$("agDur").value)) return erro("Esse horário já tem duas pessoas. Escolha outro horário.");
       const ja = conflito($("agData").value, $("agHora").value, +$("agDur").value);
       if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Marcar mesmo assim (encaixe)?`)) return;
       $("agSalvar").disabled = true;
@@ -1702,6 +1723,7 @@
       if (eH){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = eH; return; }
       $("rmHora").value = horaValida($("rmHora").value);
       const mudouHora = $("rmData").value !== a.data || $("rmHora").value !== horaHM(a.hora);
+      if (lotado($("rmData").value, $("rmHora").value, +$("rmDur").value, a.id)){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Esse horário já tem duas pessoas. Escolha outro horário."; return; }
       const ja = conflito($("rmData").value, $("rmHora").value, +$("rmDur").value, a.id);
       if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Salvar mesmo assim (encaixe)?`)) return;
       $("rmOk").disabled = true;
