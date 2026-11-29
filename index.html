@@ -228,6 +228,40 @@
   .fila .dados[data-pront]{cursor:pointer}
   .fila .dados[data-pront]:hover b{color:var(--azul);text-decoration:underline}
 
+  /* ---------- INÍCIO: PAINEL DO DIA ---------- */
+  .pn-sub{color:var(--suave);font-size:14px;margin:-6px 0 14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-top:4px solid var(--c);border-radius:12px;
+    padding:12px 14px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:2px}
+  .kpi:hover{background:var(--hover)}
+  .kpi b{font-size:28px;color:var(--c);line-height:1.1} .kpi span{font-size:12px;color:var(--suave)}
+  .painel-grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+  @media (max-width:1000px){ .painel-grade{grid-template-columns:1fr} }
+  .painel-grade .lista{box-shadow:none}
+  .pn-alerta{border:1px solid var(--borda);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;margin-top:8px;
+    background:color-mix(in srgb,var(--c) 5%,#fff);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pn-alerta .grow{flex:1;min-width:180px}
+  .pn-alerta b{color:var(--c);display:block;font-size:14px}
+  .pn-alerta small{display:block;color:var(--suave);font-size:12px;margin-top:2px}
+  .pn-hora{width:46px;flex:none;font-weight:700;font-variant-numeric:tabular-nums;color:var(--verde);font-size:14px}
+  .pn-tudo-ok{background:#e8f6ee;color:#1e7a46;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:4px}
+
+  /* ---------- CONFIGURAÇÕES: PROCEDIMENTOS E PREÇOS ---------- */
+  .cfg-scroll{overflow-x:auto;margin-top:8px}
+  .tab-cfg{width:100%;border-collapse:collapse;font-size:13px}
+  .tab-cfg th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--suave);padding:6px;border-bottom:1px solid var(--borda);white-space:nowrap}
+  .tab-cfg td{padding:3px 6px;border-bottom:1px solid var(--borda);vertical-align:middle}
+  .tab-cfg td small{display:block;color:var(--suave);font-size:11px}
+  .tab-cfg input,.tab-cfg select{padding:6px 8px;font-size:13px}
+  .tab-cfg input[type=checkbox]{width:auto;transform:scale(1.15)}
+  .tab-cfg .c{text-align:center}
+  .tab-cfg .valor{width:120px;text-align:right;font-variant-numeric:tabular-nums}
+  .tab-cfg tr.grupo td{background:var(--salvia);font-weight:700;color:var(--verde);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px}
+  .tab-cfg tr.mod td{background:#fff8e1}
+  .tab-cfg tr.inativo td{opacity:.5}
+  .fin-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .fin-barra .grow{flex:1}
+
   /* ---------- FILA ---------- */
   .fila .item{cursor:default;flex-wrap:wrap}
   .fila .acoes-f{display:flex;gap:6px;flex-wrap:wrap}
@@ -325,6 +359,7 @@
       <div><b>Prontuário Odonto</b><span>Atenção Primária</span></div></div>
     <div class="lat-unidade"><span>Unidade</span><b id="topoUnidade"></b></div>
     <nav class="abas">
+      <a data-aba="inicio" onclick="abrirAba('inicio')"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Início</span></a>
       <a data-aba="fila" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Fila de atendimento</span></a>
       <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
       <a data-aba="cidadaos" onclick="abrirAba('cidadaos')"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5M14.5 9.5H18M14.5 13H18"/></svg><span>Cidadãos</span></a>
@@ -340,6 +375,9 @@
   </aside>
 
   <main>
+    <!-- ========== INÍCIO: PAINEL DO DIA ========== -->
+    <section id="abaInicio" class="aba oculto"></section>
+
     <!-- ========== FILA ========== -->
     <section id="abaFila" class="aba">
       <div class="barra">
@@ -535,6 +573,7 @@
     $("btnPedidos").classList.toggle("oculto", !usuario.admin);
     if (usuario.admin){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
     carregarConfigUnidade();
+    catalogo = null; carregarCatalogo();   // procedimentos da unidade (usados no odontograma)
 
     // profissionais da unidade (para agenda e fila)
     const { data } = await sb.from("lotacoes")
@@ -547,7 +586,12 @@
     $("profAgenda").innerHTML = colegas.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.funcao)}</option>`).join("");
     $("profAgenda").value = colegas.some(c => c.id === usuario.id) ? usuario.id : (colegas[0]?.id ?? "");
     $("diaAgenda").value = hojeISO();
-    abrirAba("fila");
+    // painel se atualiza sozinho a cada 1 minuto (só quando está na tela e sem janela aberta)
+    clearInterval(window._timerPainel);
+    window._timerPainel = setInterval(() => {
+      if (!$("abaInicio").classList.contains("oculto") && $("fundoModal").classList.contains("oculto")) carregarPainel();
+    }, 60000);
+    abrirAba("inicio");
   }
 
   async function sair(){
@@ -581,6 +625,7 @@
   function abrirAba(nome, carregar = true){
     if (carregar) voltarPara = null;
     document.querySelectorAll("nav.abas a").forEach(a => a.classList.toggle("ativa", a.dataset.aba === nome));
+    $("abaInicio").classList.toggle("oculto", nome !== "inicio");
     $("abaFila").classList.toggle("oculto", nome !== "fila");
     $("abaAgenda").classList.toggle("oculto", nome !== "agenda");
     $("abaCidadaos").classList.toggle("oculto", nome !== "cidadaos");
@@ -588,6 +633,7 @@
     $("abaConfig").classList.toggle("oculto", nome !== "config");
     $("abaAcomp").classList.toggle("oculto", nome !== "acomp");
     if (!carregar) return;
+    if (nome === "inicio") carregarPainel();
     if (nome === "acomp") abrirAcomp();
     if (nome === "config") abrirConfig();
     if (nome === "fila") carregarFila();
@@ -739,6 +785,176 @@
     };
   }
 
+  // ================= INÍCIO: PAINEL DO DIA =================
+  // Lê só 3 coisas: fila (de hoje + pendentes), agenda de hoje e amanhã, atendimentos esquecidos em rascunho
+  let painelSoMinhas = true, painelCarregando = false;
+  const minutosDesde = ts => Math.max(0, Math.round((Date.now() - new Date(ts)) / 60000));
+  const fmtEspera = m => m < 60 ? m + " min" : Math.floor(m/60) + "h" + String(m % 60).padStart(2, "0");
+
+  async function carregarPainel(){
+    if (painelCarregando) return;
+    painelCarregando = true;
+    const tela = $("abaInicio");
+    if (!tela.innerHTML.trim()) tela.innerHTML = '<div class="vazio">Montando o painel do dia...</div>';
+    const hoje = hojeISO(), dAm = new Date(hoje + "T12:00"); dAm.setDate(dAm.getDate() + 1);
+    const amanha = dAm.toISOString().slice(0,10), inicioDia = new Date(hoje + "T00:00").toISOString();
+    let fi, ag, at;
+    try {
+      [fi, ag, at] = await Promise.all([
+        sb.from("fila_atendimento")
+          .select("id, status, origem, servico, chegada, inicio, observacao, agendamento_id, profissional_id, cidadao_id, risco, cidadaos(nome, nome_social, data_nascimento), profissionais!fila_atendimento_profissional_id_fkey(nome)")
+          .eq("unidade_id", unidade.id).or(`chegada.gte.${inicioDia},status.in.(Aguardando,"Em atendimento")`).order("chegada"),
+        sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, profissional_id, cidadao_id, cidadaos(nome, nome_social, telefone)")
+          .eq("unidade_id", unidade.id).in("data", [hoje, amanha]).order("hora"),
+        sb.from("atendimentos").select("id, fila_id, cidadao_id, inicio, cidadaos(nome, nome_social), profissionais(nome)")
+          .eq("unidade_id", unidade.id).eq("status", "Em andamento").lt("inicio", inicioDia).order("inicio")
+      ]);
+    } finally { painelCarregando = false; }
+    const erro = [fi, ag, at].find(r => r.error);
+    if (erro){ tela.innerHTML = `<div class="vazio">Erro ao montar o painel: ${esc(erro.error.message)}</div>`; return; }
+    filaDoDia = fi.data;   // para os botões Escuta / Atender funcionarem daqui mesmo
+
+    // ---- números do dia ----
+    const fila = fi.data, aguard = fila.filter(f => f.status === "Aguardando");
+    const emAt = fila.filter(f => f.status === "Em atendimento");
+    const atendidosHoje = fila.filter(f => f.status === "Atendido" && f.chegada >= inicioDia);
+    const souDaAgenda = colegas.some(c => c.id === usuario.id), soMinhas = painelSoMinhas && souDaAgenda;
+    const agHojeTodos = ag.data.filter(a => a.data === hoje);
+    const agHoje = agHojeTodos.filter(a => !soMinhas || a.profissional_id === usuario.id);
+    const agAmanha = ag.data.filter(a => a.data === amanha && (!soMinhas || a.profissional_id === usuario.id));
+    const validos = agHoje.filter(a => a.status !== "Cancelado");
+    const faltas = agHoje.filter(a => a.status === "Faltou");
+
+    // ---- alertas ----
+    const alertas = [];
+    const agora = new Date(), hmAgora = agora.toTimeString().slice(0,5);
+    const mais15 = h => { const [H, M] = h.split(":").map(Number), m = H*60 + M + 15; return String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0"); };
+    const nomes = l => l.slice(0, 4).map(x => nomeCid(x.cidadaos)).join(", ") + (l.length > 4 ? ` e mais ${l.length - 4}` : "");
+    const altos = aguard.filter(f => f.risco === "Alto");
+    if (altos.length) alertas.push({ cor:"#d32f2f", tit:`${altos.length} com risco ALTO aguardando`, txt: nomes(altos), btn:"Ver fila", fn: () => abrirAba("fila") });
+    const antigos = aguard.filter(f => f.chegada < inicioDia);
+    if (antigos.length) alertas.push({ cor:"#9a5b00", tit:`${antigos.length} na fila desde outro dia`, txt: nomes(antigos) + " · atenda ou marque “Não aguardou”.", btn:"Ver fila", fn: () => abrirAba("fila") });
+    const semEscuta = aguard.filter(f => !f.risco && f.chegada >= inicioDia && minutosDesde(f.chegada) >= 30);
+    if (semEscuta.length) alertas.push({ cor:"#e0a100", tit:`${semEscuta.length} aguardando há mais de 30 min sem escuta inicial`, txt: nomes(semEscuta), btn:"Ver fila", fn: () => abrirAba("fila") });
+    const atrasados = agHoje.filter(a => ["Agendado","Confirmado"].includes(a.status) && mais15(horaHM(a.hora)) < hmAgora);
+    if (atrasados.length) alertas.push({ cor:"#3a6ea5", tit:`${atrasados.length} agendado(s) de hoje ainda não chegaram`, txt: atrasados.slice(0, 4).map(a => horaHM(a.hora) + " " + nomeCid(a.cidadaos)).join(", ") + " · marque “Faltou” ou “Cidadão chegou”.", btn:"Abrir agenda", fn: () => irAgenda(atrasados[0].profissional_id, hoje) });
+    at.data.forEach(a => alertas.push({ cor:"#7b4fc9", tit:"Atendimento de outro dia não finalizado",
+      txt: `${nomeCid(a.cidadaos)} · iniciado em ${quando(a.inicio)}${a.profissionais ? " · " + a.profissionais.nome : ""}`, btn:"Continuar", fn: () => continuarAtendimento(a) }));
+    const naoConf = agAmanha.filter(a => a.status === "Agendado");
+    if (naoConf.length) alertas.push({ cor:"#3B4A3A", tit:`${naoConf.length} consulta(s) de amanhã sem confirmação`, txt: "Confirme pelo WhatsApp para diminuir as faltas.", btn:"Confirmar", fn: () => confirmarAmanha(naoConf, amanha) });
+
+    // ---- fila agora (mesma ordem da aba Fila) ----
+    const pesoRisco = { "Alto":0, "Intermediário":1, "Baixo":2, "Não aguda":3 }, pr = f => f.risco ? pesoRisco[f.risco] : 4;
+    const naFila = [...emAt, ...aguard].sort((a, b) => (a.status === b.status ? 0 : a.status === "Em atendimento" ? -1 : 1) || (pr(a) - pr(b)) || a.chegada.localeCompare(b.chegada));
+    const linhaFila = f => {
+      const cr = f.risco ? "r-" + f.risco.replace(/\s+/g, "-") : "";
+      const espera = f.status !== "Aguardando" ? "" : f.chegada < inicioDia ? " · na fila desde " + new Date(f.chegada).toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit" })
+        : " · esperando há " + fmtEspera(minutosDesde(f.chegada));
+      const botoes = f.status === "Aguardando"
+        ? `<button class="sec mini" data-pacao="escuta" data-pid="${f.id}">${f.risco ? "Refazer escuta" : "Escuta"}</button><button class="mini" data-pacao="iniciar" data-pid="${f.id}">Atender</button>`
+        : `<button class="verde mini" data-pacao="abrir" data-pid="${f.id}">Abrir atendimento</button>`;
+      return `<div class="item ${f.risco ? "com-risco " + cr : ""}">
+        <div class="avatar">${esc(iniciais(nomeCid(f.cidadaos)))}</div>
+        <div class="dados" data-pront="${f.cidadao_id}" title="Abrir folha de rosto"><b>${esc(nomeCid(f.cidadaos))}</b>
+          <span>${esc(idade(f.cidadaos?.data_nascimento))} · ${esc(f.servico)}${espera}</span></div>
+        ${f.risco ? `<span class="risco ${cr}">${esc(f.risco)}</span>` : ""}
+        ${f.status === "Em atendimento" ? `<span class="st ${classeStatus(f.status)}">Em atendimento</span>` : ""}
+        <div class="acoes-f">${botoes}</div></div>`;
+    };
+    const nomeProf = id => colegas.find(c => c.id === id)?.nome?.split(" ")[0] || "";
+    const linhaAg = a => `<div class="item ${classeStatus(a.status)}" data-pag="${a.id}">
+        <div class="pn-hora">${horaHM(a.hora)}</div>
+        <div class="dados"><b style="${a.status === "Cancelado" ? "text-decoration:line-through;color:var(--suave)" : ""}">${esc(nomeCid(a.cidadaos))}</b>
+          <span>${esc(a.tipo)}${soMinhas ? "" : " · " + esc(nomeProf(a.profissional_id))}</span></div>
+        <span class="st ${classeStatus(a.status)}">${esc(a.status)}</span></div>`;
+
+    const h = agora.getHours(), saud = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    const kpi = (n, rot, cor, ir) => `<button class="kpi" style="--c:${cor}" data-ir="${ir}"><b>${n}</b><span>${rot}</span></button>`;
+
+    tela.innerHTML = `
+      <div class="barra"><h2>${saud}, ${esc(usuario.nome.split(" ")[0])}</h2>
+        <button class="sec mini" id="pn_atualizar">Atualizar</button></div>
+      <div class="pn-sub">${esc(agora.toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" }).replace(/^./, x => x.toUpperCase()))} · ${esc(unidade.nome)} · atualizado às ${hmAgora}</div>
+
+      <div class="kpis">
+        ${kpi(aguard.length, "Aguardando na fila", "#e0a100", "fila")}
+        ${kpi(emAt.length, "Em atendimento", "#7b4fc9", "fila")}
+        ${kpi(validos.length, soMinhas ? "Minhas consultas hoje" : "Consultas hoje", "#3a6ea5", "agenda")}
+        ${kpi(atendidosHoje.length, "Atendidos hoje", "#1e8e4e", "fila")}
+        ${kpi(faltas.length, "Faltas hoje", "#555", "agenda")}
+      </div>
+
+      <div class="bloco" style="margin-bottom:12px"><h4><span>Alertas</span></h4>
+        ${alertas.length ? alertas.map((a, i) => `<div class="pn-alerta" style="--c:${a.cor}">
+            <div class="grow"><b>${esc(a.tit)}</b><small>${esc(a.txt)}</small></div>
+            <button class="sec mini" data-alerta="${i}">${esc(a.btn)}</button></div>`).join("")
+          : '<div class="pn-tudo-ok">✓ Tudo em dia. Nenhum alerta agora.</div>'}</div>
+
+      <div class="painel-grade">
+        <div class="bloco"><h4><span>Fila agora (${naFila.length})</span><button class="sec" data-ir="fila">Fila completa</button></h4>
+          <div class="lista fila">${naFila.length ? naFila.slice(0, 8).map(linhaFila).join("") : '<div class="vazio">Ninguém aguardando.</div>'}</div>
+          ${naFila.length > 8 ? `<div class="nada" style="margin-top:6px">E mais ${naFila.length - 8} na fila.</div>` : ""}
+          <div style="margin-top:10px"><button class="mini" id="pn_addfila">+ Adicionar cidadão à fila</button></div></div>
+
+        <div class="bloco"><h4><span>Consultas de hoje (${validos.length})</span>
+            ${souDaAgenda ? `<span class="seg" style="flex:none;margin-right:6px"><button data-pmin="1" class="${soMinhas ? "on" : ""}">Minhas</button><button data-pmin="0" class="${soMinhas ? "" : "on"}">Unidade</button></span>` : ""}
+            <button class="sec" data-ir="agenda">Agenda</button></h4>
+          <div class="lista">${agHoje.length ? agHoje.map(linhaAg).join("") : `<div class="vazio">Nenhuma consulta marcada para hoje${soMinhas ? " na sua agenda" : ""}.</div>`}</div></div>
+      </div>`;
+
+    // ---- ações ----
+    $("pn_atualizar").onclick = () => carregarPainel();
+    $("pn_addfila").onclick = () => novoNaFila();
+    tela.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => abrirAba(b.dataset.ir));
+    tela.querySelectorAll("[data-alerta]").forEach(b => b.onclick = () => alertas[+b.dataset.alerta].fn());
+    tela.querySelectorAll("[data-pacao]").forEach(b => b.onclick = () => acaoFila(b.dataset.pacao, b.dataset.pid));
+    tela.querySelectorAll("[data-pront]").forEach(d => d.onclick = () => irProntuario(d.dataset.pront, { aba: "inicio", rotulo: "Início", depois: carregarPainel }));
+    tela.querySelectorAll("[data-pmin]").forEach(b => b.onclick = () => { painelSoMinhas = b.dataset.pmin === "1"; carregarPainel(); });
+    tela.querySelectorAll("[data-pag]").forEach(d => d.onclick = () => {
+      const a = agHoje.find(x => x.id === d.dataset.pag); if (a) irAgenda(a.profissional_id, hoje, a.id); });
+  }
+
+  // abre a agenda num profissional e dia (e, se quiser, já abre um agendamento)
+  async function irAgenda(profId, dia, agId){
+    if (profId && colegas.some(c => c.id === profId)) $("profAgenda").value = profId;
+    $("diaAgenda").value = dia;
+    abrirAba("agenda", false);
+    await carregarAgenda();
+    if (agId) abrirAgendamento(agId);
+  }
+
+  // atendimento esquecido em rascunho: busca a passagem na fila e reabre
+  async function continuarAtendimento(a){
+    const { data: f, error } = await sb.from("fila_atendimento")
+      .select("id, status, origem, servico, chegada, observacao, agendamento_id, profissional_id, cidadao_id, risco, cidadaos(nome, nome_social, data_nascimento)")
+      .eq("id", a.fila_id).maybeSingle();
+    if (error || !f){ alert("Não encontrei a passagem na fila deste atendimento." + (error ? "\n" + error.message : "")); return; }
+    abrirAtendimento(f);
+  }
+
+  // confirmar as consultas de amanhã (WhatsApp + marcar Confirmado)
+  function confirmarAmanha(lista, dia){
+    const msg = a => `Olá, ${nomeCid(a.cidadaos).split(" ")[0]}! Aqui é da equipe de saúde bucal da ${unidade.nome}. Lembrando da sua consulta amanhã, ${dataBR(dia)}, às ${horaHM(a.hora)}. Você confirma? Responda SIM ou NÃO.`;
+    abrirModal(`<h3>Confirmar consultas de amanhã</h3><div class="sub">${dataBR(dia)} · ${lista.length} sem confirmação</div>
+      <div style="margin-top:8px">${lista.map(a => `<div class="linha" data-cf="${a.id}">
+        <div class="pn-hora">${horaHM(a.hora)}</div>
+        <div class="grow"><b>${esc(nomeCid(a.cidadaos))}</b><small>${esc(a.tipo)} · ${esc(colegas.find(c => c.id === a.profissional_id)?.nome || "")}${a.cidadaos?.telefone ? " · " + esc(a.cidadaos.telefone) : " · sem telefone"}</small></div>
+        ${a.cidadaos?.telefone ? `<button class="sec mini" data-cfw="${a.id}">WhatsApp</button>` : ""}
+        <button class="mini" data-cfok="${a.id}">Confirmado</button></div>`).join("")}</div>
+      <div class="nada" style="margin-top:8px">Mande a mensagem e, quando o paciente responder SIM, clique em “Confirmado”.</div>
+      <div class="acoes"><button class="sec" id="cf_fechar">Fechar</button></div>`, true);
+    $("cf_fechar").onclick = () => { fecharModal(); carregarPainel(); };
+    $("modal").querySelectorAll("[data-cfw]").forEach(b => b.onclick = () => {
+      const a = lista.find(x => x.id === b.dataset.cfw); let tel = soDigitos(a.cidadaos.telefone); if (tel.length <= 11) tel = "55" + tel;
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg(a))}`, "_blank"); });
+    $("modal").querySelectorAll("[data-cfok]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      const { error } = await sb.from("agendamentos").update({ status: "Confirmado" }).eq("id", b.dataset.cfok);
+      if (error){ b.disabled = false; alert("Erro: " + error.message); return; }
+      b.outerHTML = '<span class="st s-Confirmado">✓ Confirmado</span>';
+    });
+  }
+
   // ================= FILA =================
   const SERVICOS = ['Odontologia','Escuta inicial','Consulta médica','Consulta de enfermagem','Curativo','Vacina','Procedimentos','Exames','Outros'];
   let filaDoDia = [];
@@ -752,6 +968,8 @@
       .order("chegada");
     if (error){ $("listaFila").innerHTML = `<div class="vazio">Erro: ${esc(error.message)}</div>`; return; }
     filaDoDia = data;
+    // ações feitas a partir do painel (escuta, não aguardou) também atualizam o painel
+    if (!$("abaInicio").classList.contains("oculto")) carregarPainel();
 
     const n = s => data.filter(f => f.status === s).length;
     $("resumoFila").innerHTML = `<div><b>${n("Aguardando")}</b>Aguardando</div>
@@ -1986,7 +2204,7 @@
 
       <div class="bloco" style="margin-top:14px;background:#F7F4EE">
         <label style="margin-top:0">Procedimento (evolução odontológica)</label>
-        <select id="dg_proc">${PROCEDIMENTOS.filter(p => p[1]).map(p => `<option>${p[0]}</option>`).join("")}</select>
+        <select id="dg_proc">${listaProcedimentos().filter(p => p[1]).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
         <label>Descrição da evolução</label><input id="dg_desc" placeholder="Opcional">
         <div class="nada" style="margin-top:6px">Procedimentos por face usam as faces marcadas em <b style="color:#e53935">vermelho</b>; ao realizar, elas ficam <b style="color:#1e63d6">azuis</b>.</div>
         <div class="acoes" style="justify-content:flex-start;margin-top:8px">
@@ -2050,7 +2268,7 @@
     $("dg_raiz").onchange = lerRaiz; $("dg_raiz_ok").onchange = lerRaiz;
 
     const addProc = async status => {
-      const nome = $("dg_proc").value, cfg = PROCEDIMENTOS.find(p => p[0] === nome);
+      const nome = $("dg_proc").value, cfg = listaProcedimentos().find(p => p[0] === nome);
       const vermelhas = Object.keys(reg.faces).filter(f => FACE_VERMELHA(reg.faces[f]));
       if (cfg[2] && !vermelhas.length) return msg("Esse procedimento é por face: toque nas faces do dente até ficarem vermelhas.");
       const faces = cfg[2] ? vermelhas : [];
@@ -2087,7 +2305,7 @@
       <div class="seg" id="pg_loc">${["Sextante","Arcada","Outro","Boca toda"].map((l, i) => `<button type="button" data-loc="${l}" class="${i === 3 ? "on" : ""}">${l}</button>`).join("")}</div>
       <div id="pg_det" style="margin-top:8px"></div>
       <label>Procedimentos</label>
-      <div class="rapidos" id="pg_lista">${PROCEDIMENTOS.filter(p => !p[1]).map(p => `<button type="button" data-p="${esc(p[0])}">${esc(p[0])}</button>`).join("")}</div>
+      <div class="rapidos" id="pg_lista">${listaProcedimentos().filter(p => !p[1]).map(p => `<button type="button" data-p="${esc(p[0])}">${esc(p[0])}</button>`).join("")}</div>
       <label>Descrição da evolução</label><input id="pg_desc" placeholder="Opcional">
       <div id="pg_msg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button>
@@ -2461,7 +2679,8 @@
     const tem = !!sprite;
     $("abaConfig").innerHTML = `
       <div class="barra"><h2>Configurações</h2></div>
-      <div class="bloco">
+      <div id="cfg_fin"><div class="bloco"><div class="nada">Carregando procedimentos...</div></div></div>
+      <div class="bloco" style="margin-top:12px">
         <h4><span>Imagem do odontograma</span></h4>
         <p style="font-size:14px;margin:4px 0 10px">Escolha uma imagem com os dentes para o odontograma de <b>${esc(unidade.nome)}</b>.
           Hoje está usando: <b>${tem ? "imagem personalizada" : "desenho padrão do app"}</b>.</p>
@@ -2484,6 +2703,7 @@
       if (error) return cfgMsg("Erro: " + error.message);
       sprite = null; spritePronto = Promise.resolve(null); abrirConfig();
     };
+    montarConfigFinanceiro();
   }
   const cfgMsg = (t, ok) => { $("cfg_msg").className = "msg " + (ok ? "" : "erro"); $("cfg_msg").textContent = t; };
 
@@ -2522,6 +2742,259 @@
       sprite = previaSprite; spritePronto = Promise.resolve(sprite);
       alert("Pronto! O odontograma agora usa a sua imagem."); abrirConfig();
     };
+  }
+
+  // ================= FINANCEIRO · ETAPA 1: CATÁLOGO E TABELAS DE PREÇO =================
+  let catalogo = null;          // procedimentos da unidade (null = usa a lista padrão do app)
+  let financeiroAtivo = false;  // a unidade cobra pelos procedimentos?
+  let fin = null;               // estado da tela de Configurações → procedimentos e preços
+  const GRUPOS_PROC = ["Diagnóstico e prevenção","Dentística","Endodontia","Periodontia","Cirurgia","Prótese","Radiologia","Urgência","Outros"];
+  const ONDE = [["face","Dente e faces"],["dente","Dente inteiro"],["geral","Boca, sextante ou arcada"]];
+  const ondeDe = p => p.por_face ? "face" : p.por_dente ? "dente" : "geral";
+  const grupoPadrao = n => /Radiografia/.test(n) ? "Radiologia"
+    : /Exame|Profilaxia|flúor|Orientação|Escovação|Selante/i.test(n) ? "Diagnóstico e prevenção"
+    : /Restauração|Ajuste/.test(n) ? "Dentística" : /endodôntico|Pulpotomia/.test(n) ? "Endodontia"
+    : /Raspagem/.test(n) ? "Periodontia" : /Exodontia|resto radicular/.test(n) ? "Cirurgia"
+    : /Coroa|prótese/i.test(n) ? "Prótese" : /Drenagem/.test(n) ? "Urgência" : "Outros";
+  const ordemGrupo = g => { const i = GRUPOS_PROC.indexOf(g); return i < 0 ? 99 : i; };
+  const ordenarProcs = l => l.sort((a, b) => ordemGrupo(a.grupo) - ordemGrupo(b.grupo) || (a.ordem - b.ordem) || a.nome.localeCompare(b.nome));
+  const fmtValor = v => v == null || v === "" ? "" : Number(v).toFixed(2).replace(".", ",");
+  // aceita "150", "150,5", "1.200,00" → número; vazio → null; inválido → NaN
+  const lerValor = t => { t = String(t ?? "").trim().replace(/R\$|\s/g, ""); if (!t) return null;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); const n = Number(t);
+    return isNaN(n) || n < 0 ? NaN : Math.round(n * 100) / 100; };
+
+  // lista usada no odontograma: [nome, precisa de dente?, precisa de face?]
+  function listaProcedimentos(){
+    return catalogo?.length ? catalogo.filter(p => p.ativo).map(p => [p.nome, p.por_dente, p.por_face]) : PROCEDIMENTOS;
+  }
+  async function carregarCatalogo(){
+    const { data, error } = await sb.from("procedimentos_catalogo").select("*").eq("unidade_id", unidade.id);
+    catalogo = error ? null : ordenarProcs(data);   // se o SQL ainda não foi rodado, continua com a lista padrão
+    return catalogo;
+  }
+
+  async function montarConfigFinanceiro(){
+    const box = $("cfg_fin"); if (!box) return;
+    const [cfg, cat, tab] = await Promise.all([
+      sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle(),
+      sb.from("procedimentos_catalogo").select("*").eq("unidade_id", unidade.id),
+      sb.from("tabelas_preco").select("*").eq("unidade_id", unidade.id).order("criado_em")
+    ]);
+    const erro = cat.error || tab.error || cfg.error || (cfg.data && !("financeiro_ativo" in cfg.data) ? { message: "falta a coluna financeiro_ativo" } : null);
+    if (erro){ box.innerHTML = `<div class="bloco"><h4><span>Procedimentos e preços</span></h4>
+      <div class="nada">Para usar esta parte, rode o <b>modulo13_financeiro.sql</b> no SQL Editor do Supabase. <small>(${esc(erro.message)})</small></div></div>`; return; }
+    let procs = cat.data;
+    if (!procs.length){   // 1ª vez: cria o catálogo a partir da lista padrão do app
+      const r = await sb.from("procedimentos_catalogo").insert(PROCEDIMENTOS.map((p, i) => ({ unidade_id: unidade.id, nome: p[0],
+        grupo: grupoPadrao(p[0]), por_dente: p[1], por_face: p[2], ordem: i }))).select();
+      if (r.error){ box.innerHTML = `<div class="bloco"><div class="nada">Erro ao criar o catálogo: ${esc(r.error.message)}</div></div>`; return; }
+      procs = r.data;
+    }
+    catalogo = ordenarProcs(procs);
+    financeiroAtivo = !!cfg.data?.financeiro_ativo;
+    const aba = fin?.aba;
+    fin = { todas: tab.data, tabelas: tab.data.filter(t => t.ativo), aba: "proc" };
+    if (financeiroAtivo && fin.tabelas.some(t => t.id === aba)) fin.aba = aba;
+    desenharConfigFin();
+  }
+
+  // há linhas editadas e não salvas?
+  const sairSemSalvar = () => !$("fin_corpo")?.querySelector("tr.mod") || confirm("Há alterações não salvas nesta tabela. Sair sem salvar?");
+
+  function desenharConfigFin(){
+    const abas = [["proc", "Procedimentos"], ...(financeiroAtivo ? fin.tabelas.map(t => [t.id, t.nome]) : [])];
+    $("cfg_fin").innerHTML = `
+      <div class="bloco"><h4><span>Tipo de unidade</span></h4>
+        <label class="chk" style="font-size:14px;color:var(--texto);margin-top:0"><input type="checkbox" id="fin_on" ${financeiroAtivo ? "checked" : ""}>
+          <span><b>Esta unidade cobra pelos procedimentos</b> (consultório ou clínica: particular e/ou convênio)</span></label>
+        <div class="nada" style="margin-top:4px">Desmarcado = unidade do SUS: os procedimentos são só registrados, sem valores.</div></div>
+      <div class="bloco" style="margin-top:12px"><h4><span>Procedimentos${financeiroAtivo ? " e preços" : ""}</span></h4>
+        <div class="odo-topo"><div class="seg" id="fin_abas">${abas.map(([k, t]) => `<button data-fa="${k}" class="${fin.aba === k ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
+          ${financeiroAtivo ? `<button class="sec mini" id="fin_novoconv">+ Convênio</button>` : ""}</div>
+        <div id="fin_corpo"></div></div>`;
+    $("fin_on").onchange = alternarFinanceiro;
+    $("fin_abas").querySelectorAll("[data-fa]").forEach(b => b.onclick = () => {
+      if (b.dataset.fa === fin.aba || !sairSemSalvar()) return; fin.aba = b.dataset.fa; desenharConfigFin(); });
+    if ($("fin_novoconv")) $("fin_novoconv").onclick = novoConvenio;
+    fin.aba === "proc" ? desenharCatalogo() : desenharPrecos();
+  }
+
+  async function alternarFinanceiro(){
+    const on = $("fin_on").checked;
+    if (!on && !confirm("Desligar a cobrança nesta unidade?\nOs preços cadastrados ficam guardados e voltam se ligar de novo.")){ $("fin_on").checked = true; return; }
+    const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, financeiro_ativo: on });
+    if (error){ alert("Erro: " + error.message); $("fin_on").checked = !on; return; }
+    if (on && !fin.todas.length){   // 1ª vez: cria Particular + os dois convênios mais usados
+      const r = await sb.from("tabelas_preco").insert([["Particular","Particular"],["Odontoprev","Convênio"],["Amil Dental","Convênio"]]
+        .map(([nome, tipo]) => ({ unidade_id: unidade.id, nome, tipo })));
+      if (r.error) alert("Erro ao criar as tabelas de preço: " + r.error.message);
+    }
+    financeiroAtivo = on;
+    montarConfigFinanceiro();
+  }
+
+  async function novoConvenio(){
+    if (!sairSemSalvar()) return;
+    const nome = (prompt("Nome do convênio (ex.: SulAmérica Odonto):", "") || "").trim();
+    if (!nome) return;
+    const existe = fin.todas.find(t => t.nome.toLowerCase() === nome.toLowerCase());
+    if (existe?.ativo) return alert(`Já existe a tabela "${existe.nome}".`);
+    let id;
+    if (existe){   // estava desativado: reativa com os preços antigos
+      const { error } = await sb.from("tabelas_preco").update({ ativo: true }).eq("id", existe.id);
+      if (error) return alert("Erro: " + error.message);
+      id = existe.id;
+    } else {
+      const { data, error } = await sb.from("tabelas_preco").insert({ unidade_id: unidade.id, nome, tipo: "Convênio" }).select().single();
+      if (error) return alert("Erro: " + error.message);
+      id = data.id;
+    }
+    fin.aba = id; montarConfigFinanceiro();
+  }
+
+  // ---- aba "Procedimentos": nome, grupo, onde se aplica, códigos, ativo ----
+  function desenharCatalogo(){
+    const corpo = $("fin_corpo");
+    let grupo = null;
+    const sel = (k, opcoes, atual) => `<select data-k="${k}">${opcoes.map(([v, t]) => `<option value="${esc(v)}" ${v === atual ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+    const linha = p => {
+      let s = "";
+      const g = p.grupo || "Outros";
+      if (p.id && g !== grupo){ grupo = g; s += `<tr class="grupo"><td colspan="6">${esc(g)}</td></tr>`; }
+      return s + `<tr data-id="${p.id || ""}" class="${p.id ? "" : "mod"} ${p.ativo === false ? "inativo" : ""}">
+        <td style="min-width:220px"><input data-k="nome" value="${esc(p.nome || "")}" placeholder="Nome do procedimento"></td>
+        <td>${sel("grupo", GRUPOS_PROC.map(x => [x, x]), g)}</td>
+        <td>${sel("onde", ONDE, ondeDe(p))}</td>
+        <td><input data-k="codigo_sigtap" value="${esc(p.codigo_sigtap || "")}" placeholder="—" style="width:120px"></td>
+        <td><input data-k="codigo_tuss" value="${esc(p.codigo_tuss || "")}" placeholder="—" style="width:110px"></td>
+        <td class="c"><input type="checkbox" data-k="ativo" ${p.ativo === false ? "" : "checked"}></td></tr>`;
+    };
+    corpo.innerHTML = `
+      <div class="nada" style="margin-top:8px">Esta lista aparece no odontograma. Para tirar um procedimento, desmarque <b>Ativo</b> (não apagamos, para não perder o histórico).
+        “Onde” define se pede dente e faces, só o dente, ou se é por sextante / arcada / boca toda.</div>
+      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th><th>Grupo</th><th>Onde</th><th>Código SIGTAP</th><th>Código TUSS</th><th class="c">Ativo</th></tr></thead>
+        <tbody>${catalogo.map(linha).join("")}</tbody></table></div>
+      <div class="fin-barra"><button class="sec mini" id="cat_novo">+ Novo procedimento</button><span class="grow"></span>
+        <span id="cat_msg" class="msg" style="margin:0"></span><button id="cat_salvar">Salvar procedimentos</button></div>`;
+    const tbody = corpo.querySelector("tbody");
+    const marcar = e => { const tr = e.target.closest("tr"); if (tr && !tr.classList.contains("grupo")) tr.classList.add("mod"); };
+    tbody.addEventListener("input", marcar); tbody.addEventListener("change", marcar);
+    $("cat_novo").onclick = () => {
+      if (!tbody.querySelector("tr.titulo-novo")) tbody.insertAdjacentHTML("beforeend", `<tr class="grupo titulo-novo"><td colspan="6">Novos</td></tr>`);
+      tbody.insertAdjacentHTML("beforeend", linha({ grupo: "Outros", por_dente: true, por_face: false, ativo: true }));
+      tbody.lastElementChild.querySelector('[data-k="nome"]').focus();
+    };
+    $("cat_salvar").onclick = salvarCatalogo;
+  }
+
+  async function salvarCatalogo(){
+    const corpo = $("fin_corpo"), msg = (t, ok) => { $("cat_msg").className = "msg " + (ok ? "ok" : "erro"); $("cat_msg").textContent = t; };
+    const val = (tr, k) => tr.querySelector(`[data-k="${k}"]`);
+    const trs = [...corpo.querySelectorAll("tbody tr[data-id]")];
+    const nomes = trs.map(tr => val(tr, "nome").value.trim().toLowerCase()).filter(Boolean);
+    const repetido = nomes.find((n, i) => nomes.indexOf(n) !== i);
+    if (repetido) return msg(`Há dois procedimentos com o nome "${repetido}".`);
+    const atualizar = [], inserir = [];
+    for (const tr of trs.filter(t => t.classList.contains("mod"))){
+      const nome = val(tr, "nome").value.trim();
+      if (!nome){ if (!tr.dataset.id) continue; val(tr, "nome").focus(); return msg("Um procedimento ficou sem nome."); }
+      const onde = val(tr, "onde").value;
+      const r = { unidade_id: unidade.id, nome, grupo: val(tr, "grupo").value, por_dente: onde !== "geral", por_face: onde === "face",
+        codigo_sigtap: val(tr, "codigo_sigtap").value.trim() || null, codigo_tuss: val(tr, "codigo_tuss").value.trim() || null,
+        ativo: val(tr, "ativo").checked };
+      if (tr.dataset.id) atualizar.push({ id: tr.dataset.id, ...r }); else inserir.push({ ...r, ordem: 1000 + inserir.length });
+    }
+    if (!atualizar.length && !inserir.length) return msg("Nada para salvar.", true);
+    $("cat_salvar").disabled = true;
+    const rs = await Promise.all([
+      atualizar.length ? sb.from("procedimentos_catalogo").upsert(atualizar) : { error: null },
+      inserir.length ? sb.from("procedimentos_catalogo").insert(inserir) : { error: null }]);
+    $("cat_salvar").disabled = false;
+    const e = rs.find(r => r.error)?.error;
+    if (e) return msg(/duplicate|unique/i.test(e.message) ? "Já existe um procedimento com esse nome." : "Erro: " + e.message);
+    await montarConfigFinanceiro();
+    $("cat_msg") && msg("Procedimentos salvos.", true);
+  }
+
+  // ---- aba de uma tabela de preço (Particular ou convênio) ----
+  async function desenharPrecos(){
+    const t = fin.tabelas.find(x => x.id === fin.aba), conv = t.tipo === "Convênio", corpo = $("fin_corpo");
+    corpo.innerHTML = '<div class="nada" style="margin-top:8px">Carregando preços...</div>';
+    const { data, error } = await sb.from("precos").select("procedimento_id, valor, coberto, exige_autorizacao").eq("tabela_id", t.id);
+    if (fin.aba !== t.id) return;
+    if (error){ corpo.innerHTML = `<div class="nada">Erro: ${esc(error.message)}</div>`; return; }
+    const pr = new Map(data.map(p => [p.procedimento_id, p]));
+    const procs = catalogo.filter(p => p.ativo);
+    const comPreco = procs.filter(p => pr.has(p.id)).length;
+    let grupo = null;
+    const linha = p => {
+      const x = pr.get(p.id), coberto = x ? x.coberto : true, cols = conv ? 4 : 2;
+      let s = "";
+      if ((p.grupo || "Outros") !== grupo){ grupo = p.grupo || "Outros"; s += `<tr class="grupo"><td colspan="${cols}">${esc(grupo)}</td></tr>`; }
+      const codigo = conv ? p.codigo_tuss : null;
+      return s + `<tr data-p="${p.id}">
+        <td>${esc(p.nome)}${codigo ? `<small>TUSS ${esc(codigo)}</small>` : ""}</td>
+        ${conv ? `<td class="c"><input type="checkbox" data-k="coberto" ${coberto ? "checked" : ""}></td>` : ""}
+        <td><input class="valor" data-k="valor" inputmode="decimal" placeholder="${conv && !coberto ? "paga Particular" : "0,00"}"
+          value="${x && (!conv || coberto) ? fmtValor(x.valor) : ""}" ${conv && !coberto ? "disabled" : ""}></td>
+        ${conv ? `<td class="c"><input type="checkbox" data-k="exige_autorizacao" ${x?.exige_autorizacao ? "checked" : ""}></td>` : ""}</tr>`;
+    };
+    corpo.innerHTML = `
+      ${conv ? `<div class="fin-barra">
+          <div style="width:220px"><label style="margin-top:0">Nome do convênio</label><input id="cv_nome" value="${esc(t.nome)}"></div>
+          <div style="width:160px"><label style="margin-top:0">Registro ANS</label><input id="cv_ans" value="${esc(t.registro_ans || "")}" placeholder="Opcional"></div>
+          <div style="align-self:flex-end;display:flex;gap:6px"><button class="sec mini" id="cv_salvar">Salvar nome</button>
+            <button class="sec mini" id="cv_desativar">Desativar convênio</button></div></div>` : ""}
+      <div class="nada" style="margin-top:10px">${conv
+        ? `<b>Valor</b> = quanto o ${esc(t.nome)} paga a você por esse procedimento. Desmarque <b>Coberto</b> quando o convênio não cobre: aí o paciente paga o preço da tabela Particular.`
+        : "Preço que o paciente particular paga. Deixe em branco o que você ainda não definiu."}
+        · <b>${comPreco} de ${procs.length}</b> procedimentos com preço.</div>
+      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th>${conv ? '<th class="c">Coberto</th>' : ""}<th>Valor (R$)</th>${conv ? '<th class="c">Precisa de autorização</th>' : ""}</tr></thead>
+        <tbody>${procs.map(linha).join("")}</tbody></table></div>
+      <div class="fin-barra"><span class="grow"></span><span id="pr_msg" class="msg" style="margin:0"></span><button id="pr_salvar">Salvar preços</button></div>`;
+    const tbody = corpo.querySelector("tbody");
+    const marcar = e => { const tr = e.target.closest("tr[data-p]"); if (!tr) return; tr.classList.add("mod");
+      if (e.target.dataset.k === "coberto"){ const v = tr.querySelector('[data-k="valor"]'); v.disabled = !e.target.checked;
+        v.placeholder = e.target.checked ? "0,00" : "paga Particular"; if (!e.target.checked) v.value = ""; } };
+    tbody.addEventListener("input", marcar); tbody.addEventListener("change", marcar);
+    tbody.addEventListener("focusout", e => { if (e.target.dataset.k === "valor"){ const n = lerValor(e.target.value); if (n != null && !isNaN(n)) e.target.value = fmtValor(n); } });
+    $("pr_salvar").onclick = () => salvarPrecos(t, conv, pr);
+    if (conv){
+      $("cv_salvar").onclick = async () => {
+        const nome = $("cv_nome").value.trim(); if (!nome) return alert("Escreva o nome do convênio.");
+        const { error } = await sb.from("tabelas_preco").update({ nome, registro_ans: $("cv_ans").value.trim() || null }).eq("id", t.id);
+        if (error) return alert(/duplicate|unique/i.test(error.message) ? "Já existe uma tabela com esse nome." : "Erro: " + error.message);
+        montarConfigFinanceiro(); };
+      $("cv_desativar").onclick = async () => {
+        if (!confirm(`Desativar o convênio ${t.nome}?\nOs preços ficam guardados. Para voltar, use "+ Convênio" com o mesmo nome.`)) return;
+        const { error } = await sb.from("tabelas_preco").update({ ativo: false }).eq("id", t.id);
+        if (error) return alert("Erro: " + error.message);
+        fin.aba = "proc"; montarConfigFinanceiro(); };
+    }
+  }
+
+  async function salvarPrecos(t, conv, antes){
+    const msg = (x, ok) => { $("pr_msg").className = "msg " + (ok ? "ok" : "erro"); $("pr_msg").textContent = x; };
+    const salvar = [], apagar = [];
+    for (const tr of $("fin_corpo").querySelectorAll("tr.mod[data-p]")){
+      const id = tr.dataset.p, campo = k => tr.querySelector(`[data-k="${k}"]`);
+      const coberto = conv ? campo("coberto").checked : true, valor = lerValor(campo("valor").value);
+      if (Number.isNaN(valor)){ campo("valor").focus(); return msg("Confira o valor marcado: use só números, ex.: 150,00"); }
+      if (valor === null && coberto){ if (antes.has(id)) apagar.push(id); continue; }   // em branco = sem preço
+      salvar.push({ unidade_id: unidade.id, tabela_id: t.id, procedimento_id: id, valor: coberto ? valor : 0, coberto,
+        exige_autorizacao: conv ? campo("exige_autorizacao").checked : false, atualizado_em: new Date().toISOString() });
+    }
+    if (!salvar.length && !apagar.length) return msg("Nada para salvar.", true);
+    $("pr_salvar").disabled = true;
+    const rs = await Promise.all([
+      salvar.length ? sb.from("precos").upsert(salvar, { onConflict: "tabela_id,procedimento_id" }) : { error: null },
+      apagar.length ? sb.from("precos").delete().eq("tabela_id", t.id).in("procedimento_id", apagar) : { error: null }]);
+    $("pr_salvar").disabled = false;
+    const e = rs.find(r => r.error)?.error;
+    if (e) return msg("Erro: " + e.message);
+    await desenharPrecos();
+    msg("Preços salvos.", true);
   }
 
   // ================= PRESCRIÇÃO =================
