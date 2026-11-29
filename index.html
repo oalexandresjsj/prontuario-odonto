@@ -99,6 +99,7 @@
   nav.abas a:hover{background:rgba(255,255,255,.10);color:#fff}
   nav.abas a.ativa{background:rgba(255,255,255,.18);color:#fff;font-weight:700}
   body:not(.modo-sus) .so-sus{display:none!important}
+  nav.abas a.sem-acesso{display:none!important}
   /* ---------- CONFIGURAÇÕES ---------- */
   .cfg-abas{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--borda);margin-bottom:16px}
   .cfg-abas button{background:transparent;color:var(--suave);border-radius:10px 10px 0 0;padding:10px 14px;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -214,7 +215,7 @@
   .st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
 
   /* cores de status */
-  .s-Agendado{--c:var(--cinza)} .s-Confirmado{--c:#3a6ea5}
+  .s-Agendado{--c:var(--cinza)} .s-Avisado{--c:#2A9DB0} .s-Confirmado{--c:#3a6ea5}
   .s-Cidadão-presente,.s-Aguardando{--c:var(--amarelo)}
   .s-Em-atendimento{--c:var(--roxo)} .s-Atendido{--c:var(--ok)}
   .s-Faltou,.s-Não-aguardou{--c:#222} .s-Cancelado{--c:var(--erro)}
@@ -533,6 +534,26 @@
   /* ---------- ALINHAMENTO: tudo que tem referência fica centralizado na vertical ---------- */
   button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;vertical-align:middle}
   .chk{display:flex;align-items:center;gap:8px;line-height:1.3}
+  .eq-codigo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .eq-codigo span{display:block;font-size:12px;color:var(--suave)}
+  .eq-codigo b{display:block;font-size:26px;letter-spacing:.22em;margin-top:2px;color:var(--azul)}
+  .eq-cod-bt{display:flex;gap:8px}
+  .eq-tit{margin:20px 0 8px;font-size:14px}
+  .eq-item{margin-top:10px}
+  .eq-item.inativo{opacity:.6}
+  .eq-pessoa{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .eq-mods{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+  .eq-mods .chk{margin:0;font-size:13.5px;color:var(--texto)}
+  .eq-mods input{width:16px;height:16px;margin:0}
+  .eq-todos{flex-basis:100%;padding-top:8px;border-top:1px dashed var(--borda)}
+  .sl-tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .sl-tipo button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:11px 8px;border-radius:12px;
+    background:var(--cartao);color:var(--texto);border:1px solid var(--borda);font-weight:600;line-height:1.2}
+  .sl-tipo button small{font-weight:400;font-size:12px;color:var(--suave)}
+  .sl-tipo button:hover{background:color-mix(in srgb,var(--azul) 5%,var(--cartao))}
+  .sl-tipo button.on{border-color:var(--azul);background:color-mix(in srgb,var(--azul) 9%,var(--cartao));box-shadow:0 0 0 1px var(--azul)}
+  .sl-cod{min-height:18px;margin-top:6px;font-size:13px}
+  .sl-cod.ok{color:var(--ok);font-weight:600} .sl-cod.erro{color:var(--erro)}
   .chk input[type=checkbox],.chk input[type=radio]{margin:0;flex:none;width:16px;height:16px}
   .pag-chip,.st,.tag-proc,.risco,.tag,.badge.on{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;vertical-align:middle}
   .odo-leg span,.alertas-linha span,.leg-item{display:inline-flex;align-items:center;gap:6px;line-height:1}
@@ -668,9 +689,14 @@
     <!-- SOLICITAR ACESSO -->
     <form id="formSolicitar" class="oculto">
       <div style="font-weight:700;font-size:16px">Criar conta</div>
-      <div class="nada">Preencha seus dados. Você entra direto no sistema.</div>
+      <div class="sl-tipo">
+        <button type="button" class="on" data-sltipo="criar"><b>Criar meu consultório</b><small>Primeiro acesso</small></button>
+        <button type="button" data-sltipo="entrar"><b>Entrar num consultório</b><small>Tenho o código</small></button></div>
+      <div id="sl_box_criar"><label class="obrig">Nome do consultório</label><input id="sl_cons_nome" maxlength="120" placeholder="Ex.: Clínica Sorriso"></div>
+      <div id="sl_box_entrar" class="oculto"><label class="obrig">Código do consultório</label>
+        <input id="sl_codigo" maxlength="6" autocomplete="off" placeholder="Ex.: K7M2QX" style="text-transform:uppercase;letter-spacing:.18em;font-weight:600">
+        <div id="sl_cod_nome" class="sl-cod"></div></div>
       <label class="obrig">Nome completo</label><input id="sl_nome" required>
-      <label class="obrig">Nome do consultório</label><input id="sl_cons_nome" maxlength="120" placeholder="Ex.: Clínica Sorriso" required>
       <label class="obrig">E-mail</label><input id="sl_email" type="email" autocomplete="username" required>
       <div class="grade" style="grid-template-columns:1fr 1fr;gap:0 10px">
         <div><label class="obrig">Senha</label><input id="sl_senha" type="password" autocomplete="new-password" minlength="8" required></div>
@@ -718,7 +744,7 @@
       <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
       <a data-aba="fila" class="so-sus" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Sala de espera</span></a>
       <a data-aba="cidadaos" onclick="abrirAba('cidadaos')"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5M14.5 9.5H18M14.5 13H18"/></svg><span>Pacientes</span></a>
-      <a data-aba="planos" onclick="abrirAba('planos')"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Planos e orçamentos</span></a>
+      <a data-aba="planos" onclick="abrirAba('planos')"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Financeiro</span></a>
       <a data-aba="acomp" class="so-sus" onclick="abrirAba('acomp')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>Acompanhamentos</span></a>
     </nav>
     <div class="lat-perfil">
@@ -757,7 +783,6 @@
         </div>
         <select id="profAgenda" class="ag-prof" onchange="carregarAgenda()"></select>
         <span style="flex:1"></span>
-        <button id="agConfirmar" class="sec oculto"></button>
         <button id="agEspera" class="sec" onclick="abrirAba('fila')">Sala de espera <span id="agEsperaN" class="cont"></span></button>
         <button class="sec icone" onclick="exportarAgenda()" title="Exportar a semana (planilha)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button>
         <button class="sec icone" onclick="imprimirAgenda()" title="Imprimir a semana"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg></button>
@@ -991,11 +1016,13 @@
     if (error) ({ data: prof, error } = await sb.from("profissionais").select("id, nome, admin, ativo").eq("id", user.id).maybeSingle());   // modulo20 ainda não rodado
     if (error || !prof || !prof.ativo){
       // ainda não aprovado? mostra a situação do pedido
-      const { data: sol } = await sb.from("solicitacoes_acesso").select("status, motivo_recusa").eq("id", user.id).maybeSingle();
+      let { data: sol, error: eSol } = await sb.from("solicitacoes_acesso").select("status, motivo_recusa, unidade_id").eq("id", user.id).maybeSingle();
+      if (eSol) ({ data: sol } = await sb.from("solicitacoes_acesso").select("status, motivo_recusa").eq("id", user.id).maybeSingle());
       await sb.auth.signOut(); mostrar("telaLogin");
       $("msgLogin").className = "msg erro";
       $("msgLogin").textContent = prof && !prof.ativo ? "Seu acesso foi desativado. Fale com o administrador."
-        : sol?.status === "Pendente" ? "Seu pedido de acesso está aguardando a aprovação do administrador."
+        : sol?.status === "Pendente" ? (sol.unidade_id ? "Seu pedido foi para o chefe do consultório. Assim que ele aprovar, você já consegue entrar."
+          : "Seu pedido de acesso está aguardando a aprovação do administrador.")
         : sol?.status === "Recusado" ? "Seu pedido de acesso foi recusado." + (sol.motivo_recusa ? " Motivo: " + sol.motivo_recusa : "")
         : "Seu login existe, mas você ainda não foi liberado como profissional.";
       return;
@@ -1003,7 +1030,8 @@
     usuario = prof;
     if (prof.preferencias){ prefs = prof.preferencias; gravarLocal("po_prefs", prefs); aplicarAparencia(); }
     const lerLots = campos => sb.from("lotacoes").select(campos).eq("profissional_id", user.id).eq("ativo", true);
-    let { data: lots, error: eLot } = await lerLots("cbo_descricao, perfil, admin, unidades(id, nome, cnes)");
+    let { data: lots, error: eLot } = await lerLots("cbo_descricao, perfil, admin, acessos, agenda_todos, unidades(id, nome, cnes, acessos)");
+    if (eLot) ({ data: lots, error: eLot } = await lerLots("cbo_descricao, perfil, admin, unidades(id, nome, cnes)"));   // modulo23 ainda não rodado
     if (eLot) ({ data: lots } = await lerLots("cbo_descricao, perfil, unidades(id, nome, cnes)"));   // modulo18 ainda não rodado
     $("ola").innerHTML = "Olá, " + esc(prof.nome.split(" ")[0]) + (prof.admin ? '<span class="tag">Administrador</span>' : "");
     const lista = minhasLots = lots || [];
@@ -1023,8 +1051,15 @@
     logoUni = null; mostrarIdentidade();
     $("telaSistema").classList.toggle("recolhido", !!lerLocal("po_recolhido"));
     mostrar("telaSistema");
-    usuario.adminUni = lot.admin ?? usuario.admin;    // administrador deste consultório
-    if (usuario.admin){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
+    // o que esta pessoa pode usar aqui: o plano do consultório (você define) ∩ o que o chefe liberou para ela
+    usuario.chefe = !!(lot.admin ?? usuario.admin);
+    const plano = lot.unidades?.acessos?.length ? lot.unidades.acessos : MODULOS.map(x => x[0]);
+    const lib = lot.acessos?.length ? lot.acessos : MODULOS.map(x => x[0]);
+    usuario.acessos = plano.filter(m => usuario.chefe || lib.includes(m));
+    usuario.agendaToda = !!lot.agenda_todos;
+    usuario.adminUni = usuario.chefe || usuario.acessos.includes("configuracoes");   // mexe nas configurações do consultório
+    document.querySelectorAll("nav.abas a[data-aba]").forEach(a => a.classList.toggle("sem-acesso", !podeAba(a.dataset.aba)));
+    if (usuario.admin || usuario.chefe){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
     carregarConfigUnidade();
     catalogo = null; financas = null;
     financasPronto = Promise.all([(async () => {
@@ -1042,8 +1077,11 @@
     colegas = (data || []).filter(l => l.profissionais && !vistos.has(l.profissionais.id) && vistos.add(l.profissionais.id))
       .map(l => ({ id: l.profissionais.id, nome: l.profissionais.nome, funcao: l.cbo_descricao ?? l.perfil }))
       .sort((a,b) => a.nome.localeCompare(b.nome));
-    $("profAgenda").innerHTML = colegas.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.funcao)}</option>`).join("");
-    $("profAgenda").value = colegas.some(c => c.id === usuario.id) ? usuario.id : (colegas[0]?.id ?? "");
+    // agenda: a própria; quem tem "agenda de todos" (ex.: recepção) escolhe o profissional
+    const listaAg = usuario.agendaToda ? colegas : colegas.filter(c => c.id === usuario.id);
+    $("profAgenda").innerHTML = listaAg.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.funcao)}</option>`).join("");
+    if (!listaAg.some(c => c.id === usuario.id) && !usuario.agendaToda) $("profAgenda").insertAdjacentHTML("beforeend", `<option value="${usuario.id}">${esc(usuario.nome)}</option>`);
+    $("profAgenda").value = listaAg.some(c => c.id === usuario.id) || !usuario.agendaToda ? usuario.id : (listaAg[0]?.id ?? "");
     $("diaAgenda").value = hojeISO(); pacientePendente = null;
     // painel se atualiza sozinho a cada 1 minuto (só quando está na tela e sem janela aberta)
     clearInterval(window._timerPainel);
@@ -1051,7 +1089,7 @@
       if (!$("abaAgenda").classList.contains("oculto") && $("fundoModal").classList.contains("oculto") && !agCarregando) carregarAgenda();
     }, 60000);
     await configPronto;
-    abrirAba(tipoUni === "Unidade de saúde" ? "fila" : "agenda");
+    abrirAba(["agenda", "cidadaos", "planos"].find(podeAba) || "config");
   }
   function recolherLateral(){ const r = !$("telaSistema").classList.contains("recolhido");
     $("telaSistema").classList.toggle("recolhido", r); gravarLocal("po_recolhido", r); }
@@ -1061,6 +1099,12 @@
     usuario = unidade = null; $("senha").value = "";
     mostrar("telaLogin");
   }
+
+  // ================= PERMISSÕES =================
+  const MODULOS = [["agenda", "Agenda"], ["pacientes", "Pacientes"], ["prontuario", "Prontuário"], ["financeiro", "Financeiro"], ["configuracoes", "Configurações"]];
+  const pode = m => !usuario?.acessos || usuario.acessos.includes(m);
+  const podeAba = aba => ({ agenda: pode("agenda"), fila: pode("agenda"), cidadaos: pode("pacientes") || pode("prontuario"),
+    planos: pode("financeiro"), atendimento: pode("prontuario") })[aba] ?? true;
 
   // ================= ABAS =================
   // ---- Navegação: lembrar de onde a folha de rosto foi aberta ----
@@ -1085,6 +1129,7 @@
 
   // carregar=false só mostra a aba como estava (sem recarregar), usado pelo "Voltar"
   function abrirAba(nome, carregar = true){
+    if (!podeAba(nome)) return;
     if (carregar) voltarPara = null;
     document.querySelectorAll("nav.abas a").forEach(a => a.classList.toggle("ativa", a.dataset.aba === (nome === "fila" && tipoUni !== "Unidade de saúde" ? "agenda" : nome)));
     $("linkConfig").classList.toggle("ativa", nome === "config");
@@ -1200,7 +1245,7 @@
     turnos: [{ ini:"08:00", fim:"12:00" }, { ini:"14:00", fim:"18:00" }, { ini:"18:00", fim:"22:00" }] };
   const ROTULO_AG = { "Cidadão presente":"Chegou" };
   const rotuloAg = st => ROTULO_AG[st] || st;
-  const LEGENDA_AG = ["Agendado","Confirmado","Cidadão presente","Em atendimento","Atendido","Faltou"];
+  const LEGENDA_AG = ["Agendado","Avisado","Confirmado","Cidadão presente","Em atendimento","Atendido","Faltou"];
   let escalaAgenda = null, escalaColuna = false, configPronto = Promise.resolve();
   const escala = () => escalaAgenda || ESCALA_PADRAO;
   const isoDe = d => new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -1256,7 +1301,7 @@
   let agendaDoDia = [], agAmanha = [], agCarregando = false, agDias = [];   // agendaDoDia = consultas da semana na tela
   async function carregarAgenda(){
     const prof = $("profAgenda").value;
-    $("profAgenda").classList.toggle("oculto", colegas.length < 2);
+    $("profAgenda").classList.toggle("oculto", !usuario.agendaToda || $("profAgenda").options.length < 2);
     $("agLegenda").innerHTML = LEGENDA_AG.map(st => `<span class="${classeStatus(st)}"><i></i>${rotuloAg(st)}</span>`).join("");
     mostrarPendente();
     if (!prof){ $("gradeAgenda").innerHTML = '<div class="vazio" style="grid-column:1/-1">Nenhum profissional neste consultório.</div>'; return; }
@@ -1268,19 +1313,14 @@
       const ini = inicioSemana($("diaAgenda").value), fim = somaDias(ini, 6), hoje = hojeISO(), amanha = somaDias(hoje, 1);
       const lerSemana = () => sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, observacao, profissional_id, cidadao_id, cidadaos(nome, nome_social, data_nascimento, telefone)"
           + (agQuemOk ? ", criado_por, criado_em" : "")).eq("unidade_id", unidade.id).eq("profissional_id", prof).gte("data", ini).lte("data", fim).order("hora");
-      let [ag, am, fi] = await Promise.all([
+      let [ag, fi] = await Promise.all([
         lerSemana(),
-        sb.from("agendamentos").select("id, data, hora, status, profissional_id, cidadao_id, cidadaos(nome, nome_social, telefone)")
-          .eq("unidade_id", unidade.id).eq("data", amanha).eq("status", "Agendado").order("hora"),
         sb.from("fila_atendimento").select("id", { count: "exact", head: true }).eq("unidade_id", unidade.id).in("status", ["Aguardando", "Em atendimento"])
       ]);
       if (ag.error && agQuemOk && /criado_/.test(ag.error.message)){ agQuemOk = false; ag = await lerSemana(); }   // modulo21 ainda não rodado
       if (ag.error){ $("gradeAgenda").innerHTML = `<div class="vazio" style="grid-column:1/-1">Erro: ${esc(ag.error.message)}</div>`; return; }
-      agendaDoDia = ag.data; agAmanha = am.data || [];
+      agendaDoDia = ag.data;
       $("agEsperaN").textContent = fi.count || "";
-      $("agConfirmar").classList.toggle("oculto", !agAmanha.length);
-      $("agConfirmar").innerHTML = `Confirmar amanhã <span class="cont">${agAmanha.length}</span>`;
-      $("agConfirmar").onclick = () => confirmarAmanha(agAmanha, amanha);
 
       // dias: a semana inteira, ou só os dias com atendimento (e os que têm consulta)
       agDias = [...Array(7)].map((_, i) => somaDias(ini, i))
@@ -1386,6 +1426,22 @@
   });
   document.addEventListener("click", e => { if (!e.target.closest(".ag-busca")) $("buscaAgRes")?.classList.add("oculto"); });
 
+  // ---- horário digitado (de 30 em 30 minutos) ----
+  const horaValida = v => { const m = String(v || "").trim().match(/^([01]?\d|2[0-3]):?([0-5]\d)$/);
+    return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
+  function ligarHora30(el){
+    el.addEventListener("input", () => { const d = el.value.replace(/\D/g, "").slice(0, 4);
+      el.value = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d; });
+    el.addEventListener("blur", () => { const h = horaValida(el.value); if (h) el.value = h; });
+  }
+  // devolve o erro do horário (ou "" se está certo)
+  function erroHora30(v, aceitar){
+    const h = horaValida(v);
+    if (!h) return "Digite o horário, por exemplo 10:30.";
+    if (h !== aceitar && !["00", "30"].includes(h.slice(3))) return "Os horários são de 30 em 30 minutos (ex.: 10:00 ou 10:30). Para encaixar, use o + na agenda.";
+    return "";
+  }
+
   // ---- marcar consulta ----
   const DURACOES = [[30, "30 min"], [60, "1 hora"], [90, "1h30"], [120, "2 horas"]];
   const opcoesDur = atual => (DURACOES.some(([v]) => v === atual) ? DURACOES : [...DURACOES, [atual, atual + " min"]].sort((x, y) => x[0] - y[0])).map(([v, t]) => `<option value="${v}" ${v === atual ? "selected" : ""}>${t}</option>`).join("");
@@ -1403,7 +1459,7 @@
       ${htmlEscolherCidadao()}
       <div class="grade">
         <div><label>Dia</label><input id="agData" type="date" value="${dia}"></div>
-        <div><label>Horário</label><input id="agHora" type="time" value="${hora || ""}"></div>
+        <div><label>Horário</label><input id="agHora" class="hora30" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" value="${hora || ""}"></div>
       </div>
       <div class="grade">
         <div><label>Duração</label><select id="agDur">${opcoesDur(30)}</select></div>
@@ -1415,7 +1471,8 @@
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button>
         <button id="agSalvar">Marcar</button></div>`);
     ligarEscolherCidadao(pacientePendente);
-    const avisar = () => { const d = $("agData").value, h = $("agHora").value, av = [];
+    ligarHora30($("agHora"));
+    const avisar = () => { const d = $("agData").value, h = horaValida($("agHora").value), av = [];
       if (d && h){
         if (d + "T" + h < hojeISO() + "T" + new Date().toTimeString().slice(0, 5)) av.push("Esse horário já passou.");
         else if (!horarioAberto(diaSemana(d), h)) av.push("Fora do horário de atendimento da escala.");
@@ -1427,7 +1484,9 @@
     $("agSalvar").onclick = async () => {
       const erro = t => { $("agMsg").className = "msg erro"; $("agMsg").textContent = t; };
       if (!cidadaoEscolhido) return erro("Escolha o paciente.");
-      if (!$("agData").value || !$("agHora").value) return erro("Informe o dia e o horário.");
+      if (!$("agData").value) return erro("Informe o dia.");
+      const eH = erroHora30($("agHora").value); if (eH) return erro(eH);
+      $("agHora").value = horaValida($("agHora").value);
       const ja = conflito($("agData").value, $("agHora").value, +$("agDur").value);
       if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Marcar mesmo assim (encaixe)?`)) return;
       $("agSalvar").disabled = true;
@@ -1445,7 +1504,7 @@
   const FILA_CAMPOS = "id, status, origem, servico, chegada, observacao, agendamento_id, profissional_id, cidadao_id, risco, cidadaos(nome, nome_social, data_nascimento)";
   let voltarAtend = "agenda";   // para onde o atendimento volta ao sair
 
-  const ST_AG = [["Agendado", "Agendado"], ["Confirmado", "Confirmado"], ["Cidadão presente", "Chegou"], ["Em atendimento", "Em atendimento"],
+  const ST_AG = [["Agendado", "Agendado"], ["Avisado", "Avisado"], ["Confirmado", "Confirmado"], ["Cidadão presente", "Chegou"], ["Em atendimento", "Em atendimento"],
     ["Atendido", "Atendido"], ["Faltou", "Faltou"], ["Cancelado", "Desmarcado"]];
   const SVG = (d, extra = "") => `<svg viewBox="0 0 24 24" ${extra}>${d}</svg>`;
   const IC_AG = {
@@ -1491,7 +1550,7 @@
       .replace(".", "").replace(/^./, x => x.toUpperCase()).replace(/ de (\w)/, (m, l) => " de " + l.toUpperCase());
     const tel = String(a.cidadaos?.telefone || "").trim(), nome = nomeCid(a.cidadaos);
     const prof = colegas.find(c => c.id === a.profissional_id)?.nome;
-    const podeAtender = ehHoje && ["Agendado", "Confirmado", "Cidadão presente", "Em atendimento"].includes(a.status);
+    const podeAtender = ehHoje && pode("prontuario") && ["Agendado", "Avisado", "Confirmado", "Cidadão presente", "Em atendimento"].includes(a.status);
     let quem = "";
     if (a.criado_em){
       const d = new Date(a.criado_em), qn = a.criado_por === usuario.id ? usuario.nome : colegas.find(c => c.id === a.criado_por)?.nome;
@@ -1565,7 +1624,13 @@
     if ($("agmTel")) $("agmTel").onclick = async () => aviso(await copiarTexto(soDigitos(tel)) ? "Telefone copiado." : "Não consegui copiar o telefone.");
     if ($("agAtender")) $("agAtender").onclick = () => atenderAgendamento(a);
     $("agFicha").onclick = () => { fecharModal(); irProntuario(a.cidadao_id, { aba: "agenda", rotulo: "Agenda", depois: carregarAgenda }); };
-    $("agmZap").onclick = () => zapConsulta(a);
+    $("agmZap").onclick = async () => {
+      await zapConsulta(a);
+      if (a.status === "Agendado"){   // mandou a mensagem: passa para "Avisado"
+        const { error } = await sb.from("agendamentos").update({ status: "Avisado" }).eq("id", id);
+        if (!error){ fecharModal(); carregarAgenda(); }
+      }
+    };
     $("agRemarcar").onclick = () => remarcar(a);
     $("btnExcluirAg").onclick = async () => {
       if (!confirm("Excluir esta consulta da agenda?")) return;
@@ -1606,7 +1671,7 @@
     abrirModal(`<h3>Editar consulta</h3><div class="sub">${esc(nomeCid(a.cidadaos))} · ${dataBR(a.data)} às ${horaHM(a.hora)}</div>
       <div class="grade">
         <div><label>Dia</label><input id="rmData" type="date" value="${a.data}"></div>
-        <div><label>Horário</label><input id="rmHora" type="time" value="${horaHM(a.hora)}"></div>
+        <div><label>Horário</label><input id="rmHora" class="hora30" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" value="${horaHM(a.hora)}"></div>
       </div>
       <div class="grade">
         <div><label>Duração</label><select id="rmDur">${opcoesDur(a.duracao_min || 30)}</select></div>
@@ -1617,8 +1682,11 @@
       <div class="acoes"><button class="sec" id="rmVolta">Voltar</button><button id="rmOk">Salvar</button></div>`);
     $("modal").style.maxWidth = "520px"; $("fundoModal").classList.add("centro-v");
     $("rmVolta").onclick = () => abrirAgendamento(a.id);
+    ligarHora30($("rmHora"));
     $("rmOk").onclick = async () => {
-      if (!$("rmData").value || !$("rmHora").value){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Informe o dia e o horário."; return; }
+      const eH = !$("rmData").value ? "Informe o dia." : erroHora30($("rmHora").value, horaHM(a.hora));
+      if (eH){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = eH; return; }
+      $("rmHora").value = horaValida($("rmHora").value);
       const mudouHora = $("rmData").value !== a.data || $("rmHora").value !== horaHM(a.hora);
       const ja = conflito($("rmData").value, $("rmHora").value, +$("rmDur").value, a.id);
       if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Salvar mesmo assim (encaixe)?`)) return;
@@ -1719,7 +1787,7 @@
     if (antigos.length) alertas.push({ cor:"#9a5b00", tit:`${antigos.length} na fila desde outro dia`, txt: nomes(antigos) + " · atenda ou marque “Não aguardou”.", btn:"Ver fila", fn: () => abrirAba("fila") });
     const semEscuta = aguard.filter(f => !f.risco && f.chegada >= inicioDia && minutosDesde(f.chegada) >= 30);
     if (semEscuta.length) alertas.push({ cor:"#e0a100", tit:`${semEscuta.length} aguardando há mais de 30 min sem escuta inicial`, txt: nomes(semEscuta), btn:"Ver fila", fn: () => abrirAba("fila") });
-    const atrasados = agHoje.filter(a => ["Agendado","Confirmado"].includes(a.status) && mais15(horaHM(a.hora)) < hmAgora);
+    const atrasados = agHoje.filter(a => ["Agendado","Avisado","Confirmado"].includes(a.status) && mais15(horaHM(a.hora)) < hmAgora);
     if (atrasados.length) alertas.push({ cor:"#3a6ea5", tit:`${atrasados.length} agendado(s) de hoje ainda não chegaram`, txt: atrasados.slice(0, 4).map(a => horaHM(a.hora) + " " + nomeCid(a.cidadaos)).join(", ") + " · marque “Faltou” ou “Cidadão chegou”.", btn:"Abrir agenda", fn: () => irAgenda(atrasados[0].profissional_id, hoje) });
     at.data.forEach(a => alertas.push({ cor:"#7b4fc9", tit:"Atendimento de outro dia não finalizado",
       txt: `${nomeCid(a.cidadaos)} · iniciado em ${quando(a.inicio)}${a.profissionais ? " · " + a.profissionais.nome : ""}`, btn:"Continuar", fn: () => continuarAtendimento(a) }));
@@ -2147,7 +2215,7 @@
       sb.from("atendimentos").select("id, inicio, fim, tipo_atendimento, tipo_consulta, avaliacao, plano, conduta, condutas, profissionais(nome)")
         .eq("cidadao_id", id).eq("status", "Finalizado").order("inicio", { ascending:false }).limit(10),
       sb.from("agendamentos").select("data, hora, tipo, status, profissional_id").eq("cidadao_id", id).gte("data", hojeISO())
-        .in("status", ["Agendado","Confirmado"]).order("data").order("hora").limit(5)
+        .in("status", ["Agendado","Avisado","Confirmado"]).order("data").order("hora").limit(5)
     ]);
     if (prontuarioId !== id) return;
     const erro = [cid, ale, pro, med, esc_, ate, prox].find(r => r.error);
@@ -3754,17 +3822,18 @@
   async function abrirConfig(){
     const abas = [["aparencia", "Aparência"]];
     if (usuario.adminUni) abas.push(["agenda", "Agenda"], ["consultorio", "Consultório"], ["precos", "Procedimentos e preços"], ["odonto", "Odontograma"]);
+    if (usuario.chefe) abas.push(["equipe", "Equipe"]);
     if (usuario.admin) abas.push(["usuarios", "Usuários"]);
     if (!abas.some(a => a[0] === cfgAba)) cfgAba = "aparencia";
     $("abaConfig").innerHTML = `<div class="barra"><h2>Configurações</h2>
         ${minhasLots.length > 1 ? `<button class="sec" onclick="mostrar('telaUnidade')">Trocar consultório</button>` : ""}
         <button class="sec" onclick="sair()">Sair</button></div>
-      <div class="cfg-abas">${abas.map(([k, t]) => `<button data-cfa="${k}" class="${k === cfgAba ? "on" : ""}">${t}${k === "usuarios"
-        ? ` <span class="cont">${$("badgePedidos").textContent}</span>` : ""}</button>`).join("")}</div>
-      <div id="cfg_corpo" class="${["precos", "odonto", "usuarios"].includes(cfgAba) ? "" : "cfg-sec"}"><div class="vazio">Carregando...</div></div>`;
+      <div class="cfg-abas">${abas.map(([k, t]) => `<button data-cfa="${k}" class="${k === cfgAba ? "on" : ""}">${t}${k === "usuarios" || k === "equipe"
+        ? ` <span class="cont">${(k === "usuarios" ? pedidosAdmin : pedidosEquipe) || ""}</span>` : ""}</button>`).join("")}</div>
+      <div id="cfg_corpo" class="${["precos", "odonto", "usuarios", "equipe"].includes(cfgAba) ? "" : "cfg-sec"}"><div class="vazio">Carregando...</div></div>`;
     $("abaConfig").querySelectorAll("[data-cfa]").forEach(b => b.onclick = () => { cfgAba = b.dataset.cfa; abrirConfig(); });
     await ({ aparencia: cfgAparencia, agenda: cfgAgenda, consultorio: cfgConsultorio, precos: cfgPrecos, odonto: cfgOdonto,
-             usuarios: () => abrirPedidos($("cfg_corpo")) })[cfgAba]();
+             equipe: cfgEquipe, usuarios: () => abrirPedidos($("cfg_corpo")) })[cfgAba]();
   }
   const opcoes = (lista, atual, attr, extra = () => "") => lista.map(([v, t]) =>
     `<button class="opc ${String(v) === String(atual) ? "on" : ""}" ${attr}="${esc(String(v))}" ${extra(v)}>${t}</button>`).join("");
@@ -4768,7 +4837,7 @@
         .eq("unidade_id", unidade.id).eq("status", "Planejado").limit(20000),
       orcOk ? sb.from("orcamentos").select("id, numero, cidadao_id, status, total, entrada, validade, criado_em, cidadaos(nome, nome_social, telefone, data_nascimento)")
         .eq("unidade_id", unidade.id).order("criado_em", { ascending: false }).limit(3000) : { data: [] },
-      sb.from("agendamentos").select("cidadao_id").eq("unidade_id", unidade.id).gte("data", hojeP).in("status", ["Agendado", "Confirmado"]).limit(5000),
+      sb.from("agendamentos").select("cidadao_id").eq("unidade_id", unidade.id).gte("data", hojeP).in("status", ["Agendado", "Avisado", "Confirmado"]).limit(5000),
       sb.from("agendamentos").select("cidadao_id, data, cidadaos(nome, nome_social, telefone, data_nascimento)").eq("unidade_id", unidade.id)
         .eq("status", "Faltou").gte("data", somaDias(hojeP, -90)).order("data", { ascending: false }).limit(2000)]);
     const erro = pr.error || oc.error || fut.error || fal.error;
@@ -4794,7 +4863,7 @@
   function desenharPlanos(){
     const { L, orcOk } = planosDados, lista = LISTAS_PLANO.find(l => l.k === planosFiltro), itens = L[planosFiltro];
     $("abaPlanos").innerHTML = `
-      <div class="barra"><h2>Planos e orçamentos</h2><button class="sec" onclick="abrirPlanos()">Atualizar</button><button id="pl_novo">+ Novo plano</button></div>
+      <div class="barra"><h2>Financeiro</h2><button class="sec" onclick="abrirPlanos()">Atualizar</button><button id="pl_novo">+ Novo plano</button></div>
       ${orcOk ? "" : '<div class="alerta neutro" style="margin-bottom:10px">Para os orçamentos, rode o modulo15_orcamentos.sql no Supabase.</div>'}
       <div class="cards-acomp">${LISTAS_PLANO.map(l => `<button class="card-acomp ${l.k === planosFiltro ? "on" : ""}" data-pf="${l.k}" style="--c:${l.cor}">
         <b>${L[l.k].length}</b><span>${l.nome}</span></button>`).join("")}</div>
@@ -5342,7 +5411,7 @@
       sb.from("procedimentos_odonto").select("cidadao_id").eq("unidade_id", u).eq("status", "Planejado").limit(20000),
       sb.from("atendimentos").select("cidadao_id, fim, conduta, condutas").eq("unidade_id", u).eq("status", "Finalizado").order("fim").limit(50000),
       sb.from("problemas").select("cidadao_id, descricao, inicio, criado_em").eq("unidade_id", u).eq("situacao", "Ativo").limit(20000),
-      sb.from("agendamentos").select("cidadao_id, data").eq("unidade_id", u).gte("data", hoje).in("status", ["Agendado","Confirmado","Cidadão presente"]).limit(20000),
+      sb.from("agendamentos").select("cidadao_id, data").eq("unidade_id", u).gte("data", hoje).in("status", ["Agendado","Avisado","Confirmado","Cidadão presente"]).limit(20000),
       sb.from("agendamentos").select("cidadao_id, data").eq("unidade_id", u).eq("status", "Faltou").gte("data", d60).limit(20000),
       sb.from("contatos_busca_ativa").select("cidadao_id, resultado, meio, criado_em").eq("unidade_id", u).order("criado_em").limit(20000)
     ]);
@@ -5441,22 +5510,44 @@
   $("linkSolicitar").onclick = e => { e.preventDefault(); mostrarForm("formSolicitar"); };
   $("linkVoltarLogin").onclick = e => { e.preventDefault(); mostrarForm("formLogin"); };
 
+  // criar consultório ou entrar num consultório com o código
+  let slTipo = "criar", slCodOk = null, slCodT;
+  document.querySelectorAll("[data-sltipo]").forEach(b => b.onclick = () => {
+    slTipo = b.dataset.sltipo;
+    document.querySelectorAll("[data-sltipo]").forEach(x => x.classList.toggle("on", x === b));
+    $("sl_box_criar").classList.toggle("oculto", slTipo !== "criar"); $("sl_box_entrar").classList.toggle("oculto", slTipo !== "entrar");
+    $(slTipo === "criar" ? "sl_cons_nome" : "sl_codigo").focus();
+  });
+  $("sl_codigo").addEventListener("input", () => {
+    const c = $("sl_codigo").value.trim().toUpperCase(), el = $("sl_cod_nome");
+    slCodOk = null; el.className = "sl-cod"; el.textContent = ""; clearTimeout(slCodT);
+    if (c.length < 6) return;
+    slCodT = setTimeout(async () => {
+      const { data, error } = await sb.rpc("consultorio_por_codigo", { c });
+      if (c !== $("sl_codigo").value.trim().toUpperCase()) return;
+      if (error){ el.className = "sl-cod erro"; el.textContent = "Não consegui conferir o código agora."; return; }
+      slCodOk = data || null;
+      el.className = "sl-cod " + (data ? "ok" : "erro"); el.textContent = data ? "✓ " + data : "Código não encontrado. Confira com o chefe do consultório.";
+    }, 300);
+  });
+
   $("formSolicitar").addEventListener("submit", async ev => {
     ev.preventDefault();
     const m = (t, ok) => { $("msgSolicitar").className = "msg " + (ok ? "ok" : "erro"); $("msgSolicitar").textContent = t; };
     const senha = $("sl_senha").value;
-    if (!$("sl_cons_nome").value.trim()) return m("Informe o nome do consultório.");
+    if (slTipo === "criar" && !$("sl_cons_nome").value.trim()) return m("Informe o nome do consultório.");
+    if (slTipo === "entrar" && !slCodOk) return m("Digite o código do consultório (o chefe do consultório te passa).");
     if (senha.length < 8) return m("A senha precisa ter pelo menos 8 caracteres.");
     if (senha !== $("sl_senha2").value) return m("As duas senhas não são iguais.");
     if ($("sl_prof").value === "Cirurgião-dentista" && !$("sl_reg").value.trim()) return m("Para cirurgião-dentista, informe o número do CRO.");
     $("btnSolicitar").disabled = true; m("Enviando...", true);
     const { data, error } = await sb.auth.signUp({ email: $("sl_email").value.trim(), password: senha, options: { data: {
-      solicitacao: "sim", nome: $("sl_nome").value.trim(), consultorio: $("sl_cons_nome").value.trim(), profissao: $("sl_prof").value,
+      solicitacao: "sim", nome: $("sl_nome").value.trim(), ...(slTipo === "criar" ? { consultorio: $("sl_cons_nome").value.trim() } : { codigo: $("sl_codigo").value.trim().toUpperCase() }), profissao: $("sl_prof").value,
       conselho: $("sl_cons").value.trim().toUpperCase(), registro_conselho: $("sl_reg").value.trim(), uf_conselho: $("sl_uf").value.trim().toUpperCase(),
       cpf: soDigitos($("sl_cpf").value), telefone: $("sl_tel").value.trim() } } });
     $("btnSolicitar").disabled = false;
     if (error) return m(/registered|already/i.test(error.message) ? "Esse e-mail já tem conta. Volte e entre com ele." : "Erro: " + error.message);
-    $("formSolicitar").reset();
+    $("formSolicitar").reset(); slCodOk = null; $("sl_cod_nome").textContent = "";
     if (data.session){   // conta criada e liberada: já entra
       m("Conta criada! Entrando...", true);
       $("formSolicitar").classList.add("oculto"); $("formLogin").classList.remove("oculto");
@@ -5464,10 +5555,105 @@
     } else m("Conta criada! Confirme o e-mail que chegou na sua caixa de entrada e depois entre com seu e-mail e senha.", true);
   });
 
+  // pedidos esperando: os de criar consultório (você) e os de entrar na equipe (o chefe)
+  let pedidosAdmin = 0, pedidosEquipe = 0;
   async function contarPedidos(){
-    const { count } = await sb.from("solicitacoes_acesso").select("id", { count: "exact", head: true }).eq("status", "Pendente");
-    $("badgePedidos").textContent = count || ""; $("badgePedidos").classList.toggle("on", !!count);
-    const c = document.querySelector('[data-cfa="usuarios"] .cont'); if (c) c.textContent = count || "";
+    const q = () => sb.from("solicitacoes_acesso").select("id", { count: "exact", head: true }).eq("status", "Pendente");
+    pedidosAdmin = pedidosEquipe = 0;
+    if (usuario.admin){ let r = await q().is("unidade_id", null); if (r.error) r = await q(); pedidosAdmin = r.count || 0; }
+    if (usuario.chefe){ const r = await q().eq("unidade_id", unidade.id); if (!r.error) pedidosEquipe = r.count || 0; }
+    const n = pedidosAdmin + pedidosEquipe;
+    $("badgePedidos").textContent = n || ""; $("badgePedidos").classList.toggle("on", !!n);
+    const a = document.querySelector('[data-cfa="usuarios"] .cont'); if (a) a.textContent = pedidosAdmin || "";
+    const e = document.querySelector('[data-cfa="equipe"] .cont'); if (e) e.textContent = pedidosEquipe || "";
+  }
+
+  // ---- Equipe (chefe do consultório): código, pedidos e o que cada pessoa acessa ----
+  const ACESSO_PADRAO = { recepcao: ["agenda", "pacientes"], asb: ["agenda", "pacientes", "prontuario"], tsb: ["agenda", "pacientes", "prontuario"],
+    dentista: ["agenda", "pacientes", "prontuario"], gestor: MODULOS.map(x => x[0]) };
+  async function cfgEquipe(){
+    const raiz = $("cfg_corpo");
+    const [u, sol, lots] = await Promise.all([
+      sb.from("unidades").select("codigo, acessos").eq("id", unidade.id).maybeSingle(),
+      sb.from("solicitacoes_acesso").select("id, nome, email, telefone, profissao, conselho, registro_conselho, uf_conselho, criado_em")
+        .eq("unidade_id", unidade.id).eq("status", "Pendente").order("criado_em"),
+      sb.from("lotacoes").select("id, cbo, cbo_descricao, perfil, admin, ativo, acessos, agenda_todos, profissional_id, profissionais(id, nome, email)")
+        .eq("unidade_id", unidade.id)
+    ]);
+    const erro = u.error || sol.error || lots.error;
+    if (erro){ raiz.innerHTML = `<div class="vazio">${/codigo|acessos|unidade_id|agenda_todos/.test(erro.message) ? "Rode o modulo23_equipe_permissoes.sql no Supabase." : "Erro: " + esc(erro.message)}</div>`; return; }
+    const plano = u.data?.acessos?.length ? u.data.acessos : MODULOS.map(x => x[0]);
+    const mods = MODULOS.filter(([k]) => plano.includes(k));
+    const caixas = (sel, todos) => `<div class="eq-mods">${mods.map(([k, t]) => `<label class="chk"><input type="checkbox" data-mod="${k}" ${sel.includes(k) ? "checked" : ""}>${t}</label>`).join("")}
+      <label class="chk eq-todos"><input type="checkbox" data-todos ${todos ? "checked" : ""}>Vê a agenda de todos</label></div>`;
+    const lerCaixas = box => ({ acessos: [...box.querySelectorAll("[data-mod]:checked")].map(c => c.dataset.mod), todos: !!box.querySelector("[data-todos]")?.checked });
+    const equipe = (lots.data || []).filter(l => l.profissionais).sort((a, b) => (b.admin - a.admin) || (b.ativo - a.ativo) || a.profissionais.nome.localeCompare(b.profissionais.nome));
+    raiz.innerHTML = `<div class="bloco eq-codigo"><div><span>Código do consultório</span><b id="eq_cod">${esc(u.data?.codigo || "—")}</b></div>
+        <div class="eq-cod-bt"><button class="sec mini" id="eq_copiar">Copiar</button><button class="sec mini" id="eq_novo">Gerar outro</button></div></div>
+      ${sol.data.length ? `<h4 class="eq-tit">Pedidos para entrar (${sol.data.length})</h4>` : ""}
+      ${sol.data.map(x => { const pi = sugerirPerfil(x.profissao), pf = PERFIS[pi];
+        return `<div class="bloco eq-item" data-sol="${x.id}">
+          <b>${esc(x.nome)}</b>
+          <div class="nada">${esc([x.email, x.profissao, [x.conselho, x.registro_conselho].filter(Boolean).join(" ") + (x.uf_conselho && x.registro_conselho ? "/" + x.uf_conselho : ""), x.telefone].filter(Boolean).join(" · "))}</div>
+          <label>Função</label><select class="eq_perf">${PERFIS.map((p, i) => `<option value="${i}" ${i === pi ? "selected" : ""}>${esc(p[2])}</option>`).join("")}</select>
+          <label>Pode acessar</label>${caixas(ACESSO_PADRAO[pf[0]] || ["agenda", "pacientes"], pf[0] === "recepcao")}
+          <div class="acoes"><button class="sec mini eq_rec">Recusar</button><button class="verde mini eq_ok">Aprovar</button></div></div>`; }).join("")}
+      <h4 class="eq-tit">Equipe</h4>
+      ${equipe.map(l => `<div class="bloco eq-item${l.ativo ? "" : " inativo"}" data-lot="${l.id}">
+          <div class="eq-pessoa"><div><b>${esc(l.profissionais.nome)}</b><div class="nada">${esc(l.cbo_descricao || l.perfil || "")}${l.profissionais.email ? " · " + esc(l.profissionais.email) : ""}</div></div>
+            ${l.admin ? `<span class="tag">Chefe</span>` : l.profissional_id === usuario.id ? "" : `<button class="sec mini eq_at" data-v="${l.ativo ? 0 : 1}">${l.ativo ? "Tirar da equipe" : "Colocar de volta"}</button>`}</div>
+          ${l.admin ? `<div class="eq-mods"><label class="chk eq-todos"><input type="checkbox" data-todos ${l.agenda_todos ? "checked" : ""}>Vê a agenda de todos</label></div>`
+            : l.ativo ? caixas(l.acessos?.length ? l.acessos : plano, l.agenda_todos) : ""}
+        </div>`).join("")}
+      <div id="eq_msg" class="msg"></div>`;
+    const msg = (t, ok) => msgCfg("eq_msg", t, ok);
+    $("eq_copiar").onclick = async () => aviso(await copiarTexto($("eq_cod").textContent) ? "Código copiado." : "Não consegui copiar.");
+    $("eq_novo").onclick = async () => {
+      if (!confirm("Gerar outro código? O código atual para de funcionar para quem ainda não criou a conta.")) return;
+      const { data, error } = await sb.rpc("novo_codigo_consultorio", { u: unidade.id });
+      if (error) return msg("Erro: " + error.message);
+      $("eq_cod").textContent = data;
+    };
+    raiz.querySelectorAll("[data-sol]").forEach(box => {
+      const id = box.dataset.sol;
+      box.querySelector(".eq_perf").onchange = e => {   // trocou a função: sugere os acessos dela
+        const pf = PERFIS[+e.target.value], pad = ACESSO_PADRAO[pf[0]] || ["agenda", "pacientes"];
+        box.querySelectorAll("[data-mod]").forEach(c => c.checked = pad.includes(c.dataset.mod));
+        box.querySelector("[data-todos]").checked = pf[0] === "recepcao";
+      };
+      box.querySelector(".eq_ok").onclick = async () => {
+        const pf = PERFIS[+box.querySelector(".eq_perf").value], c = lerCaixas(box);
+        if (!c.acessos.length) return msg("Marque pelo menos uma parte do sistema para essa pessoa.");
+        const { error } = await sb.rpc("aprovar_equipe", { p_id: id, p_cbo: pf[1], p_cbo_descricao: pf[2], p_perfil: pf[0], p_acessos: c.acessos, p_agenda_todos: c.todos });
+        if (error) return msg("Erro: " + error.message);
+        contarPedidos(); cfgEquipe(); aviso("Aprovado. A pessoa já consegue entrar.");
+      };
+      box.querySelector(".eq_rec").onclick = async () => {
+        const motivo = prompt("Motivo da recusa (opcional — a pessoa vai ver):", ""); if (motivo === null) return;
+        const { error } = await sb.rpc("recusar_equipe", { p_id: id, p_motivo: motivo });
+        if (error) return msg("Erro: " + error.message);
+        contarPedidos(); cfgEquipe();
+      };
+    });
+    raiz.querySelectorAll("[data-lot]").forEach(box => {
+      const id = box.dataset.lot, l = equipe.find(x => String(x.id) === id);
+      const salvar = async mud => {
+        const { error } = await sb.from("lotacoes").update(mud).eq("id", id);
+        if (error){ msg("Erro: " + error.message); cfgEquipe(); return false; }
+        aviso("Salvo."); return true;
+      };
+      box.querySelectorAll("[data-mod],[data-todos]").forEach(c => c.onchange = () => {
+        const v = lerCaixas(box);
+        if (!l.admin && !v.acessos.length){ c.checked = true; return msg("A pessoa precisa ter pelo menos uma parte liberada. Para tirar o acesso, use “Tirar da equipe”."); }
+        salvar(l.admin ? { agenda_todos: v.todos } : { acessos: v.acessos, agenda_todos: v.todos });
+      });
+      const at = box.querySelector(".eq_at");
+      if (at) at.onclick = async () => {
+        const voltar = at.dataset.v === "1";
+        if (!voltar && !confirm(`Tirar ${l.profissionais.nome} da equipe? Ela deixa de entrar neste consultório, mas tudo o que registrou continua.`)) return;
+        if (await salvar({ ativo: voltar })) cfgEquipe();
+      };
+    });
   }
 
   // perfis que o administrador pode dar (com CBO)
@@ -5485,11 +5671,12 @@
     raiz = raiz || $("cfg_corpo");
     const [sol, uni, profs] = await Promise.all([
       sb.from("solicitacoes_acesso").select("*").order("criado_em", { ascending:false }).limit(100),
-      sb.from("unidades").select("id, nome, cnes").eq("ativo", true).order("nome"),
+      sb.from("unidades").select("id, nome, cnes, acessos, codigo").eq("ativo", true).order("nome")
+        .then(r => r.error ? sb.from("unidades").select("id, nome, cnes").eq("ativo", true).order("nome") : r),
       sb.from("profissionais").select("id, nome, email, admin, ativo, conselho, registro_conselho, criado_em, lotacoes(cbo_descricao, perfil, ativo, admin, unidade_id)").order("nome")
     ]);
     if (sol.error || profs.error){ raiz.innerHTML = `<div class="vazio">Erro: ${esc((sol.error || profs.error).message)} · rode o modulo18_consultorios.sql no Supabase.</div>`; return; }
-    const pend = sol.data.filter(x => x.status === "Pendente"), outros = sol.data.filter(x => x.status !== "Pendente");
+    const pend = sol.data.filter(x => x.status === "Pendente" && !x.unidade_id), outros = sol.data.filter(x => x.status !== "Pendente");
     const lista = profs.data || [];
     const nomeUni = id => uni.data?.find(u => u.id === id)?.nome || "—";
     const consultorios = (uni.data || []).map(u => {
@@ -5498,11 +5685,14 @@
     });
     raiz.innerHTML = (`<div class="sub" style="margin-bottom:4px">${consultorios.length} consultório${consultorios.length === 1 ? "" : "s"} · ${lista.filter(u => u.ativo).length} com acesso</div>
       <label style="margin-top:14px">Consultórios</label>
-      <div>${consultorios.map(c => `<div class="linha"><div class="grow"><b>${esc(c.u.nome)}</b>
-          <small>${esc(c.donos.join(", ") || "sem administrador")} · ${c.equipe} pessoa${c.equipe === 1 ? "" : "s"}</small></div></div>`).join("")}</div>
+      <div>${consultorios.map(c => { const pl = c.u.acessos?.length ? c.u.acessos : MODULOS.map(x => x[0]);
+        const espera = sol.data.filter(x => x.status === "Pendente" && x.unidade_id === c.u.id).length;
+        return `<div class="bloco eq-item" data-plano="${c.u.id}"><b>${esc(c.u.nome)}</b>
+          <div class="nada">${esc(c.donos.length ? "Chefe: " + c.donos.join(", ") : "sem chefe")} · ${c.equipe} pessoa${c.equipe === 1 ? "" : "s"}${c.u.codigo ? " · código " + esc(c.u.codigo) : ""}${espera ? ` · ${espera} pedido${espera === 1 ? "" : "s"} esperando o chefe` : ""}</div>
+          ${"acessos" in c.u ? `<div class="eq-mods">${MODULOS.map(([k, t]) => `<label class="chk"><input type="checkbox" data-pm="${k}" ${pl.includes(k) ? "checked" : ""}>${t}</label>`).join("")}</div>` : ""}</div>`; }).join("")}</div>
       <label style="margin-top:14px">Pessoas</label>
       <div>${lista.map(u => `<div class="linha"><div class="grow"><b>${esc(u.nome)}${u.admin ? ' <span class="tag">Dono do sistema</span>' : ""}</b>
-          <small>${esc([u.email, (u.lotacoes || []).filter(l => l.ativo).map(l => nomeUni(l.unidade_id) + (l.admin ? " (administrador)" : "")).join(", ") || "sem consultório"].filter(Boolean).join(" · "))}</small></div>
+          <small>${esc([u.email, (u.lotacoes || []).filter(l => l.ativo).map(l => nomeUni(l.unidade_id) + (l.admin ? " (chefe)" : "")).join(", ") || "sem consultório"].filter(Boolean).join(" · "))}</small></div>
           <span class="tag-proc ${u.ativo ? "Realizado" : "Planejado"}">${u.ativo ? "Ativo" : "Desativado"}</span>
           ${u.id === usuario.id ? "" : `<button class="sec mini" data-uativo="${u.id}" data-v="${u.ativo ? "0" : "1"}">${u.ativo ? "Desativar" : "Reativar"}</button>`}</div>`).join("")}</div>
       ${pend.length ? `<label style="margin-top:16px">Pedidos aguardando aprovação (${pend.length})</label>` : ""}
@@ -5514,10 +5704,18 @@
           <div><label>Consultório</label><select class="p_uni"><option value="">Novo: ${esc(x.consultorio || "Consultório " + x.nome)}</option>${uni.data.map(u => `<option value="${u.id}">Entrar na equipe de ${esc(u.nome)}</option>`).join("")}</select></div>
           <div><label>Perfil e ocupação (CBO)</label><select class="p_perf">${PERFIS.map((pf, i) => `<option value="${i}" ${i === sugerirPerfil(x.profissao) ? "selected" : ""}>${esc(pf[2])} · ${pf[1]}</option>`).join("")}</select></div>
         </div>
-        <label class="chk p_admbox oculto"><input type="checkbox" class="p_adm"> Administrador desse consultório</label>
+        <label class="chk p_admbox oculto"><input type="checkbox" class="p_adm"> Chefe desse consultório</label>
         <div class="acoes" style="margin-top:8px"><button class="sec mini p_rec">Recusar</button><button class="verde mini p_ok">Aprovar</button></div>
       </div>`).join("")}
       `);
+    // plano do consultório: o que ele pode usar (o chefe e a equipe ficam dentro disso)
+    raiz.querySelectorAll("[data-plano]").forEach(box => box.querySelectorAll("[data-pm]").forEach(c => c.onchange = async () => {
+      const ac = [...box.querySelectorAll("[data-pm]:checked")].map(x => x.dataset.pm);
+      if (!ac.length){ c.checked = true; return alert("O consultório precisa ter pelo menos uma parte liberada."); }
+      const { error } = await sb.from("unidades").update({ acessos: ac }).eq("id", box.dataset.plano);
+      if (error){ alert("Erro: " + error.message); c.checked = !c.checked; return; }
+      aviso("Plano salvo. Vale a partir da próxima vez que a equipe entrar.");
+    }));
     raiz.querySelectorAll("[data-uativo]").forEach(b => b.onclick = async () => {
       const ativar = b.dataset.v === "1", nome = lista.find(u => u.id === b.dataset.uativo)?.nome;
       if (!confirm(ativar ? `Reativar o acesso de ${nome}?` : `Desativar o acesso de ${nome}?\nEla não consegue mais entrar, mas tudo o que registrou continua no sistema. Dá para reativar depois.`)) return;
