@@ -275,6 +275,15 @@
   .plano-pag b{color:var(--texto)}
   .link-sutil{background:none;border:0;padding:0;color:var(--suave);font-size:12px;font-weight:500;text-decoration:underline;cursor:pointer}
   .link-sutil:hover{background:none;color:var(--azul)}
+  .orc-grade{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:860px){ .orc-grade{grid-template-columns:1fr} }
+  .orc-caixa{border:1px solid var(--borda);border-radius:10px;background:#F7F4EE;padding:10px 12px;margin-top:10px}
+  .orc-caixa .chk{color:var(--texto);font-size:13px}
+  .orc-caixa .chk input[type=text],.orc-caixa .valor{padding:4px 6px;font-size:13px;text-align:right}
+  .orc-l{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+  .orc-l.total{border-top:2px solid var(--verde);margin-top:4px;padding-top:6px}
+  .orc-l.total b{font-size:22px;color:var(--verde)}
+  .orc-so-voce{margin-top:10px;border:1px dashed #c9b27a;background:#fffaf0;border-radius:10px;padding:8px 12px;font-size:12px;color:#7a5a12;line-height:1.6}
   .modo-plano{background:var(--salvia);color:var(--verde);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:8px}
 
   /* ---------- FILA ---------- */
@@ -1352,6 +1361,8 @@
         <div class="bloco" style="grid-column:1/-1"><h4><span>Odontograma e plano de tratamento</span>
           <button id="fr_plano">Editar plano de tratamento</button></h4><div id="fr_odo"></div></div>
 
+        ${finOk() && financas.orcOk ? `<div class="bloco" style="grid-column:1/-1"><h4><span>Orçamentos</span></h4><div id="fr_orc"><div class="nada">Carregando...</div></div></div>` : ""}
+
         <div class="bloco" style="grid-column:1/-1"><h4><span>Últimos atendimentos</span></h4>
           ${hist.length ? hist.map(h => `<div class="linha">
             ${h.risco ? `<span class="risco r-${h.risco.replace(/\s+/g,"-")}" style="width:10px;height:10px;padding:0"></span>` : '<span style="width:10px"></span>'}
@@ -1361,6 +1372,7 @@
 
     $("secProntuario").querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
     montarOdontograma($("fr_odo"), c.id, { editavel: false, dataNasc: c.data_nascimento });
+    carregarOrcamentos(c.id);
     // plano de tratamento para qualquer paciente, sem precisar estar em atendimento
     $("fr_plano").onclick = () => {
       const editando = !!$("fr_odo")._odo?.opts.modoPlano;
@@ -2148,6 +2160,8 @@
       ${htmlLinhaPagador(st, ed)}
       <div class="proc-lista">${pend.length ? pend.map(linhaProc).join("") : `<div class="nada">${sugestoes.length ? "Nenhum procedimento colocado no plano ainda." : "Nada pendente."}</div>`}</div>
       ${htmlTotaisPlano(pend)}
+      ${finOk() && atual && pend.length ? `<div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:8px">
+        ${financas.orcOk ? `<button id="odo_orc">Gerar orçamento</button>` : `<span class="nada" style="color:#9a5b00">Para gerar orçamento, rode o modulo15_orcamentos.sql no Supabase.</span>`}</div>` : ""}
       ${sugestoes.length ? `<h4 style="margin:14px 0 4px;font-size:13px;color:#9a5b00">MARCADO EM VERMELHO NO ODONTOGRAMA, SEM PROCEDIMENTO NO PLANO (${sugestoes.length})</h4>
         <div class="proc-lista">${sugestoes.map((g, i) => `<div class="linha"><div class="grow"><b>Dente ${g.dente} · ${esc(g.motivo)}</b>
           <small>Sugestão: ${esc(g.proc)}${g.faces.length ? " · " + g.faces.map(f => rotuloFace(g.dente, f)).join(", ") : ""}</small></div>
@@ -2160,6 +2174,7 @@
     el.querySelectorAll("[data-per]").forEach(b => b.onclick = () => {
       const ops = ["atual", ...st.hist.map(h => h.id)], i = ops.indexOf(st.periodo) - (+b.dataset.per);   // ‹ = mais antigo
       if (i >= 0 && i < ops.length){ st.periodo = ops[i]; desenharOdontograma(el); } });
+    if (el.querySelector("#odo_orc")) el.querySelector("#odo_orc").onclick = () => abrirOrcamento(el);
     if (!ed) return;
     el.querySelectorAll(".dente").forEach(t => t.onclick = () => abrirDente(el, +t.dataset.d));
     el.querySelector("[data-geral-proc]").onclick = () => abrirProcGeral(el);
@@ -3165,7 +3180,7 @@
   // ================= FINANCEIRO · ETAPA 3: "QUEM PAGA" E VALORES NO PLANO =================
   let financas = null;                          // { ok, tabelas, ativas, particular, precos: Map("tabela|procedimento" → preço) }
   let financasPronto = Promise.resolve(null);
-  let colCid = null, cidOdo = null;   // auxiliares de leitura
+  let colCid = null, colOrc = null, cidOdo = null;   // auxiliares de leitura
   const finOk = () => !!financas?.ok;
   const fmtR = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -3175,15 +3190,16 @@
       sb.from("tabelas_preco").select("id, nome, tipo, ativo").eq("unidade_id", unidade.id),
       sb.from("precos").select("tabela_id, procedimento_id, valor, coberto").eq("unidade_id", unidade.id),
       sb.from("procedimentos_odonto").select("pagador").limit(1),    // confere se o modulo13b já foi rodado
-      sb.from("cidadaos").select("pagamento").limit(1)               // confere se o modulo13c já foi rodado
-    ]).then(r => { colCid = r[3]; return r.slice(0, 3); });
+      sb.from("cidadaos").select("pagamento").limit(1),              // confere se o modulo13c já foi rodado
+      sb.from("orcamentos").select("id").limit(1)                    // confere se o modulo15 já foi rodado
+    ]).then(r => { colCid = r[3]; colOrc = r[4]; return r.slice(0, 3); });
     if (tab.error || pre.error || col.error || !tab.data.length){
       financas = { ok: false, motivo: tab.error || pre.error ? "falta rodar o modulo13_financeiro.sql no Supabase"
         : col.error ? "falta rodar o modulo13b_plano_valores.sql no Supabase" : "abra Configurações uma vez para criar as tabelas de preço" };
       return financas; }
     const ativas = tab.data.filter(t => t.ativo).sort((a, b) => (a.tipo === "Particular" ? 0 : 1) - (b.tipo === "Particular" ? 0 : 1));
     financas = { ok: true, tabelas: tab.data, ativas, particular: tab.data.find(t => t.tipo === "Particular"),
-      precos: new Map(pre.data.map(p => [p.tabela_id + "|" + p.procedimento_id, p])), convPaciente: !colCid?.error };
+      precos: new Map(pre.data.map(p => [p.tabela_id + "|" + p.procedimento_id, p])), convPaciente: !colCid?.error, orcOk: !colOrc?.error };
     return financas;
   }
   const opcoesPagador = () => [["SUS", "SUS"], ...financas.ativas.map(t => [t.id, t.nome])];
@@ -3293,6 +3309,316 @@
       ${semPreco ? `<div class="aviso">Sem preço<b>${semPreco} proc.</b>cadastre em Configurações</div>` : ""}
       ${semPagador ? `<div class="aviso">Sem pagador<b>${semPagador} proc.</b>use “trocar” acima</div>` : ""}
     </div>`;
+  }
+
+  // ================= ORÇAMENTO =================
+  const ORC_PADRAO = { validade: 30, avistaDesc: 0, cartaoMax: 6, boletoMax: 36, boletoTaxa: 8 };
+  const COR_ETAPA = ["#B4552D", "#3B4A3A", "#1e63d6", "#7b4fc9"];
+  const r2 = v => Math.round(v * 100) / 100;
+  const nOrc = n => "Nº " + String(n || 0).padStart(4, "0");
+  // ordem sugerida: 1ª = diagnóstico e urgência (dor, infecção, extrações, canal) · 2ª = adequação (periodontia, restaurações) · 3ª = reabilitação (prótese)
+  function etapaSugerida(nome){
+    const g = catalogo?.find(p => p.nome === nome)?.grupo || grupoPadrao(nome);
+    if (["Urgência","Cirurgia","Endodontia","Radiologia"].includes(g) || /Exame|avaliação/i.test(nome)) return 1;
+    return g === "Prótese" ? 3 : 2;
+  }
+  // parcelas mostradas para o boleto (ex.: 12x · 24x · 36x)
+  const opcoesBoleto = max => [...new Set([6, 12, 24, 36].filter(n => n < max).slice(-3).concat(max))].filter(n => n >= 2);
+
+  // calcula tudo a partir dos itens e campos
+  function calcOrcamento(itens, f){
+    const inc = itens.filter(i => i.incluir);
+    const subtotal = r2(inc.reduce((a, i) => a + Number(i.valor || 0), 0));
+    const desconto = r2(Math.min(subtotal, f.descTipo === "%" ? subtotal * (f.desc || 0) / 100 : (f.desc || 0)));
+    const total = r2(subtotal - desconto), fator = subtotal ? total / subtotal : 1;
+    const porEtapa = {};
+    inc.forEach(i => porEtapa[i.etapa] = r2((porEtapa[i.etapa] || 0) + Number(i.valor || 0) * fator));
+    const primeira = porEtapa[Math.min(...Object.keys(porEtapa).map(Number))] || 0;
+    const entrada = r2(Math.min(total, f.entrada == null ? primeira : f.entrada));
+    const saldo = r2(total - entrada);
+    const repasse = r2(inc.filter(i => i.coberto).reduce((a, i) => a + Number(i.valor_convenio || 0), 0));
+    return { inc, subtotal, desconto, total, porEtapa, primeira, entrada, saldo, repasse,
+      avista: r2(total * (1 - (f.avistaDesc || 0) / 100)), boletoCom: r2(saldo * (1 + (f.boletoTaxa || 0) / 100)) };
+  }
+
+  async function abrirOrcamento(el){
+    const st = el._odo, pend = st.procs.filter(p => p.status === "Planejado");
+    const [cid, cfg] = await Promise.all([
+      sb.from("cidadaos").select("*").eq("id", st.cidadaoId).single(),
+      sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle()]);
+    if (cid.error) return alert("Erro: " + cid.error.message);
+    const c = cid.data, pad = { ...ORC_PADRAO, ...(cfg.data?.orcamento_padrao || {}) };
+    const itens = pend.map(p => ({ id: p.id, procedimento: p.procedimento, dente: p.dente || null,
+      local: textoLocal(p) + ((p.quantidade || 1) > 1 ? " · " + p.quantidade + "×" : ""),
+      pagador: p.pagador || "", coberto: !!p.coberto, sus: p.pagador === "SUS",
+      valor: p.coberto || p.pagador === "SUS" ? 0 : p.valor_paciente, valor_convenio: Number(p.valor_convenio || 0),
+      incluir: true, etapa: etapaSugerida(p.procedimento) }));
+    const ordenar = () => itens.sort((a, b) => a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99));
+    ordenar();
+    let entradaManual = null;   // null = acompanha a 1ª etapa
+
+    abrirModal(`<h3>Montar orçamento</h3>
+      <div class="sub">${esc(nomeCid(c))} · plano pelo <b>${esc(nomePagador(st.pagador))}</b></div>
+      <div class="orc-grade">
+        <div>
+          <div class="fin-barra" style="margin-top:10px"><b style="flex:1;font-size:14px">Procedimentos do plano</b>
+            <button type="button" class="link-sutil" id="oc_sugerir">sugerir ordem do tratamento</button></div>
+          <div class="cfg-scroll"><table class="tab-cfg" id="oc_tab"><tbody></tbody></table></div>
+          <div class="nada" style="margin-top:6px">Desmarque o que fica fora deste orçamento. A <b>etapa</b> define por onde o tratamento começa.
+            O valor pode ser ajustado só neste orçamento (o plano não muda).</div>
+        </div>
+        <div>
+          <div class="orc-caixa">
+            <div class="orc-l"><span>Subtotal</span><b id="oc_sub"></b></div>
+            <div class="orc-l"><span>Desconto</span><span style="display:flex;gap:4px">
+              <input id="oc_desc" class="valor" style="width:90px" inputmode="decimal" placeholder="0">
+              <select id="oc_desc_tipo" class="sel-pag"><option>R$</option><option>%</option></select></span></div>
+            <div class="orc-l total"><span>Total</span><b id="oc_total"></b></div>
+            <div class="orc-l" style="margin-top:8px"><span>Entrada <small>(para começar)</small></span>
+              <input id="oc_entrada" class="valor" style="width:110px" inputmode="decimal"></div>
+            <div class="nada" id="oc_entrada_dica" style="text-align:right"></div>
+          </div>
+          <label>Formas de pagamento</label>
+          <div class="orc-caixa" style="padding:8px 12px">
+            <label class="chk" style="margin:4px 0"><input type="checkbox" id="oc_av" checked> À vista
+              <span style="margin-left:auto;display:flex;gap:4px;align-items:center">desconto <input id="oc_av_desc" class="valor" style="width:56px" value="${pad.avistaDesc || ""}" placeholder="0">%</span></label>
+            <label class="chk" style="margin:4px 0"><input type="checkbox" id="oc_ca" checked> Cartão de crédito
+              <span style="margin-left:auto;display:flex;gap:4px;align-items:center">até <input id="oc_ca_max" class="valor" style="width:48px" value="${pad.cartaoMax}">x sem juros</span></label>
+            <label class="chk" style="margin:4px 0"><input type="checkbox" id="oc_bo" checked> Boleto
+              <span style="margin-left:auto;display:flex;gap:4px;align-items:center">até <input id="oc_bo_max" class="valor" style="width:48px" value="${pad.boletoMax}">x · taxa
+              <input id="oc_bo_taxa" class="valor" style="width:48px" value="${pad.boletoTaxa}">%</span></label>
+          </div>
+          <div class="orc-so-voce" id="oc_voce"></div>
+          <div class="grade" style="grid-template-columns:110px 1fr;gap:0 10px">
+            <div><label>Validade</label><div style="display:flex;gap:4px;align-items:center"><input id="oc_val" class="valor" style="width:60px" value="${pad.validade}"> dias</div></div>
+            <div><label>Observações (saem no PDF)</label><input id="oc_obs" placeholder="Ex.: valores para pagamento até a validade"></div></div>
+        </div>
+      </div>
+      <div id="oc_msg" class="msg"></div>
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="verde" id="oc_gerar">Gerar orçamento (PDF)</button></div>`, true);
+    $("modal").style.maxWidth = "1080px";
+
+    const campos = () => ({ desc: lerValor($("oc_desc").value) || 0, descTipo: $("oc_desc_tipo").value, entrada: entradaManual,
+      avistaDesc: lerValor($("oc_av_desc").value) || 0, boletoTaxa: lerValor($("oc_bo_taxa").value) || 0 });
+    const desenharItens = () => {
+      let etapa = null;
+      const conta = calcOrcamento(itens, campos());
+      $("oc_tab").querySelector("tbody").innerHTML = itens.map((i, k) => {
+        let s = "";
+        if (i.incluir && i.etapa !== etapa){ etapa = i.etapa;
+          s += `<tr class="grupo"><td colspan="4" style="color:${COR_ETAPA[etapa - 1]}">${etapa}ª etapa · <span data-etot="${etapa}">${fmtR(conta.porEtapa[etapa] || 0)}</span></td></tr>`; }
+        if (!i.incluir && etapa !== "fora"){ etapa = "fora"; s += `<tr class="grupo"><td colspan="4">Fora deste orçamento</td></tr>`; }
+        const fixo = i.coberto ? "coberto" : i.sus ? "SUS" : null;
+        return s + `<tr class="${i.incluir ? "" : "inativo"}">
+          <td class="c" style="width:28px"><input type="checkbox" data-inc="${k}" ${i.incluir ? "checked" : ""}></td>
+          <td><b style="font-size:13px">${esc(i.procedimento)}</b><small>${esc(i.local)}${i.pagador && i.pagador !== nomePagador(st.pagador) ? " · " + esc(i.pagador) : ""}${i.coberto ? " · coberto pelo " + esc(i.pagador) : ""}</small></td>
+          <td style="width:104px"><select class="sel-pag" data-et="${k}" ${i.incluir ? "" : "disabled"}>${[1,2,3,4].map(e => `<option value="${e}" ${e === i.etapa ? "selected" : ""}>${e}ª etapa</option>`).join("")}</select></td>
+          <td style="width:110px">${fixo ? `<span class="preco-proc" style="color:var(--suave)">${fixo}</span>`
+            : `<input class="valor" data-val="${k}" inputmode="decimal" value="${i.valor == null ? "" : fmtValor(i.valor)}" placeholder="sem preço" style="${i.valor == null ? "border-color:#e57373" : ""}">`}</td></tr>`;
+      }).join("");
+      const tb = $("oc_tab").querySelector("tbody");
+      tb.querySelectorAll("[data-inc]").forEach(x => x.onchange = () => { itens[+x.dataset.inc].incluir = x.checked;
+        itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); });
+      tb.querySelectorAll("[data-et]").forEach(x => x.onchange = () => { itens[+x.dataset.et].etapa = +x.value;
+        itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); });
+      tb.querySelectorAll("[data-val]").forEach(x => {
+        x.oninput = () => { const v = lerValor(x.value); itens[+x.dataset.val].valor = v == null || isNaN(v) ? null : v;
+          x.style.borderColor = itens[+x.dataset.val].valor == null ? "#e57373" : ""; atualizar(); };
+        x.onblur = () => { const v = itens[+x.dataset.val].valor; if (v != null) x.value = fmtValor(v); }; });
+      atualizar();
+    };
+    const atualizar = () => {
+      const f = campos(), conta = calcOrcamento(itens, f);
+      $("oc_sub").textContent = fmtR(conta.subtotal); $("oc_total").textContent = fmtR(conta.total);
+      document.querySelectorAll("#oc_tab [data-etot]").forEach(x => x.textContent = fmtR(conta.porEtapa[x.dataset.etot] || 0));
+      if (entradaManual == null) $("oc_entrada").value = fmtValor(conta.entrada);
+      $("oc_entrada_dica").innerHTML = (entradaManual == null ? "= valor da 1ª etapa · " : `<button type="button" class="link-sutil" id="oc_ent_auto">usar valor da 1ª etapa</button> · `)
+        + "saldo " + fmtR(conta.saldo);
+      if ($("oc_ent_auto")) $("oc_ent_auto").onclick = () => { entradaManual = null; atualizar(); };
+      // painel que só o profissional vê (não sai no PDF)
+      const bMax = Math.max(1, +$("oc_bo_max").value || 1), cMax = Math.max(1, +$("oc_ca_max").value || 1);
+      $("oc_voce").innerHTML = `<b>Só você vê</b> (não sai no PDF)
+        ${$("oc_bo").checked && conta.saldo ? `<div>Boleto: o paciente paga ${fmtR(conta.boletoCom)} (${bMax}x de ${fmtR(conta.boletoCom / bMax)}) ·
+          taxa de ${fmtValor(f.boletoTaxa)}% = <b>${fmtR(conta.boletoCom - conta.saldo)}</b> · você recebe ${fmtR(conta.saldo)} + entrada</div>` : ""}
+        ${$("oc_ca").checked && conta.saldo ? `<div>Cartão: ${cMax}x de ${fmtR(conta.saldo / cMax)} · desconte a taxa da maquininha do valor recebido</div>` : ""}
+        ${conta.repasse ? `<div>Convênio paga a você: <b>${fmtR(conta.repasse)}</b> pelos itens cobertos</div>` : ""}
+        ${f.avistaDesc ? `<div>À vista com ${fmtValor(f.avistaDesc)}% de desconto: ${fmtR(conta.avista)}</div>` : ""}`;
+    };
+    desenharItens();
+    ["oc_desc","oc_av_desc","oc_bo_taxa","oc_bo_max","oc_ca_max"].forEach(id => $(id).oninput = atualizar);
+    ["oc_desc_tipo","oc_av","oc_ca","oc_bo"].forEach(id => $(id).onchange = atualizar);
+    $("oc_entrada").oninput = () => { const v = lerValor($("oc_entrada").value); entradaManual = v == null || isNaN(v) ? 0 : v; atualizar(); };
+    $("oc_sugerir").onclick = () => { itens.forEach(i => i.etapa = etapaSugerida(i.procedimento));
+      itens.sort((a, b) => (b.incluir - a.incluir) || a.etapa - b.etapa || (a.dente || 99) - (b.dente || 99)); desenharItens(); };
+
+    $("oc_gerar").onclick = async () => {
+      const m = t => { $("oc_msg").className = "msg erro"; $("oc_msg").textContent = t; };
+      const f = campos(), conta = calcOrcamento(itens, f);
+      if (!conta.inc.length) return m("Marque pelo menos um procedimento.");
+      const semPreco = conta.inc.find(i => i.valor == null);
+      if (semPreco) return m(`Preencha o valor de "${semPreco.procedimento}" (${semPreco.local}).`);
+      if (!$("oc_av").checked && !$("oc_ca").checked && !$("oc_bo").checked) return m("Escolha pelo menos uma forma de pagamento.");
+      const dias = Math.max(1, +$("oc_val").value || 30), val = new Date(hojeISO() + "T12:00"); val.setDate(val.getDate() + dias);
+      const pg = { avista: $("oc_av").checked, avistaDesc: f.avistaDesc, cartao: $("oc_ca").checked, cartaoMax: Math.max(1, +$("oc_ca_max").value || 1),
+        boleto: $("oc_bo").checked, boletoMax: Math.max(1, +$("oc_bo_max").value || 1), boletoTaxa: f.boletoTaxa };
+      const reg = {
+        unidade_id: unidade.id, cidadao_id: st.cidadaoId, validade: val.toISOString().slice(0, 10), pagador: nomePagador(st.pagador),
+        itens: conta.inc.map(i => ({ procedimento_id: i.id, procedimento: i.procedimento, local: i.local, dente: i.dente, pagador: i.pagador,
+          coberto: i.coberto, sus: i.sus, valor: Number(i.valor || 0), valor_convenio: i.valor_convenio, etapa: i.etapa })),
+        subtotal: conta.subtotal, desconto: conta.desconto, total: conta.total, entrada: conta.entrada, pagamento: pg,
+        observacoes: $("oc_obs").value.trim() || null,
+        odontograma: { denticao: st.denticao, dentes: Object.values(st.mapa).map(({ dente, estados, faces, raiz }) => ({ dente, estados, faces, raiz })),
+          geral: { protese_total_sup: !!st.geral.protese_total_sup, protese_total_inf: !!st.geral.protese_total_inf } } };
+      $("oc_gerar").disabled = true;
+      const { data, error } = await sb.from("orcamentos").insert(reg).select().single();
+      if (error){ $("oc_gerar").disabled = false; return m("Erro: " + error.message); }
+      // lembra as formas de pagamento como padrão da unidade (se não tiver permissão, segue sem lembrar)
+      sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, orcamento_padrao: { validade: dias, avistaDesc: pg.avistaDesc,
+        cartaoMax: pg.cartaoMax, boletoMax: pg.boletoMax, boletoTaxa: pg.boletoTaxa } }).then(() => {});
+      fecharModal(); imprimirOrcamento(data); carregarOrcamentos(st.cidadaoId);
+    };
+  }
+
+  // ---- PDF do orçamento (A4, Arial, com o odontograma) ----
+  function htmlOdontogramaImpressao(o){
+    const snap = o.odontograma || { dentes: [], geral: {} }, mapa = Object.fromEntries((snap.dentes || []).map(d => [d.dente, d]));
+    const geral = snap.geral || {}, etapaDente = {};
+    (o.itens || []).forEach(i => { if (i.dente) etapaDente[i.dente] = Math.min(etapaDente[i.dente] || 9, i.etapa); });
+    const dente = n => {
+      const pt = (superior(n) && geral.protese_total_sup) || (!superior(n) && geral.protese_total_inf);
+      const reg = pt ? { ...(mapa[n] || { estados: [], faces: {} }), proteseTotal: true } : mapa[n];
+      let img;
+      if (sprite?.base?.has(n)){ const cv = document.createElement("canvas"); cv.width = CV_W; cv.height = CV_H;
+        pintarDenteImagem(cv, n, reg); img = `<img src="${cv.toDataURL("image/png")}">`; }
+      else img = svgDenteAnat(n, reg);
+      const e = etapaDente[n], num = `<div class="n" ${e ? `style="background:${COR_ETAPA[e - 1]};color:#fff;border-color:${COR_ETAPA[e - 1]}"` : ""}>${n}</div>`;
+      return `<div class="d">${superior(n) ? img + num : num + img}</div>`;
+    };
+    const lin = l => `<div class="lin"><div class="meia esq">${l[0].map(dente).join("")}</div><div class="meia">${l[1].map(dente).join("")}</div></div>`;
+    const A = ARCADAS, d = snap.denticao || "perm";
+    const corpo = d === "dec" ? lin(A.decSup) + '<div class="sep"></div>' + lin(A.decInf)
+      : d === "mista" ? lin(A.permSup) + lin(A.decSup) + '<div class="sep"></div>' + lin(A.decInf) + lin(A.permInf)
+      : lin(A.permSup) + '<div class="sep"></div>' + lin(A.permInf);
+    const etapas = [...new Set((o.itens || []).map(i => i.etapa))].sort();
+    const ac = estiloOdo === "Acadêmico", q = (c, cheio) => `<i style="background:${cheio ? c : "#fff"};border:2px solid ${c}"></i>`;
+    return `<div class="odo">${corpo}</div>
+      <div class="leg">${q("#e53935", !ac)}A tratar ${q("#1e63d6", true)}Tratado ${q(COR_PRETA, !ac)}Insatisfatório
+        <span class="sp"></span>${etapas.map(e => `<i style="background:${COR_ETAPA[e - 1]};border-color:${COR_ETAPA[e - 1]}"></i>${e}ª etapa`).join(" ")}</div>`;
+  }
+
+  async function imprimirOrcamento(o){
+    const [{ data: cid }, { data: prof }] = await Promise.all([
+      sb.from("cidadaos").select("*").eq("id", o.cidadao_id).single(),
+      sb.from("profissionais").select("nome, conselho, registro_conselho, uf_conselho").eq("id", o.profissional_id).maybeSingle()]);
+    o = { ...o, subtotal: Number(o.subtotal), desconto: Number(o.desconto), total: Number(o.total), entrada: Number(o.entrada) };
+    const c = cid || {}, pg = o.pagamento || {}, saldo = r2(o.total - o.entrada);
+    const conv = c.pagamento === "Convênio" ? financas?.tabelas?.find(t => t.id === c.convenio_id)?.nome : null;
+    const etapas = [...new Set(o.itens.map(i => i.etapa))].sort();
+    const fator = o.subtotal ? o.total / o.subtotal : 1;
+    const valorItem = i => i.coberto ? "Coberto" : i.sus ? "SUS" : fmtR(i.valor);
+    const tabela = etapas.map(e => { const its = o.itens.filter(i => i.etapa === e), sub = r2(its.reduce((a, i) => a + Number(i.valor || 0), 0));
+      return `<tr class="et"><td colspan="2" style="border-left:5px solid ${COR_ETAPA[e - 1]}">${e}ª etapa${e === etapas[0] ? " · para começar" : ""}</td><td class="v">${fmtR(sub)}</td></tr>`
+        + its.map(i => `<tr><td>${esc(i.procedimento)}</td><td class="loc">${esc(i.local)}</td><td class="v ${i.coberto ? "cob" : ""}">${valorItem(i)}</td></tr>`).join(""); }).join("");
+    const cobertos = o.itens.filter(i => i.coberto).length;
+    const boleto = n => fmtR(saldo * (1 + (pg.boletoTaxa || 0) / 100) / n);    // taxa embutida, sem aparecer
+    const antes = o.entrada > 0 ? `entrada de <b>${fmtR(o.entrada)}</b> e o saldo em` : "em";
+    const formas = [
+      pg.avista ? `<div class="fp"><b>À vista</b><span>${fmtR(o.total * (1 - (pg.avistaDesc || 0) / 100))}${pg.avistaDesc ? ` <small>(${fmtValor(pg.avistaDesc).replace(",00", "")}% de desconto)</small>` : ""}</span></div>` : "",
+      pg.cartao && saldo > 0 ? `<div class="fp"><b>Cartão de crédito</b><span>${antes}<br>${pg.cartaoMax > 1 ? `até <b>${pg.cartaoMax}x de ${fmtR(saldo / pg.cartaoMax)}</b> sem juros` : fmtR(saldo)}</span></div>` : "",
+      pg.boleto && saldo > 0 ? `<div class="fp"><b>Boleto parcelado</b><span>${antes}<br>${opcoesBoleto(pg.boletoMax).map(n => `<b>${n}x</b> de ${boleto(n)}`).join("<br>")}</span></div>` : ""
+    ].join("");
+    const w = window.open("", "_blank", "width=900,height=1000");
+    if (!w){ alert("O navegador bloqueou a janela do orçamento. Permita pop-ups para este site."); return; }
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento ${nOrc(o.numero)} · ${esc(nomeCid(c))}</title>
+      <style>@page{size:A4;margin:11mm 12mm}
+      *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1C1E1A;font-size:9.5pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #3B4A3A;padding-bottom:8px}
+      .marca{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:9px;background:#B4552D;display:grid;place-items:center}
+      .logo svg{width:24px;height:24px}.marca b{font-size:15pt;color:#3B4A3A;display:block}.marca small{color:#6B6F66;font-size:8.5pt}
+      .num{text-align:right;color:#6B6F66;font-size:8.5pt}.num b{display:block;font-size:13pt;color:#B4552D;letter-spacing:.04em}
+      h1{font-size:15pt;margin:12px 0 2px;color:#1C1E1A;letter-spacing:.02em}
+      .pac{display:flex;flex-wrap:wrap;gap:4px 18px;background:#F0EBE1;border-radius:8px;padding:8px 12px;margin:8px 0 4px;font-size:9pt}
+      .pac b{color:#3B4A3A}
+      h2{font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:#3B4A3A;margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid #E0D9CC}
+      .odo{border:1px solid #E0D9CC;border-radius:8px;padding:6px 8px}
+      .lin{display:grid;grid-template-columns:1fr 1fr}.meia{display:flex;gap:2px;padding:0 3px}.meia.esq{justify-content:flex-end;border-right:1px dashed #b9bec7}
+      .d{width:9.6%;flex:none;text-align:center}.d svg,.d img{display:block;width:100%;height:auto}
+      .d .n{font-size:6.5pt;font-weight:700;border:1px solid #E0D9CC;border-radius:4px;margin:1px 0;line-height:11px}
+      .sep{border-top:1px dashed #b9bec7;margin:4px 0}
+      .leg{font-size:7.5pt;color:#6B6F66;margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+      .leg i{width:9px;height:9px;border-radius:2px;display:inline-block;border:2px solid;margin-left:6px}.leg .sp{flex:1}
+      table{width:100%;border-collapse:collapse}td{padding:4px 6px;border-bottom:1px solid #EEE8DC;vertical-align:top}
+      tr{page-break-inside:avoid}.et td{background:#E6ECE3;font-weight:700;color:#3B4A3A;font-size:9pt;border-bottom:0}
+      .loc{color:#6B6F66;font-size:8.5pt}.v{text-align:right;white-space:nowrap;width:90px}.cob{color:#1e8e4e;font-weight:700}
+      .resumo{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:10px;page-break-inside:avoid}
+      .cx{border:1px solid #E0D9CC;border-radius:8px;padding:9px 12px}
+      .l{display:flex;justify-content:space-between;padding:2px 0}.tot{border-top:2px solid #3B4A3A;margin-top:4px;padding-top:6px;font-size:12pt}
+      .tot b{font-size:15pt;color:#3B4A3A}.comeco{background:#F6E3D8;border-radius:6px;padding:7px 10px;margin-top:8px;color:#8a3d1d}
+      .comeco b{font-size:12pt}
+      .fp{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #EEE8DC}.fp:last-child{border:0}
+      .fp b{color:#3B4A3A}.fp span{text-align:right}
+      .obs{margin-top:10px;font-size:8.5pt;color:#555;white-space:pre-wrap}
+      .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:38px;text-align:center;font-size:8.5pt;page-break-inside:avoid}
+      .ass div{border-top:1px solid #1C1E1A;padding-top:4px}
+      .rod{margin-top:14px;text-align:center;color:#6B6F66;font-size:7.5pt}</style></head><body>
+      <div class="topo"><div class="marca"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
+        <div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
+        <div class="num"><b>ORÇAMENTO ${nOrc(o.numero)}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
+      <h1>Plano de tratamento odontológico</h1>
+      <div class="pac"><span><b>Paciente:</b> ${esc(nomeCid(c))}</span>${c.data_nascimento ? `<span><b>Idade:</b> ${esc(idade(c.data_nascimento))}</span>` : ""}
+        ${c.telefone ? `<span><b>Telefone:</b> ${esc(c.telefone)}</span>` : ""}
+        ${conv ? `<span><b>Convênio:</b> ${esc(conv)}${c.convenio_carteirinha ? " · cart. " + esc(c.convenio_carteirinha) : ""}</span>` : c.pagamento ? `<span><b>Atendimento:</b> ${esc(c.pagamento)}</span>` : ""}</div>
+      <h2>Odontograma</h2>${htmlOdontogramaImpressao(o)}
+      <h2>Procedimentos por etapa</h2><table>${tabela}</table>
+      <div class="resumo">
+        <div class="cx">
+          <div class="l"><span>Subtotal</span><span>${fmtR(o.subtotal)}</span></div>
+          ${o.desconto > 0 ? `<div class="l" style="color:#1e8e4e"><span>Desconto</span><span>− ${fmtR(o.desconto)}</span></div>` : ""}
+          <div class="l tot"><span>Total</span><b>${fmtR(o.total)}</b></div>
+          ${cobertos ? `<div class="l" style="color:#1e8e4e;font-size:8.5pt"><span>${cobertos} procedimento(s) coberto(s) pelo ${esc(conv || "convênio")}</span><span>sem custo</span></div>` : ""}
+          ${o.entrada > 0 ? `<div class="comeco">Para começar o tratamento: <b>${fmtR(o.entrada)}</b>${saldo > 0 ? `<br><small>saldo de ${fmtR(saldo)} nas etapas seguintes</small>` : ""}</div>` : ""}
+        </div>
+        <div class="cx"><b style="font-size:8.5pt;letter-spacing:.1em;color:#3B4A3A">COMO PAGAR</b>${formas}</div>
+      </div>
+      ${o.observacoes ? `<div class="obs"><b>Observações:</b> ${esc(o.observacoes)}</div>` : ""}
+      <div class="ass"><div>${esc(nomeCid(c))}<br><small>paciente ou responsável</small></div>
+        <div>${esc(prof?.nome || "")}<br><small>${prof?.conselho ? esc(prof.conselho) + " " + esc(prof.registro_conselho || "") + (prof.uf_conselho ? "/" + esc(prof.uf_conselho) : "") : "cirurgião-dentista"}</small></div></div>
+      <div class="rod">Orçamento válido até ${dataBR(o.validade)}. Valores sujeitos a alteração após essa data ou se o plano de tratamento mudar.</div>
+      <script>window.onload = () => setTimeout(() => print(), 300)<\/script></body></html>`);
+    w.document.close();
+  }
+
+  // ---- lista de orçamentos na folha de rosto ----
+  async function carregarOrcamentos(cidadaoId){
+    const box = $("fr_orc"); if (!box || prontuarioId !== cidadaoId) return;
+    const { data, error } = await sb.from("orcamentos").select("*").eq("cidadao_id", cidadaoId).order("criado_em", { ascending: false }).limit(20);
+    if (error){ box.innerHTML = `<div class="nada">Erro: ${esc(error.message)}</div>`; return; }
+    const situacao = o => o.status === "Em aberto" && o.validade < hojeISO() ? "Vencido" : o.status;
+    const cor = { "Em aberto": "#3a6ea5", "Aprovado": "#1e8e4e", "Recusado": "#c0392b", "Vencido": "#6b7385" };
+    box.innerHTML = data.length ? data.map(o => { const s = situacao(o);
+      return `<div class="linha"><div class="grow"><b>Orçamento ${nOrc(o.numero)} · ${fmtR(o.total)}</b>
+        <small>${new Date(o.criado_em).toLocaleDateString("pt-BR")} · ${o.itens.length} procedimento(s)${o.entrada > 0 ? " · entrada " + fmtR(o.entrada) : ""} · válido até ${dataBR(o.validade)}</small></div>
+        <span class="st" style="color:${cor[s]};background:color-mix(in srgb,${cor[s]} 12%,#fff)">${s}</span>
+        <button class="sec mini" data-opdf="${o.id}">PDF</button>
+        <button class="sec mini" data-owa="${o.id}">WhatsApp</button>
+        ${o.status === "Em aberto" ? `<button class="mini verde" data-ost="${o.id}" data-v="Aprovado">Aprovou</button><button class="sec mini" data-ost="${o.id}" data-v="Recusado">Recusou</button>` : ""}</div>`; }).join("")
+      : '<div class="nada">Nenhum orçamento ainda. Monte o plano no odontograma e clique em “Gerar orçamento”.</div>';
+    const achar = id => data.find(o => o.id === id);
+    box.querySelectorAll("[data-opdf]").forEach(b => b.onclick = () => imprimirOrcamento(achar(b.dataset.opdf)));
+    box.querySelectorAll("[data-owa]").forEach(b => b.onclick = async () => {
+      const o = achar(b.dataset.owa), { data: c } = await sb.from("cidadaos").select("nome, nome_social, telefone").eq("id", o.cidadao_id).single();
+      if (!c?.telefone) return alert("O paciente não tem telefone cadastrado.");
+      let tel = soDigitos(c.telefone); if (tel.length <= 11) tel = "55" + tel;
+      const txt = `Olá, ${nomeCid(c).split(" ")[0]}! Aqui é da ${unidade.nome}. Segue o resumo do seu orçamento ${nOrc(o.numero)}: total de ${fmtR(o.total)}`
+        + (o.entrada > 0 ? `, e para começar o tratamento ${fmtR(o.entrada)}` : "") + `. Válido até ${dataBR(o.validade)}. Vou te enviar o PDF com todos os detalhes. Qualquer dúvida, estamos à disposição!`;
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(txt)}`, "_blank");
+    });
+    box.querySelectorAll("[data-ost]").forEach(b => b.onclick = async () => {
+      if (!confirm(`Marcar o orçamento como ${b.dataset.v.toUpperCase()}?`)) return;
+      const { error } = await sb.from("orcamentos").update({ status: b.dataset.v, decidido_em: new Date().toISOString() }).eq("id", b.dataset.ost);
+      if (error) return alert("Erro: " + error.message);
+      carregarOrcamentos(cidadaoId);
+    });
   }
 
   // ================= PRESCRIÇÃO =================
