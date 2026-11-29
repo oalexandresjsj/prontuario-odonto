@@ -59,7 +59,7 @@
   #telaSistema.recolhido{grid-template-columns:72px 1fr!important}
   .lateral{background:var(--lat);color:#fff;display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px;
     position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
-  .lat-topo{display:flex;align-items:center;gap:8px}
+  .lat-topo{display:flex;align-items:center;justify-content:flex-end;margin-bottom:-4px}
   .lat-marca{display:flex;gap:10px;align-items:center;flex:1;min-width:0}
   .marca{background:var(--terracota)!important;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15);overflow:hidden}
   .marca svg{width:22px;height:22px}
@@ -74,8 +74,11 @@
   .lat-rec:hover,.lat-eng:hover,.lat-eng.ativa{background:rgba(255,255,255,.22);color:#fff}
   .lat-rec svg,.lat-eng svg,nav.abas svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .lat-eng .badge{top:-5px;right:-5px;box-shadow:0 0 0 2px var(--lat)}
-  .lat-perfil{display:flex;align-items:center;gap:10px;padding:4px 2px 10px;border-bottom:1px solid rgba(255,255,255,.16)}
-  .lat-perfil .avatar{width:44px;height:44px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  .lat-perfil{display:flex;align-items:center;gap:12px;padding:0 2px 8px}
+  .lat-perfil .avatar{width:58px;height:58px;background:rgba(255,255,255,.16);color:#fff;font-size:19px;overflow:hidden}
+  .lat-perfil .lat-txt span{font-size:12px;color:rgba(255,255,255,.78);font-weight:500}
+  .lat-perfil .lat-txt b{font-size:17px;font-weight:800;line-height:1.2}
+  .lat-perfil .lat-eng{width:40px;height:40px;border-radius:12px}
   .avatar img{width:100%;height:100%;object-fit:cover}
   .minical{padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.16);user-select:none}
   .mc-topo{display:flex;align-items:center;justify-content:space-between;padding:0 0 4px}
@@ -161,6 +164,8 @@
   #telaSistema.recolhido .lateral{padding:14px 10px;align-items:center}
   #telaSistema.recolhido .lat-txt,#telaSistema.recolhido .minical,#telaSistema.recolhido nav.abas a span,#telaSistema.recolhido .lat-marca{display:none}
   #telaSistema.recolhido .lat-perfil{flex-direction:column;padding:4px 0 10px}
+  #telaSistema.recolhido .lat-perfil .avatar{width:44px;height:44px;font-size:15px}
+  #telaSistema.recolhido .lat-topo{justify-content:center;margin:0}
   #telaSistema.recolhido nav.abas a{justify-content:center;padding:11px}
   main{padding:14px 22px!important;width:100%;min-width:0}
   .barra h2{font-size:21px!important;letter-spacing:-.02em;color:var(--grafite)}
@@ -242,14 +247,15 @@
   .ag-legenda span{display:inline-flex;align-items:center;gap:5px}
   .ag-legenda i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
   .semana{display:grid;grid-template-columns:56px repeat(7,minmax(96px,1fr));background:var(--cartao);
-          overflow:auto;height:calc(100vh - 92px);font-size:12px}
+          overflow:auto;height:calc(100vh - 92px);font-size:12px;
+          grid-template-rows:30px;grid-auto-rows:28px;align-content:start}
   .semana .cab{position:sticky;top:0;z-index:5;background:var(--cartao);border-bottom:2px solid var(--cel-bh);height:30px;
                display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:700;color:var(--cab);letter-spacing:.04em}
   .semana .cab.hoje{color:var(--terracota);border-bottom-color:var(--terracota)}
   .semana .cab .cont{background:var(--fundo);color:var(--suave);margin:0;font-size:10px;height:16px;min-width:16px}
   .semana .hr{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--cab);font-variant-numeric:tabular-nums;
               border-top:1px solid var(--cel-bh);position:sticky;left:0;background:var(--cartao);z-index:2;border-right:1px solid var(--cel-b)}
-  .cel{min-height:28px;height:28px;border-top:1px solid var(--cel-bh);border-left:1px solid var(--cel-bv);padding:2px 3px;display:flex;gap:3px;
+  .cel{min-height:0;border-top:1px solid var(--cel-bh);border-left:1px solid var(--cel-bv);padding:2px 3px;display:flex;gap:3px;
        align-items:stretch;cursor:pointer;min-width:0;background:var(--cel);position:relative}
   .cel.meia,.semana .hr.meia{border-top-color:var(--cel-b)}
   .cel.fechado{background:repeating-linear-gradient(135deg,var(--cel-fl) 0 6px,var(--cel-fd) 6px 12px)}
@@ -263,7 +269,10 @@
        padding:0 6px;font-size:11.5px;font-weight:600;color:var(--texto);display:flex;align-items:center;white-space:nowrap;overflow:hidden;
        box-shadow:0 1px 2px rgba(27,35,48,.14);min-height:0;line-height:1.2}
   .cag span{overflow:hidden;text-overflow:ellipsis}
-  .cag small{font-weight:600;color:var(--suave);margin-right:5px;flex:none;line-height:1;font-size:10.5px}
+  .cag.longo{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:4px 7px;gap:2px;white-space:normal}
+  .cag.longo span{white-space:nowrap;max-width:100%}
+  .cag.longo small{margin:0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cag small{font-weight:600;color:var(--suave);margin-left:5px;flex:none;line-height:1;font-size:10.5px}
   .cag:hover{box-shadow:0 2px 8px rgba(27,35,48,.2)}
   .cag.s-Cancelado span,.cag.s-Faltou span{text-decoration:line-through;color:var(--suave)}
   .cag.apagado{opacity:.25} .cag.achado{box-shadow:0 0 0 2px var(--terracota)}
@@ -627,13 +636,12 @@
 <div id="telaSistema" class="oculto">
   <aside class="lateral">
     <div class="lat-topo">
-      <div class="lat-marca"><div class="marca" id="latLogo"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
-        <div class="lat-txt"><b id="topoUnidade"></b><span>Prontuário Odonto</span></div></div>
+      <span id="topoUnidade" class="oculto"></span><div id="latLogo" class="oculto"></div>
       <button class="lat-rec" onclick="recolherLateral()" title="Recolher ou abrir o menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
     </div>
     <div class="lat-perfil">
       <div class="avatar" id="latAvatar"></div>
-      <div class="lat-txt"><b id="latNome"></b><span id="topoUsuario"></span></div>
+      <div class="lat-txt"><span>Olá,</span><b id="latNome"></b><span id="topoUsuario" class="oculto"></span></div>
       <button class="lat-eng" id="linkConfig" onclick="abrirAba('config')" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="badgePedidos" class="badge"></span></button>
     </div>
     <div id="miniCal" class="minical"></div>
@@ -937,7 +945,7 @@
     unidade = lot.unidades;
     $("topoUnidade").textContent = unidade.nome;
     $("topoUsuario").textContent = lot.cbo_descricao ?? lot.perfil;
-    $("latNome").textContent = usuario.nome;
+    $("latNome").textContent = usuario.nome.split(" ")[0]; $("latNome").title = usuario.nome;
     logoUni = null; mostrarIdentidade();
     $("telaSistema").classList.toggle("recolhido", !!lerLocal("po_recolhido"));
     mostrar("telaSistema");
@@ -1034,7 +1042,16 @@
   function htmlEscolherCidadao(){
     return `<label class="obrig">Paciente</label>
       <div id="boxBuscaCid"><input id="buscaCid" placeholder="Digite nome ou CPF" autocomplete="off">
-      <div id="resCid" class="resultados oculto"></div></div>
+      <div id="resCid" class="resultados oculto"></div>
+      <button type="button" class="sec mini" id="novoCidAbrir" style="margin-top:6px">+ Paciente novo</button></div>
+      <div id="novoCidBox" class="bloco oculto" style="margin-top:6px;padding:10px 12px">
+        <div class="grade"><div style="grid-column:1/-1"><label style="margin-top:0" class="obrig">Nome completo</label><input id="nc_nome"></div>
+          <div><label class="obrig">Nascimento</label><input id="nc_nasc" type="date"></div>
+          <div><label class="obrig">Sexo</label><select id="nc_sexo"><option value=""></option><option>Feminino</option><option>Masculino</option><option>Ignorado</option></select></div>
+          <div style="grid-column:1/-1"><label>Telefone (WhatsApp)</label><input id="nc_tel" inputmode="tel" placeholder="(92) 99999-9999"></div></div>
+        <div id="nc_msg" class="msg"></div>
+        <div class="acoes" style="margin-top:4px"><button type="button" class="sec mini" id="nc_cancela">Cancelar</button><button type="button" class="mini" id="nc_ok">Cadastrar e escolher</button></div>
+      </div>
       <div id="cidEscolhido" class="escolhido oculto"></div>`;
   }
   function ligarEscolherCidadao(pre){
@@ -1047,8 +1064,27 @@
       $("cidEscolhido").innerHTML = `<div><b>${esc(nomeCid(c))}</b><br>
         <span style="font-size:13px;color:var(--suave)">${esc(idade(c.data_nascimento))}</span></div>
         <button type="button" class="sec mini" id="trocarCid">Trocar</button>`;
+      $("novoCidBox").classList.add("oculto");
       $("trocarCid").onclick = () => { cidadaoEscolhido = null; $("cidEscolhido").classList.add("oculto");
         $("boxBuscaCid").classList.remove("oculto"); $("buscaCid").focus(); };
+    };
+    // cadastro rápido, sem sair da janela
+    const abrirNovo = nome => { $("boxBuscaCid").classList.add("oculto"); $("novoCidBox").classList.remove("oculto");
+      $("nc_nome").value = nome || ""; setTimeout(() => $(nome ? "nc_nasc" : "nc_nome").focus(), 30); };
+    $("novoCidAbrir").onclick = () => abrirNovo(/\d/.test($("buscaCid").value) ? "" : $("buscaCid").value.trim());
+    $("nc_cancela").onclick = () => { $("novoCidBox").classList.add("oculto"); $("boxBuscaCid").classList.remove("oculto"); };
+    $("nc_ok").onclick = async () => {
+      const m = t => { $("nc_msg").className = "msg erro"; $("nc_msg").textContent = t; };
+      const nome = $("nc_nome").value.trim().replace(/\s+/g, " ");
+      if (nome.split(" ").length < 2) return m("Escreva nome e sobrenome.");
+      if (!$("nc_nasc").value || $("nc_nasc").value > hojeISO()) return m("Informe a data de nascimento.");
+      if (!$("nc_sexo").value) return m("Escolha o sexo.");
+      $("nc_ok").disabled = true;
+      const { data, error } = await sb.from("cidadaos").insert({ unidade_id: unidade.id, nome, data_nascimento: $("nc_nasc").value,
+        sexo: $("nc_sexo").value, telefone: $("nc_tel").value.trim() || null, ativo: true }).select("id, nome, nome_social, data_nascimento, telefone").single();
+      $("nc_ok").disabled = false;
+      if (error) return m("Erro: " + error.message);
+      escolher(data);
     };
     $("buscaCid").addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
       const termo = $("buscaCid").value.trim();
@@ -1058,7 +1094,8 @@
       $("resCid").innerHTML = dados.length ? dados.map(c => `<div class="item" data-id="${c.id}">
           <div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
           <div class="dados"><b>${esc(nomeCid(c))}</b><span>${esc(idade(c.data_nascimento))} · ${dataBR(c.data_nascimento)}</span></div></div>`).join("")
-        : '<div class="vazio" style="padding:14px">Nenhum paciente encontrado. Cadastre na aba Pacientes.</div>';
+        : `<div class="vazio" style="padding:12px">Nenhum paciente com esse nome. <a href="#" id="nc_link" style="color:var(--azul);font-weight:700">Cadastrar agora</a></div>`;
+      if ($("nc_link")) $("nc_link").onclick = e => { e.preventDefault(); abrirNovo(/\d/.test(termo) ? "" : termo); };
       $("resCid").querySelectorAll(".item").forEach(el => el.onclick = () => escolher(dados.find(c => c.id === el.dataset.id)));
     }, 250); });
     if (pre?.id) escolher(pre); else setTimeout(() => $("buscaCid").focus(), 50);
@@ -1090,7 +1127,7 @@
     return e.dias[dow].some((on, i) => on && m >= minDe(e.turnos[i].ini) && m < minDe(e.turnos[i].fim));
   }
 
-  function mudarDia(n){ $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * 7); carregarAgenda(); }   // anda de semana em semana
+  function mudarDia(n){ $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * 7); mcMes = null; carregarAgenda(); }   // anda de semana em semana
   function irHoje(){ $("diaAgenda").value = hojeISO(); mcMes = null; carregarAgenda(); }
   function irParaDia(d){ $("diaAgenda").value = d;
     if ($("abaAgenda").classList.contains("oculto")) abrirAba("agenda"); else carregarAgenda(); }
@@ -1165,27 +1202,41 @@
       agendaDoDia.forEach(a => { const m = slotM(a); mi = Math.min(mi, m); mf = Math.max(mf, m + Math.max(PASSO, a.duracao_min || PASSO)); });
       mi -= mi % PASSO;
       const linhas = []; for (let m = mi; m < mf; m += PASSO) linhas.push(hDe(m));
-      // cada consulta ocupa todos os horários da sua duração
-      const porCel = {};
-      agendaDoDia.forEach(a => {
-        const m0 = slotM(a), fimA = minDe(horaHM(a.hora)) + (a.duracao_min || PASSO);
-        for (let m = m0; m === m0 || m < fimA; m += PASSO) (porCel[a.data + "|" + hDe(m)] ||= []).push({ a, cont: m !== m0 });
+      // cada consulta é um bloco que ocupa todas as linhas da sua duração (desmarcadas não ocupam)
+      const idx = new Map(linhas.map((h, k) => [h, k]));
+      const blocosDia = {};
+      agDias.forEach(d => {
+        const lista = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado")
+          .map(a => { const r0 = idx.get(hDe(slotM(a))), fimA = minDe(horaHM(a.hora)) + (a.duracao_min || PASSO);
+            return { a, r0, r1: Math.max(r0 + 1, Math.ceil((fimA - mi) / PASSO)) }; })
+          .sort((x, y) => x.r0 - y.r0 || x.a.hora.localeCompare(y.a.hora));
+        const blocos = [];
+        lista.forEach(x => { const b = blocos[blocos.length - 1];
+          if (b && x.r0 < b.r1){ b.r1 = Math.max(b.r1, x.r1); b.itens.push(x); } else blocos.push({ r0: x.r0, r1: x.r1, itens: [x] }); });
+        blocosDia[d] = blocos;
       });
+      const durTxt = m => m % 60 === 0 ? `${m / 60}h` : m > 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
 
-      $("gradeAgenda").style.gridTemplateColumns = `62px repeat(${agDias.length},minmax(104px,1fr))`;
-      let html = '<div class="cab" style="left:0;z-index:6"></div>' + agDias.map(d => {
+      $("gradeAgenda").style.gridTemplateColumns = `56px repeat(${agDias.length},minmax(96px,1fr))`;
+      let html = '<div class="cab" style="left:0;z-index:6;grid-row:1;grid-column:1"></div>' + agDias.map((d, c) => {
         const n = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado").length;
-        return `<div class="cab ${d === hoje ? "hoje" : ""}">${DIAS_CURTO[diaSemana(d)]} ${d.slice(8,10)}/${d.slice(5,7)}<span class="cont">${n || ""}</span></div>`;
+        return `<div class="cab ${d === hoje ? "hoje" : ""}" style="grid-row:1;grid-column:${c + 2}">${DIAS_CURTO[diaSemana(d)]} ${d.slice(8,10)}/${d.slice(5,7)}<span class="cont">${n || ""}</span></div>`;
       }).join("");
-      linhas.forEach(h => {
-        const meia = h.endsWith(":00") ? "" : " meia";
-        html += `<div class="hr${meia}">${h}</div>`;
-        agDias.forEach(d => {
-          const lista = porCel[d + "|" + h] || [];
-          const cards = lista.map(({ a, cont }) => `<div class="cag ${classeStatus(a.status)}${cont ? " cont" : ""}" data-id="${a.id}"
-              title="${esc(horaHM(a.hora) + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + (a.duracao_min || PASSO) + " min · " + rotuloAg(a.status))}">${!cont && horaHM(a.hora) !== h ? `<small>${horaHM(a.hora)}</small>` : ""}<span>${esc(nomeCid(a.cidadaos))}</span></div>`).join("");
-          html += `<div class="cel${meia}${lista.length ? " tem" : ""}${horarioAberto(diaSemana(d), h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}" data-d="${d}" data-h="${h}">
-            ${cards}${!lista.length ? `<span class="chora"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>${h}</span>` : lista.every(x => x.cont) ? "" : `<div class="cmais"><i>+</i><b>${h}</b></div>`}</div>`;
+      linhas.forEach((h, k) => {
+        const meia = h.endsWith(":00") ? "" : " meia", lin = k + 2;
+        html += `<div class="hr${meia}" style="grid-row:${lin};grid-column:1">${h}</div>`;
+        agDias.forEach((d, c) => {
+          const base = `${meia}${horarioAberto(diaSemana(d), h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}`;
+          const b = blocosDia[d].find(x => k >= x.r0 && k < x.r1);
+          if (b && b.r0 !== k) return;                                    // linha coberta pelo bloco de cima
+          if (b){
+            const alto = b.r1 - b.r0 > 1;
+            const cards = b.itens.map(({ a }) => { const ini = horaHM(a.hora), dur = a.duracao_min || PASSO, fim = hDe(minDe(ini) + dur);
+              return `<div class="cag ${classeStatus(a.status)}${alto ? " longo" : ""}" data-id="${a.id}"
+                title="${esc(ini + " às " + fim + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + rotuloAg(a.status))}">
+                <span>${esc(nomeCid(a.cidadaos))}</span>${alto ? `<small>${b.itens.length > 1 ? ini + " · " + durTxt(dur) : ini + "–" + fim + " · " + durTxt(dur)}</small>` : ini !== h ? `<small>${ini}</small>` : ""}</div>`; }).join("");
+            html += `<div class="cel tem${base}" style="grid-row:${lin} / span ${b.r1 - b.r0};grid-column:${c + 2}" data-d="${d}" data-h="${h}">${cards}</div>`;
+          } else html += `<div class="cel${base}" style="grid-row:${lin};grid-column:${c + 2}" data-d="${d}" data-h="${h}"><span class="chora"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>${h}</span></div>`;
         });
       });
       $("gradeAgenda").innerHTML = html;
@@ -1238,7 +1289,15 @@
   document.addEventListener("click", e => { if (!e.target.closest(".ag-busca")) $("buscaAgRes")?.classList.add("oculto"); });
 
   // ---- marcar consulta ----
-  function novoAgendamento(hora, dia){
+  const DURACOES = [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 hora"], [75, "1h15"], [90, "1h30"], [105, "1h45"], [120, "2 horas"]];
+  const opcoesDur = atual => DURACOES.map(([v, t]) => `<option value="${v}" ${v === atual ? "selected" : ""}>${t}</option>`).join("");
+  // já tem alguém nesse horário (mesmo profissional, mesma semana na tela)?
+  function conflito(dia, hora, dur, ignorar){
+    const i0 = minDe(hora), i1 = i0 + dur;
+    return agendaDoDia.find(a => a.id !== ignorar && a.data === dia && a.status !== "Cancelado"
+      && minDe(horaHM(a.hora)) < i1 && i0 < minDe(horaHM(a.hora)) + (a.duracao_min || PASSO));
+  }
+    function novoAgendamento(hora, dia){
     const prof = colegas.find(c => c.id === $("profAgenda").value);
     dia = dia || $("diaAgenda").value || hojeISO();
     abrirModal(`<h3>Nova consulta</h3>
@@ -1249,20 +1308,30 @@
         <div><label>Horário</label><input id="agHora" type="time" value="${hora || ""}"></div>
       </div>
       <div class="grade">
-        <div><label>Duração</label><select id="agDur">
-          <option value="30">30 min</option><option value="60">1 hora</option><option value="15">15 min</option>
-          <option value="45">45 min</option><option value="90">1h30</option></select></div>
+        <div><label>Duração</label><select id="agDur">${opcoesDur(30)}</select></div>
         <div><label>Tipo</label><select id="agTipo">${TIPOS.map(t => `<option>${t}</option>`).join("")}</select></div>
       </div>
       <label>Observação</label><input id="agObs">
+      <div id="agAviso" class="nada" style="margin-top:8px"></div>
       <div id="agMsg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button>
         <button id="agSalvar">Marcar</button></div>`);
     ligarEscolherCidadao(pacientePendente);
+    const avisar = () => { const d = $("agData").value, h = $("agHora").value, av = [];
+      if (d && h){
+        if (d + "T" + h < hojeISO() + "T" + new Date().toTimeString().slice(0, 5)) av.push("Esse horário já passou.");
+        else if (!horarioAberto(diaSemana(d), hDe(minDe(h) - minDe(h) % PASSO))) av.push("Fora do horário de atendimento da escala.");
+        const ja = conflito(d, h, +$("agDur").value);
+        if (ja) av.push(`Bate com ${nomeCid(ja.cidadaos)} às ${horaHM(ja.hora)}.`);
+      }
+      $("agAviso").innerHTML = av.map(t => `<span style="color:#B45309">⚠ ${esc(t)}</span>`).join("<br>"); };
+    ["agData", "agHora", "agDur"].forEach(id => $(id).addEventListener("input", avisar)); avisar();
     $("agSalvar").onclick = async () => {
       const erro = t => { $("agMsg").className = "msg erro"; $("agMsg").textContent = t; };
       if (!cidadaoEscolhido) return erro("Escolha o paciente.");
       if (!$("agData").value || !$("agHora").value) return erro("Informe o dia e o horário.");
+      const ja = conflito($("agData").value, $("agHora").value, +$("agDur").value);
+      if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Marcar mesmo assim (encaixe)?`)) return;
       $("agSalvar").disabled = true;
       const { error } = await sb.from("agendamentos").insert({
         unidade_id: unidade.id, profissional_id: $("profAgenda").value, cidadao_id: cidadaoEscolhido.id,
@@ -1357,12 +1426,15 @@
         <div><label>Novo dia</label><input id="rmData" type="date" value="${a.data}"></div>
         <div><label>Horário</label><input id="rmHora" type="time" value="${horaHM(a.hora)}"></div>
       </div>
+      <label>Duração</label><select id="rmDur">${opcoesDur(a.duracao_min || 30)}</select>
       <div id="rmMsg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="rmOk">Remarcar</button></div>`);
     $("rmOk").onclick = async () => {
       if (!$("rmData").value || !$("rmHora").value){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Informe o dia e o horário."; return; }
+      const ja = conflito($("rmData").value, $("rmHora").value, +$("rmDur").value, a.id);
+      if (ja && !confirm(`${nomeCid(ja.cidadaos)} já está marcado(a) às ${horaHM(ja.hora)}, e os horários se encontram. Remarcar mesmo assim (encaixe)?`)) return;
       $("rmOk").disabled = true;
-      const { error } = await sb.from("agendamentos").update({ data: $("rmData").value, hora: $("rmHora").value, status: "Agendado" }).eq("id", a.id);
+      const { error } = await sb.from("agendamentos").update({ data: $("rmData").value, hora: $("rmHora").value, duracao_min: +$("rmDur").value, status: "Agendado" }).eq("id", a.id);
       if (error){ $("rmOk").disabled = false; $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Erro: " + error.message; return; }
       $("diaAgenda").value = $("rmData").value;
       fecharModal(); carregarAgenda();
@@ -1553,7 +1625,7 @@
 
   // confirmar as consultas de amanhã (WhatsApp + marcar Confirmado)
   function confirmarAmanha(lista, dia){
-    const msg = a => `Olá, ${nomeCid(a.cidadaos).split(" ")[0]}! Aqui é da equipe de saúde bucal da ${unidade.nome}. Lembrando da sua consulta amanhã, ${dataBR(dia)}, às ${horaHM(a.hora)}. Você confirma? Responda SIM ou NÃO.`;
+    const msg = a => `Olá, ${nomeCid(a.cidadaos).split(" ")[0]}! Aqui é da ${tipoUni === "Unidade de saúde" ? "equipe de saúde bucal da " : ""}${unidade.nome}. Lembrando da sua consulta amanhã, ${dataBR(dia)}, às ${horaHM(a.hora)}. Você confirma? Responda SIM ou NÃO.`;
     abrirModal(`<h3>Confirmar consultas de amanhã</h3><div class="sub">${dataBR(dia)} · ${lista.length} sem confirmação</div>
       <div style="margin-top:8px">${lista.map(a => `<div class="linha" data-cf="${a.id}">
         <div class="pn-hora">${horaHM(a.hora)}</div>
