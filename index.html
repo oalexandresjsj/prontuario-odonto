@@ -36,7 +36,7 @@
   label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
   input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:8px;
         font-size:15px;outline:none;background:#fff;font-family:inherit;color:inherit}
-  input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(46,94,102,.16)}
+  input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 18%,transparent)}
   button{padding:10px 14px;border:0;border-radius:10px;background:var(--azul);color:#fff;transition:background .15s,box-shadow .15s;
          font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
   button:hover{background:var(--azul-esc)}
@@ -55,39 +55,122 @@
        padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle;font-weight:600}
 
   /* ---------- LAYOUT: MENU LATERAL ---------- */
-  #telaSistema:not(.oculto){display:grid;grid-template-columns:248px 1fr;min-height:100vh}
-  .lateral{background:var(--salvia2);border-right:1px solid #DCE6E5;display:flex;flex-direction:column;padding:18px 12px;
-    position:sticky;top:0;height:100vh;overflow-y:auto}
-  .lat-marca{display:flex;gap:10px;align-items:center;padding:0 6px 16px}
-  .lat-marca b{display:block;font-size:15px;color:var(--verde);letter-spacing:-.01em}
-  .lat-marca span{font-size:11px;color:#5F7276}
-  .marca{background:var(--terracota)!important;color:#fff;box-shadow:0 3px 10px rgba(184,124,110,.30)}
+  #telaSistema:not(.oculto){display:grid;grid-template-columns:264px 1fr;min-height:100vh;transition:grid-template-columns .18s}
+  #telaSistema.recolhido{grid-template-columns:76px 1fr!important}
+  .lateral{background:var(--salvia2);border-right:1px solid var(--borda);display:flex;flex-direction:column;padding:16px 14px;gap:14px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}
+  .lat-topo{display:flex;align-items:center;gap:8px}
+  .lat-marca{display:flex;gap:10px;align-items:center;flex:1;min-width:0}
+  .marca{background:var(--terracota)!important;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12);overflow:hidden}
   .marca svg{width:22px;height:22px}
-  .lat-unidade{background:rgba(255,253,249,.6);border-radius:10px;padding:8px 12px;margin:0 2px 14px}
-  .lat-unidade span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5F7276;font-weight:600}
-  .lat-unidade b{font-size:14px;color:var(--verde)}
-  nav.abas{display:flex;flex-direction:column;gap:3px;flex:1}
-  nav.abas a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#34484C;font-weight:500;
-    font-size:14px;text-decoration:none;cursor:pointer;border-left:3px solid transparent;transition:background .15s,color .15s}
-  nav.abas a:hover{background:rgba(255,253,249,.55)}
-  nav.abas a.ativa{background:var(--pessego);color:var(--terracota);font-weight:700;border-left-color:var(--terracota)}
-  nav.abas svg,.lat-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-  .lat-rodape{border-top:1px solid #DCE6E5;padding-top:12px;margin-top:12px;display:flex;flex-direction:column;gap:2px}
-  .lat-user{display:flex;gap:10px;align-items:center;padding:4px 6px 10px}
-  .lat-user .avatar{width:36px;height:36px;background:var(--verde);color:#fff;font-size:13px}
-  .lat-user b{display:block;font-size:13px;color:var(--grafite)}
-  .lat-user span{display:block;font-size:11px;color:#5F7276;line-height:1.3}
-  .lat-btn{background:transparent;color:#34484C;display:flex;align-items:center;gap:11px;padding:8px 12px;font-weight:500;
-    font-size:13px;text-align:left;position:relative;border-radius:10px}
-  .lat-btn:hover{background:rgba(255,253,249,.55)}
-  .lat-btn .badge{position:static;margin-left:auto;box-shadow:none}
-  main{padding:26px 30px!important;width:100%}
+  .marca img{width:100%;height:100%;object-fit:cover}
+  .marca.com-logo{background:#fff!important}
+  .marca.com-logo img{object-fit:contain}
+  .lat-txt{min-width:0;flex:1}
+  .lat-txt b{display:block;font-size:14px;color:var(--grafite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+  .lat-txt span{display:block;font-size:11.5px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lat-rec,.lat-eng{background:transparent;color:var(--suave);width:36px;height:36px;padding:0;justify-content:center;border-radius:10px;flex:none;position:relative}
+  .lat-rec:hover,.lat-eng:hover{background:var(--salvia);color:var(--azul)}
+  .lat-rec svg,.lat-eng svg,nav.abas svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .lat-eng.ativa{background:var(--pessego);color:var(--terracota)}
+  .lat-eng .badge{top:-4px;right:-4px;box-shadow:0 0 0 2px var(--salvia2)}
+  .lat-perfil{display:flex;align-items:center;gap:10px;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:10px}
+  .lat-perfil .avatar{width:42px;height:42px;background:var(--azul);color:#fff;font-size:14px;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .minical{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:10px 8px 8px;user-select:none}
+  .mc-topo{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px}
+  .mc-topo b{font-size:13.5px;color:var(--grafite)}
+  .mc-topo button{background:transparent;color:var(--suave);width:28px;height:28px;padding:0;justify-content:center;border-radius:8px;font-size:16px}
+  .mc-topo button:hover{background:var(--salvia);color:var(--azul)}
+  .mc-grade{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+  .mc-sem{font-size:10.5px;font-weight:700;color:var(--suave);text-align:center;padding:3px 0}
+  .mc-dia{height:28px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--texto);cursor:pointer;position:relative}
+  .mc-dia span{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .mc-dia:hover span{background:var(--salvia);color:var(--azul)}
+  .mc-dia.fora{color:var(--cinza);font-weight:500}
+  .mc-dia.nasem{background:var(--salvia)}
+  .mc-dia.nasem.ini{border-radius:14px 0 0 14px} .mc-dia.nasem.fim{border-radius:0 14px 14px 0}
+  .mc-dia.hoje span{box-shadow:inset 0 0 0 2px var(--terracota);color:var(--terracota);font-weight:800}
+  nav.abas{display:flex;flex-direction:column;gap:3px}
+  nav.abas a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--texto);font-weight:500;
+    font-size:14px;text-decoration:none;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
+  nav.abas a:hover{background:var(--salvia)}
+  nav.abas a.ativa{background:var(--pessego);color:var(--terracota);font-weight:700}
+  body:not(.modo-sus) .so-sus{display:none!important}
+  /* ---------- CONFIGURAÇÕES ---------- */
+  .cfg-abas{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--borda);margin-bottom:16px}
+  .cfg-abas button{background:transparent;color:var(--suave);border-radius:10px 10px 0 0;padding:10px 14px;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .cfg-abas button:hover{background:var(--salvia);color:var(--azul)}
+  .cfg-abas button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:700}
+  .cfg-sec{max-width:760px}
+  .cfg-sec .bloco+.bloco{margin-top:12px}
+  .cfg-linha{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--borda)}
+  .cfg-linha:first-of-type{border-top:0;padding-top:4px}
+  .cfg-linha>span{width:170px;flex:none;font-size:13.5px;color:var(--suave);font-weight:600}
+  .cfg-linha>div{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opc{background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:8px 14px;font-weight:600}
+  .opc:hover{background:var(--salvia)}
+  .opc.on{border-color:var(--azul);box-shadow:0 0 0 1px var(--azul);color:var(--azul);background:var(--salvia)}
+  .opc-fonte{min-width:150px;font-size:15px}
+  .paleta{display:inline-flex;align-items:center;gap:8px}
+  .paleta i{width:18px;height:18px;border-radius:50%;display:inline-block}
+  .foto-prev{width:64px;height:64px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;
+             font-weight:700;font-size:20px;overflow:hidden;flex:none}
+  .foto-prev img,.logo-prev img{width:100%;height:100%;object-fit:cover}
+  .logo-prev{width:84px;height:84px;border-radius:14px;border:1px dashed var(--borda);display:flex;align-items:center;justify-content:center;
+             overflow:hidden;color:var(--suave);font-size:12px;background:#fff;flex:none}
+  .logo-prev img{object-fit:contain}
+  .arq{display:inline-flex;align-items:center;cursor:pointer;margin:0;padding:9px 14px;border:1px solid var(--borda);border-radius:10px;
+       color:var(--azul);font-weight:600;font-size:14px;background:var(--cartao)}
+  .arq:hover{background:var(--salvia)}
+  .tab-turnos{width:100%;border-collapse:collapse;font-size:14px}
+  .tab-turnos th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);text-align:center;padding:8px;background:var(--hover)}
+  .tab-turnos th:first-child,.tab-turnos td:first-child{text-align:left}
+  .tab-turnos td{padding:8px;border-top:1px solid var(--borda);text-align:center}
+  .tab-turnos input[type=checkbox]{width:18px;height:18px;margin:0;vertical-align:middle;accent-color:var(--azul)}
+  .turno-hr{display:grid;grid-template-columns:70px 130px 22px 130px;align-items:center;gap:8px;padding:6px 0;font-size:14px;color:var(--suave)}
+  .turno-hr input{margin:0;height:38px}
+  .ag-pend{display:flex;align-items:center;gap:10px;background:var(--pessego);color:var(--texto);border-radius:12px;padding:8px 10px 8px 14px;margin-bottom:10px;font-size:14px}
+  .ag-pend b{color:var(--terracota)}
+  .ag-pend button{margin-left:auto}
+  .icone{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;flex:none}
+  .icone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .cag.cont{border:0;border-left:3px solid var(--c,var(--cinza));border-radius:4px;background:color-mix(in srgb,var(--c,var(--cinza)) 13%,var(--cartao))}
+  .cag.cont span{visibility:hidden}
+  body.modo-sus .so-cons{display:none!important}
+  body.letra-maior main,body.letra-maior .modal{zoom:1.1}
+
+  /* ---------- TEMA ESCURO ---------- */
+  html[data-tema="escuro"]{color-scheme:dark;--fundo:#111618;--cartao:#1A2124;--texto:#E1E9EA;--suave:#93A5A8;--borda:#2A3437;
+    --areia:#111618;--grafite:#E9F0F0;--cinza:#6F7B85;--ok:#3DB874;--erro:#E5534B}
+  html[data-tema="escuro"] input,html[data-tema="escuro"] select,html[data-tema="escuro"] textarea,html[data-tema="escuro"] button.sec,
+  html[data-tema="escuro"] .ag-res,html[data-tema="escuro"] .cag,html[data-tema="escuro"] .chip,html[data-tema="escuro"] .seg button,
+  html[data-tema="escuro"] .dg-card input,html[data-tema="escuro"] .dg-card select,html[data-tema="escuro"] .dg-bloco,
+  html[data-tema="escuro"] .orc-st,html[data-tema="escuro"] .semana .hr{background:var(--cartao)}
+  html[data-tema="escuro"] .alerta.neutro,html[data-tema="escuro"] .vitais div,html[data-tema="escuro"] .dg-card,html[data-tema="escuro"] .dg-chips button,
+  html[data-tema="escuro"] .totais-plano,html[data-tema="escuro"] .orc-caixa,html[data-tema="escuro"] .oc-etapa,
+  html[data-tema="escuro"] .tab-cfg tr.grupo.grupo-orc td{background:#20292C}
+  html[data-tema="escuro"] .orc-so-voce,html[data-tema="escuro"] .oc-voce{background:#2A261C;color:#D9C38E}
+  html[data-tema="escuro"] .cel.fechado{background:repeating-linear-gradient(135deg,#161C1E 0 6px,#1D2427 6px 12px)}
+  html[data-tema="escuro"] .cel.hoje{background-color:color-mix(in srgb,var(--terracota) 8%,var(--cartao))}
+  html[data-tema="escuro"] .cel.fechado.hoje{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--terracota) 10%,#161C1E) 0 6px,#1D2427 6px 12px)}
+  html[data-tema="escuro"] .cel.meia,html[data-tema="escuro"] .semana .hr.meia{border-top-color:#252E31}
+  html[data-tema="escuro"] .modal{box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  html[data-tema="escuro"] .dente .num{background:var(--cartao);color:var(--texto)}
+  html[data-tema="escuro"] .cag.cont{background:color-mix(in srgb,var(--c,var(--cinza)) 28%,var(--cartao))}
+  html[data-tema="escuro"] .st[class*="s-"]{background:color-mix(in srgb,var(--c) 22%,var(--cartao))}
+
+  #telaSistema.recolhido .lateral{padding:16px 10px;align-items:center}
+  #telaSistema.recolhido .lat-txt,#telaSistema.recolhido .minical,#telaSistema.recolhido nav.abas a span,#telaSistema.recolhido .lat-marca{display:none}
+  #telaSistema.recolhido .lat-perfil{flex-direction:column;background:transparent;border:0;padding:0}
+  #telaSistema.recolhido nav.abas a{justify-content:center;padding:11px}
+  main{padding:24px 28px!important;width:100%;min-width:0}
   .barra h2{font-size:24px!important;letter-spacing:-.02em;color:var(--grafite)}
   @media (max-width:900px){
     #telaSistema:not(.oculto){grid-template-columns:1fr}
     .lateral{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px}
-    .lat-marca,.lat-unidade{padding:0;margin:0} nav.abas{flex-direction:row;overflow-x:auto;flex-basis:100%}
-    nav.abas a span{display:none} .lat-rodape{flex-direction:row;border:0;margin:0;padding:0} .lat-user{display:none} .lat-btn span{display:none}
+    .minical,.lat-rec{display:none} .lat-perfil{padding:6px} nav.abas{flex-direction:row;overflow-x:auto;flex-basis:100%}
+    nav.abas a span{display:none}
   }
 
   .badge{display:none;position:absolute;top:-6px;right:-6px;background:#D9534F;color:#fff;border-radius:20px;min-width:20px;height:20px;
@@ -135,6 +218,65 @@
   .ag[class*="s-"]{border-left-color:var(--c)}
   .st[class*="s-"]{color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
   .ag.s-Cancelado b{text-decoration:line-through;color:var(--suave)}
+
+  /* ---------- AGENDA DA SEMANA ---------- */
+  .ag-barra{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .ag-barra button{height:40px}
+  button.redondo{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;font-size:18px;flex:none}
+  button.hojeb{border-radius:20px;padding:0 18px;background:var(--terracota);border-color:var(--terracota)}
+  .ag-busca{position:relative;flex:1;min-width:270px;max-width:460px}
+  .ag-busca input{padding-left:38px;border-radius:22px;height:40px;margin:0}
+  .ag-busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--suave)}
+  .ag-res{position:absolute;left:0;right:0;top:46px;background:#fff;border:1px solid var(--borda);border-radius:12px;
+          box-shadow:0 8px 24px rgba(31,42,46,.12);z-index:30;overflow:hidden}
+  .ag-res div{padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-top:1px solid var(--borda);font-size:14px}
+  .ag-res div:first-child{border-top:0}
+  .ag-res div:hover{background:var(--hover)}
+  .ag-res small{color:var(--suave);margin-left:auto;white-space:nowrap}
+  .ag-prof{width:auto;max-width:240px;height:40px;margin:0}
+  .cont{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;
+        background:var(--azul);color:#fff;font-size:12px;font-weight:700;margin-left:6px}
+  .cont:empty{display:none}
+  .ag-legenda{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 10px 4px;font-size:12.5px;color:var(--suave)}
+  .ag-legenda span{display:inline-flex;align-items:center;gap:6px}
+  .ag-legenda i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+  .semana{display:grid;grid-template-columns:62px repeat(7,minmax(104px,1fr));background:var(--cartao);border:1px solid var(--borda);
+          border-radius:14px;overflow:auto;max-height:calc(100vh - 170px);box-shadow:0 1px 2px rgba(31,42,46,.04)}
+  .semana .cab{position:sticky;top:0;z-index:5;background:var(--cartao);border-bottom:2px solid var(--borda);height:44px;
+               display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--grafite);letter-spacing:.02em}
+  .semana .cab.hoje{color:var(--terracota);border-bottom-color:var(--terracota)}
+  .semana .cab .cont{background:var(--salvia);color:var(--azul);margin:0}
+  .semana .hr{display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--suave);font-variant-numeric:tabular-nums;
+              border-top:1px solid var(--borda);position:sticky;left:0;background:var(--cartao);z-index:2}
+  .cel{min-height:42px;border-top:1px solid var(--borda);border-left:1px solid var(--borda);padding:3px;display:flex;gap:3px;
+       align-items:stretch;cursor:pointer;min-width:0}
+  .cel.meia,.semana .hr.meia{border-top-style:dashed;border-top-color:#EDF1F1}
+  .cel.fechado{background:repeating-linear-gradient(135deg,#F1F4F5 0 6px,#F8FAFA 6px 12px)}
+  .cel.hoje{background-color:#FBF4F1}
+  .cel.fechado.hoje{background:repeating-linear-gradient(135deg,#F7ECE7 0 6px,#FBF4F1 6px 12px)}
+  .cel .chora{margin:auto;font-size:12.5px;font-weight:700;color:var(--azul);opacity:0}
+  .cel:hover .chora{opacity:1}
+  .cel:not(.tem):hover{background:var(--salvia)}
+  .cag{flex:1;min-width:0;background:#fff;border:1px solid var(--borda);border-bottom:3px solid var(--c,var(--cinza));border-radius:7px;
+       padding:0 8px;font-size:13px;font-weight:700;color:var(--grafite);display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+  .cag span{overflow:hidden;text-overflow:ellipsis}
+  .cag small{font-weight:600;color:var(--suave);margin-right:5px;flex:none}
+  .cag:hover{box-shadow:0 2px 8px rgba(31,42,46,.12)}
+  .cag.s-Cancelado span,.cag.s-Faltou span{text-decoration:line-through;color:var(--suave)}
+  .cag.apagado{opacity:.25} .cag.achado{box-shadow:0 0 0 2px var(--terracota)}
+  .cmais{flex:0 0 34px;border:1px dashed #C9D3D4;border-radius:7px;display:flex;align-items:center;justify-content:center;
+         color:var(--suave);font-size:15px}
+  .cmais b{display:none;font-size:11px;color:var(--azul)}
+  .cel:hover .cmais{flex-basis:44px;border-color:var(--azul)} .cel:hover .cmais b{display:block} .cel:hover .cmais i{display:none}
+  .cmais i{font-style:normal}
+  .esc-dia{display:grid;grid-template-columns:118px 1fr;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--borda)}
+  .esc-dia:first-of-type{border-top:0}
+  .esc-hrs{display:grid;grid-template-columns:86px 120px 20px 120px;align-items:center;gap:6px 6px;font-size:13px;color:var(--suave)}
+  .esc-hrs input{width:120px;margin:0;height:38px}
+  .esc-dia.off .esc-hrs{opacity:.35;pointer-events:none}
+  .ag-acoes{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .ag-acoes .linha2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+  .cag small{line-height:1}
 
   /* cores de risco (escuta inicial) */
   .r-Alto{--r:#d32f2f} .r-Intermediário{--r:#f2a900} .r-Baixo{--r:#2e9d4f} .r-Não-aguda{--r:#1f6fd1}
@@ -251,7 +393,7 @@
     padding:10px 12px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:2px}
   .card-acomp:hover{background:var(--hover)}
   .card-acomp b{font-size:26px;color:var(--c)} .card-acomp span{font-size:12px;color:var(--suave);line-height:1.3}
-  .card-acomp.on{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 6%,#fff)}
+  .card-acomp.on{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 6%,var(--cartao))}
   main{max-width:1240px;margin:0 auto}
   .fila .dados[data-pront]{cursor:pointer}
   .fila .dados[data-pront]:hover b{color:var(--azul);text-decoration:underline}
@@ -407,7 +549,7 @@
 <div id="telaLogin" class="centro">
   <div class="cartao">
     <div class="logo"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
-      <h1>Prontuário Odonto<small>Atenção Primária</small></h1></div>
+      <h1>Prontuário Odonto<small>Odontologia</small></h1></div>
     <form id="formLogin">
       <label for="email">E-mail</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -415,8 +557,25 @@
       <input id="senha" type="password" autocomplete="current-password" required>
       <button id="btnEntrar" class="largo" type="submit">Entrar</button>
       <div id="msgLogin" class="msg"></div>
+      <div style="text-align:center;margin-top:2px;font-size:14px"><a href="#" id="linkEsqueci" style="color:var(--suave);font-weight:600">Esqueci minha senha</a></div>
       <div style="text-align:center;margin-top:10px;font-size:14px;color:var(--suave)">Não tem conta?
         <a href="#" id="linkSolicitar" style="color:var(--azul);font-weight:600">Criar conta</a></div>
+    </form>
+
+    <!-- ESQUECI A SENHA -->
+    <form id="formEsqueci" class="oculto">
+      <div style="font-weight:700;font-size:16px">Esqueci minha senha</div>
+      <label class="obrig">E-mail da sua conta</label><input id="es_email" type="email" autocomplete="username" required>
+      <button id="btnEsqueci" class="largo" type="submit">Enviar link para criar nova senha</button>
+      <div id="msgEsqueci" class="msg"></div>
+      <div style="text-align:center;margin-top:10px;font-size:14px"><a href="#" class="voltarLogin" style="color:var(--azul);font-weight:600">← Voltar para o login</a></div>
+    </form>
+    <form id="formNovaSenha" class="oculto">
+      <div style="font-weight:700;font-size:16px">Criar nova senha</div>
+      <label class="obrig">Nova senha</label><input id="ns_senha" type="password" autocomplete="new-password" minlength="8" required>
+      <label class="obrig">Repita a nova senha</label><input id="ns_senha2" type="password" autocomplete="new-password" required>
+      <button id="btnNovaSenha" class="largo" type="submit">Salvar e entrar</button>
+      <div id="msgNovaSenha" class="msg"></div>
     </form>
 
     <!-- SOLICITAR ACESSO -->
@@ -452,7 +611,7 @@
 <div id="telaUnidade" class="centro oculto">
   <div class="cartao">
     <div class="logo"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
-      <h1>Prontuário Odonto<small>Atenção Primária</small></h1></div>
+      <h1>Prontuário Odonto<small>Odontologia</small></h1></div>
     <div id="ola" style="font-size:16px;font-weight:600"></div>
     <div style="color:var(--suave);font-size:13px;margin-top:4px">Escolha onde vai atender hoje:</div>
     <div id="lotacoes"></div>
@@ -463,24 +622,24 @@
 <!-- =============== SISTEMA =============== -->
 <div id="telaSistema" class="oculto">
   <aside class="lateral">
-    <div class="lat-marca"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
-      <div><b>Prontuário Odonto</b><span>Atenção Primária</span></div></div>
-    <div class="lat-unidade"><span>Unidade</span><b id="topoUnidade"></b></div>
-    <nav class="abas">
-      <a data-aba="inicio" onclick="abrirAba('inicio')"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Início</span></a>
-      <a data-aba="fila" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Fila de atendimento</span></a>
-      <a data-aba="planos" onclick="abrirAba('planos')"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Planos e orçamentos</span></a>
-      <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
-      <a data-aba="cidadaos" onclick="abrirAba('cidadaos')"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5M14.5 9.5H18M14.5 13H18"/></svg><span>Cidadãos</span></a>
-      <a data-aba="acomp" onclick="abrirAba('acomp')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>Acompanhamentos</span></a>
-      <a data-aba="config" id="linkConfig" onclick="abrirAba('config')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></a>
-    </nav>
-    <div class="lat-rodape">
-      <div class="lat-user"><div class="avatar" id="latAvatar"></div><div><b id="latNome"></b><span id="topoUsuario"></span></div></div>
-      <button id="btnPedidos" class="lat-btn oculto" onclick="abrirPedidos()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"/></svg><span>Usuários</span><span id="badgePedidos" class="badge"></span></button>
-      <button class="lat-btn" onclick="mostrar('telaUnidade')"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg><span>Trocar unidade</span></button>
-      <button class="lat-btn" onclick="sair()"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sair</span></button>
+    <div class="lat-topo">
+      <div class="lat-marca"><div class="marca" id="latLogo"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
+        <div class="lat-txt"><b id="topoUnidade"></b><span>Prontuário Odonto</span></div></div>
+      <button class="lat-rec" onclick="recolherLateral()" title="Recolher ou abrir o menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
     </div>
+    <div class="lat-perfil">
+      <div class="avatar" id="latAvatar"></div>
+      <div class="lat-txt"><b id="latNome"></b><span id="topoUsuario"></span></div>
+      <button class="lat-eng" id="linkConfig" onclick="abrirAba('config')" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="badgePedidos" class="badge"></span></button>
+    </div>
+    <div id="miniCal" class="minical"></div>
+    <nav class="abas">
+      <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
+      <a data-aba="fila" class="so-sus" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Sala de espera</span></a>
+      <a data-aba="cidadaos" onclick="abrirAba('cidadaos')"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5M14.5 9.5H18M14.5 13H18"/></svg><span>Pacientes</span></a>
+      <a data-aba="planos" onclick="abrirAba('planos')"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Planos e orçamentos</span></a>
+      <a data-aba="acomp" class="so-sus" onclick="abrirAba('acomp')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>Acompanhamentos</span></a>
+    </nav>
   </aside>
 
   <main>
@@ -490,7 +649,8 @@
     <!-- ========== FILA ========== -->
     <section id="abaFila" class="aba">
       <div class="barra">
-        <h2>Fila de atendimento</h2>
+        <button class="sec redondo so-cons" onclick="abrirAba('agenda')" title="Voltar para a agenda">‹</button>
+        <h2>Sala de espera</h2>
         <button onclick="novoNaFila()">+ Adicionar cidadão</button>
       </div>
       <div id="resumoFila" class="resumo"></div>
@@ -499,27 +659,34 @@
 
     <!-- ========== AGENDA ========== -->
     <section id="abaAgenda" class="aba oculto">
-      <div class="barra">
-        <h2>Agenda</h2>
-        <div class="navdia">
-          <button class="sec mini" onclick="mudarDia(-1)">‹</button>
-          <input id="diaAgenda" type="date" onchange="carregarAgenda()">
-          <button class="sec mini" onclick="mudarDia(1)">›</button>
-          <button class="sec mini" onclick="irHoje()">Hoje</button>
+      <div class="ag-barra">
+        <button class="sec redondo" onclick="mudarDia(-1)" title="Semana anterior">‹</button>
+        <button class="hojeb" onclick="irHoje()">Hoje</button>
+        <button class="sec redondo" onclick="mudarDia(1)" title="Próxima semana">›</button>
+        <input id="diaAgenda" type="hidden">
+        <div class="ag-busca">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="buscaAg" placeholder="Buscar paciente na agenda..." autocomplete="off">
+          <div id="buscaAgRes" class="ag-res oculto"></div>
         </div>
+        <select id="profAgenda" class="ag-prof" onchange="carregarAgenda()"></select>
+        <span style="flex:1"></span>
+        <button id="agConfirmar" class="sec oculto"></button>
+        <button id="agEspera" class="sec" onclick="abrirAba('fila')">Sala de espera <span id="agEsperaN" class="cont"></span></button>
+        <button class="sec icone" onclick="exportarAgenda()" title="Exportar a semana (planilha)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button>
+        <button class="sec icone" onclick="imprimirAgenda()" title="Imprimir a semana"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg></button>
       </div>
-      <div style="margin-bottom:12px;max-width:360px">
-        <select id="profAgenda" onchange="carregarAgenda()"></select>
-      </div>
-      <div id="gradeAgenda" class="lista"></div>
+      <div id="agPendente" class="ag-pend oculto"></div>
+      <div id="agLegenda" class="ag-legenda"></div>
+      <div id="gradeAgenda" class="semana"></div>
     </section>
 
     <!-- ========== CIDADÃOS: LISTA ========== -->
     <section id="abaCidadaos" class="aba oculto">
       <div id="secLista">
         <div class="barra">
-          <h2>Cidadãos</h2>
-          <button onclick="abrirForm()">+ Novo cidadão</button>
+          <h2>Pacientes</h2>
+          <button onclick="abrirForm()">+ Novo paciente</button>
         </div>
         <div class="busca">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -611,7 +778,7 @@
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
 
-  let usuario = null, unidade = null, editandoId = null;
+  let usuario = null, unidade = null, editandoId = null, minhasLots = [];
   let colegas = [];   // profissionais da unidade [{id, nome, funcao}]
 
   // ================= UTILITÁRIOS =================
@@ -622,7 +789,71 @@
   const hojeISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
   const horaHM = t => t ? t.slice(0,5) : "";
   const horaDe = ts => ts ? new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) : "";
-  const classeStatus = s => "s-" + s.replace(/\s+/g, "-");
+  const classeStatus = s => "s-" + String(s || "Agendado").replace(/\s+/g, "-");
+
+  const MARCA_SVG = `<svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg>`;
+  // ================= APARÊNCIA (da pessoa e do consultório) =================
+  const FONTES = ["Manrope","Poppins","Montserrat","Inter","DM Sans","Plus Jakarta Sans","Nunito","Outfit"];
+  const PALETAS = [
+    { nome:"Petróleo", cor:"#2E5E66", destaque:"#B87C6E" }, { nome:"Oceano", cor:"#2F5D9A", destaque:"#D9785F" },
+    { nome:"Esmeralda", cor:"#2F7A55", destaque:"#B8913F" }, { nome:"Lavanda", cor:"#6553A6", destaque:"#C4769A" },
+    { nome:"Grafite", cor:"#3A4448", destaque:"#C99A2E" },  { nome:"Vinho", cor:"#7D3442", destaque:"#B98A5E" }];
+  const lerLocal = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } };
+  const gravarLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  let prefs = lerLocal("po_prefs") || {};       // da pessoa: tema, fonte, letra
+  let aparUni = lerLocal("po_apar") || {};      // do consultório: cor, destaque, passo, inicioSemana, esconderDias
+  let logoUni = null, tipoUni = "Consultório";
+  const urlFontes = lista => "https://fonts.googleapis.com/css2?" + lista.map(f => "family=" + f.replace(/ /g, "+") + ":wght@400;500;600;700;800").join("&") + "&display=swap";
+  function carregarFontes(lista){
+    lista.filter(f => f !== "Manrope").forEach(f => {
+      const id = "fnt_" + f.replace(/ /g, ""); if (document.getElementById(id)) return;
+      const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = urlFontes([f]); document.head.appendChild(l);
+    });
+  }
+  const temaEscuro = () => prefs.tema === "Escuro" || (prefs.tema === "Automático" && matchMedia("(prefers-color-scheme: dark)").matches);
+  function aplicarAparencia(){
+    const r = document.documentElement, escuro = temaEscuro(), st = r.style;
+    r.dataset.tema = escuro ? "escuro" : "claro";
+    const f = FONTES.includes(prefs.fonte) ? prefs.fonte : "Manrope"; carregarFontes([f]);
+    document.body.style.fontFamily = `"${f}",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+    document.body.classList.toggle("letra-maior", prefs.letra === "Maior");
+    const cor = aparUni.cor || PALETAS[0].cor, dest = aparUni.destaque || PALETAS[0].destaque;
+    const base = escuro ? "#1A2124" : "#FFFFFF", mix = (c, p, b) => `color-mix(in srgb, ${c} ${p}%, ${b})`;
+    const principal = escuro ? mix(cor, 84, "white") : cor, destaque = escuro ? mix(dest, 85, "white") : dest;
+    st.setProperty("--azul", principal); st.setProperty("--verde", principal);
+    st.setProperty("--azul-esc", mix(cor, 82, "black"));
+    st.setProperty("--salvia", mix(cor, escuro ? 22 : 11, base));
+    st.setProperty("--salvia2", escuro ? mix(cor, 8, "#141A1C") : mix(cor, 6, base));
+    st.setProperty("--hover", mix(cor, escuro ? 10 : 5, base));
+    st.setProperty("--terracota", destaque);
+    st.setProperty("--pessego", mix(dest, escuro ? 20 : 13, base));
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => prefs.tema === "Automático" && aplicarAparencia());
+  aplicarAparencia();   // já aplica o que ficou salvo neste computador (antes do login)
+
+  // imagem → dataURL reduzida (foto e logo)
+  async function reduzirImagem(arq, max, quadrada){
+    const img = await carregarImagem(URL.createObjectURL(arq));
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (quadrada){ const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; sw = sh = m; }
+    const k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement("canvas");
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    const ctx = c.getContext("2d");
+    if (quadrada){ ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const w = c.toDataURL("image/webp", .88);
+    return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png");
+  }
+  const corDoc = () => /^#[0-9a-f]{6}$/i.test(aparUni.cor || "") ? aparUni.cor : PALETAS[0].cor;          // cor dos PDFs
+  const destDoc = () => /^#[0-9a-f]{6}$/i.test(aparUni.destaque || "") ? aparUni.destaque : PALETAS[0].destaque;
+  const logoDoc = h => logoUni ? `<img src="${logoUni}" style="max-height:${h}px;max-width:${h * 3}px;object-fit:contain">` : "";
+  const htmlAvatar = (nome, foto) => foto ? `<img src="${foto}" alt="">` : esc(iniciais(nome));
+  function mostrarIdentidade(){
+    $("latAvatar").innerHTML = htmlAvatar(usuario.nome, usuario.foto);
+    $("latLogo").classList.toggle("com-logo", !!logoUni);
+    if (logoUni) $("latLogo").innerHTML = `<img src="${logoUni}" alt="">`;
+    else if ($("latLogo").querySelector("img")) $("latLogo").innerHTML = MARCA_SVG;
+  }
   const iniciais = n => (n || "?").trim().split(/\s+/).map(p => p[0]).slice(0,2).join("").toUpperCase();
   function idade(dn){
     if (!dn) return "";
@@ -650,7 +881,8 @@
   });
 
   async function carregarUsuario(user){
-    const { data: prof, error } = await sb.from("profissionais").select("id, nome, admin, ativo").eq("id", user.id).maybeSingle();
+    let { data: prof, error } = await sb.from("profissionais").select("id, nome, admin, ativo, preferencias, foto").eq("id", user.id).maybeSingle();
+    if (error) ({ data: prof, error } = await sb.from("profissionais").select("id, nome, admin, ativo").eq("id", user.id).maybeSingle());   // modulo20 ainda não rodado
     if (error || !prof || !prof.ativo){
       // ainda não aprovado? mostra a situação do pedido
       const { data: sol } = await sb.from("solicitacoes_acesso").select("status, motivo_recusa").eq("id", user.id).maybeSingle();
@@ -663,11 +895,12 @@
       return;
     }
     usuario = prof;
+    if (prof.preferencias){ prefs = prof.preferencias; gravarLocal("po_prefs", prefs); aplicarAparencia(); }
     const lerLots = campos => sb.from("lotacoes").select(campos).eq("profissional_id", user.id).eq("ativo", true);
     let { data: lots, error: eLot } = await lerLots("cbo_descricao, perfil, admin, unidades(id, nome, cnes)");
     if (eLot) ({ data: lots } = await lerLots("cbo_descricao, perfil, unidades(id, nome, cnes)"));   // modulo18 ainda não rodado
     $("ola").innerHTML = "Olá, " + esc(prof.nome.split(" ")[0]) + (prof.admin ? '<span class="tag">Administrador</span>' : "");
-    const lista = lots || [];
+    const lista = minhasLots = lots || [];
     $("lotacoes").innerHTML = lista.length
       ? lista.map((l, i) => `<div class="lot" data-i="${i}"><b>${esc(l.unidades?.nome)}</b>
           <span>${esc(l.cbo_descricao ?? l.perfil)}${l.unidades?.cnes ? " · CNES " + esc(l.unidades.cnes) : ""}</span></div>`).join("")
@@ -680,11 +913,11 @@
     unidade = lot.unidades;
     $("topoUnidade").textContent = unidade.nome;
     $("topoUsuario").textContent = lot.cbo_descricao ?? lot.perfil;
-    $("latNome").textContent = usuario.nome; $("latAvatar").textContent = iniciais(usuario.nome);
+    $("latNome").textContent = usuario.nome;
+    logoUni = null; mostrarIdentidade();
+    $("telaSistema").classList.toggle("recolhido", !!lerLocal("po_recolhido"));
     mostrar("telaSistema");
     usuario.adminUni = lot.admin ?? usuario.admin;    // administrador deste consultório
-    $("linkConfig").classList.toggle("oculto", !usuario.adminUni);
-    $("btnPedidos").classList.toggle("oculto", !usuario.admin);   // dono do sistema
     if (usuario.admin){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
     carregarConfigUnidade();
     catalogo = null; financas = null;
@@ -705,14 +938,17 @@
       .sort((a,b) => a.nome.localeCompare(b.nome));
     $("profAgenda").innerHTML = colegas.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.funcao)}</option>`).join("");
     $("profAgenda").value = colegas.some(c => c.id === usuario.id) ? usuario.id : (colegas[0]?.id ?? "");
-    $("diaAgenda").value = hojeISO();
+    $("diaAgenda").value = hojeISO(); pacientePendente = null;
     // painel se atualiza sozinho a cada 1 minuto (só quando está na tela e sem janela aberta)
     clearInterval(window._timerPainel);
     window._timerPainel = setInterval(() => {
-      if (!$("abaInicio").classList.contains("oculto") && $("fundoModal").classList.contains("oculto")) carregarPainel();
+      if (!$("abaAgenda").classList.contains("oculto") && $("fundoModal").classList.contains("oculto") && !agCarregando) carregarAgenda();
     }, 60000);
-    abrirAba("inicio");
+    await configPronto;
+    abrirAba(tipoUni === "Unidade de saúde" ? "fila" : "agenda");
   }
+  function recolherLateral(){ const r = !$("telaSistema").classList.contains("recolhido");
+    $("telaSistema").classList.toggle("recolhido", r); gravarLocal("po_recolhido", r); }
 
   async function sair(){
     await sb.auth.signOut();
@@ -744,7 +980,8 @@
   // carregar=false só mostra a aba como estava (sem recarregar), usado pelo "Voltar"
   function abrirAba(nome, carregar = true){
     if (carregar) voltarPara = null;
-    document.querySelectorAll("nav.abas a").forEach(a => a.classList.toggle("ativa", a.dataset.aba === nome));
+    document.querySelectorAll("nav.abas a").forEach(a => a.classList.toggle("ativa", a.dataset.aba === (nome === "fila" && tipoUni !== "Unidade de saúde" ? "agenda" : nome)));
+    $("linkConfig").classList.toggle("ativa", nome === "config");
     $("abaInicio").classList.toggle("oculto", nome !== "inicio");
     $("abaFila").classList.toggle("oculto", nome !== "fila");
     $("abaPlanos").classList.toggle("oculto", nome !== "planos");
@@ -771,14 +1008,24 @@
   // Componente: escolher cidadão dentro da janela
   let cidadaoEscolhido = null;
   function htmlEscolherCidadao(){
-    return `<label class="obrig">Cidadão</label>
-      <div id="boxBuscaCid"><input id="buscaCid" placeholder="Digite nome, CPF ou Cartão SUS" autocomplete="off">
+    return `<label class="obrig">Paciente</label>
+      <div id="boxBuscaCid"><input id="buscaCid" placeholder="Digite nome ou CPF" autocomplete="off">
       <div id="resCid" class="resultados oculto"></div></div>
       <div id="cidEscolhido" class="escolhido oculto"></div>`;
   }
-  function ligarEscolherCidadao(){
+  function ligarEscolherCidadao(pre){
     cidadaoEscolhido = null;
     let t;
+    const escolher = c => {
+      cidadaoEscolhido = c;
+      $("boxBuscaCid").classList.add("oculto");
+      $("cidEscolhido").classList.remove("oculto");
+      $("cidEscolhido").innerHTML = `<div><b>${esc(nomeCid(c))}</b><br>
+        <span style="font-size:13px;color:var(--suave)">${esc(idade(c.data_nascimento))}</span></div>
+        <button type="button" class="sec mini" id="trocarCid">Trocar</button>`;
+      $("trocarCid").onclick = () => { cidadaoEscolhido = null; $("cidEscolhido").classList.add("oculto");
+        $("boxBuscaCid").classList.remove("oculto"); $("buscaCid").focus(); };
+    };
     $("buscaCid").addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
       const termo = $("buscaCid").value.trim();
       if (termo.length < 2){ $("resCid").classList.add("oculto"); return; }
@@ -787,124 +1034,350 @@
       $("resCid").innerHTML = dados.length ? dados.map(c => `<div class="item" data-id="${c.id}">
           <div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
           <div class="dados"><b>${esc(nomeCid(c))}</b><span>${esc(idade(c.data_nascimento))} · ${dataBR(c.data_nascimento)}</span></div></div>`).join("")
-        : '<div class="vazio" style="padding:14px">Nenhum cidadão encontrado. Cadastre na aba Cidadãos.</div>';
-      $("resCid").querySelectorAll(".item").forEach(el => el.onclick = () => {
-        cidadaoEscolhido = dados.find(c => c.id === el.dataset.id);
-        $("boxBuscaCid").classList.add("oculto");
-        $("cidEscolhido").classList.remove("oculto");
-        $("cidEscolhido").innerHTML = `<div><b>${esc(nomeCid(cidadaoEscolhido))}</b><br>
-          <span style="font-size:13px;color:var(--suave)">${esc(idade(cidadaoEscolhido.data_nascimento))}</span></div>
-          <button type="button" class="sec mini" id="trocarCid">Trocar</button>`;
-        $("trocarCid").onclick = () => { cidadaoEscolhido = null; $("cidEscolhido").classList.add("oculto");
-          $("boxBuscaCid").classList.remove("oculto"); $("buscaCid").focus(); };
-      });
+        : '<div class="vazio" style="padding:14px">Nenhum paciente encontrado. Cadastre na aba Pacientes.</div>';
+      $("resCid").querySelectorAll(".item").forEach(el => el.onclick = () => escolher(dados.find(c => c.id === el.dataset.id)));
     }, 250); });
-    setTimeout(() => $("buscaCid").focus(), 50);
+    if (pre?.id) escolher(pre); else setTimeout(() => $("buscaCid").focus(), 50);
   }
 
-  // ================= AGENDA =================
-  const HORA_INI = 7, HORA_FIM = 18, PASSO = 30;
+  // ================= AGENDA (semana) =================
+  let PASSO = 30;
   const TIPOS = ['Consulta','Primeira consulta odontológica','Retorno','Procedimento','Urgência','Avaliação'];
-
-  function mudarDia(n){ const d = new Date($("diaAgenda").value + "T12:00"); d.setDate(d.getDate()+n);
-    $("diaAgenda").value = d.toISOString().slice(0,10); carregarAgenda(); }
-  function irHoje(){ $("diaAgenda").value = hojeISO(); carregarAgenda(); }
-
-  let agendaDoDia = [];
-  async function carregarAgenda(){
-    const prof = $("profAgenda").value, dia = $("diaAgenda").value;
-    if (!prof){ $("gradeAgenda").innerHTML = '<div class="vazio">Nenhum profissional nesta unidade.</div>'; return; }
-    const { data, error } = await sb.from("agendamentos")
-      .select("id, hora, duracao_min, tipo, status, observacao, cidadao_id, cidadaos(nome, nome_social, data_nascimento)")
-      .eq("unidade_id", unidade.id).eq("profissional_id", prof).eq("data", dia).order("hora");
-    if (error){ $("gradeAgenda").innerHTML = `<div class="vazio">Erro: ${esc(error.message)}</div>`; return; }
-    agendaDoDia = data;
-
-    // horários padrão + qualquer horário fora do padrão que tenha agendamento
-    const horas = new Set();
-    for (let m = HORA_INI*60; m < HORA_FIM*60; m += PASSO)
-      horas.add(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
-    data.forEach(a => horas.add(horaHM(a.hora)));
-    const ordenadas = [...horas].sort();
-
-    $("gradeAgenda").innerHTML = ordenadas.map(h => {
-      const doHorario = data.filter(a => horaHM(a.hora) === h);
-      const cartoes = doHorario.map(a => `<div class="ag ${classeStatus(a.status)}" data-id="${a.id}">
-          <div class="grow"><b>${esc(nomeCid(a.cidadaos))}</b><br><span>${esc(a.tipo)} · ${a.duracao_min} min${a.observacao ? " · " + esc(a.observacao) : ""}</span></div>
-          <span class="st ${classeStatus(a.status)}">${esc(a.status)}</span></div>`).join("");
-      return `<div class="slot"><div class="h">${h}</div><div class="c">${cartoes}
-        <div class="livre" data-h="${h}">+ Agendar às ${h}</div></div></div>`;
-    }).join("");
-
-    $("gradeAgenda").querySelectorAll(".livre").forEach(el => el.onclick = () => novoAgendamento(el.dataset.h));
-    $("gradeAgenda").querySelectorAll(".ag").forEach(el => el.onclick = () => abrirAgendamento(el.dataset.id));
+  const DIAS_CURTO = ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
+  const DIAS_NOME = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+  const TURNOS = ["Manhã","Tarde","Noite"];
+  const ESCALA_PADRAO = { dias: [[0,0,0],[1,1,0],[1,1,0],[1,1,0],[1,1,0],[1,1,0],[1,0,0]],
+    turnos: [{ ini:"08:00", fim:"12:00" }, { ini:"14:00", fim:"18:00" }, { ini:"18:00", fim:"22:00" }] };
+  const ROTULO_AG = { "Cidadão presente":"Chegou" };
+  const rotuloAg = st => ROTULO_AG[st] || st;
+  const LEGENDA_AG = ["Agendado","Confirmado","Cidadão presente","Em atendimento","Atendido","Faltou"];
+  let escalaAgenda = null, escalaColuna = false, configPronto = Promise.resolve();
+  const escala = () => escalaAgenda || ESCALA_PADRAO;
+  const isoDe = d => new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const somaDias = (iso, n) => { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return isoDe(d); };
+  const diaSemana = iso => new Date(iso + "T12:00").getDay();
+  const primeiroDia = () => aparUni.inicioSemana === 1 ? 1 : 0;   // semana começa no domingo (0) ou na segunda (1)
+  const inicioSemana = iso => somaDias(iso, -((diaSemana(iso) - primeiroDia() + 7) % 7));
+  const minDe = h => +h.slice(0,2)*60 + +h.slice(3,5);
+  const hDe = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0");
+  const temAtendimento = dow => escala().dias[dow].some(Boolean);
+  function horarioAberto(dow, h){
+    const m = minDe(h), e = escala();
+    return e.dias[dow].some((on, i) => on && m >= minDe(e.turnos[i].ini) && m < minDe(e.turnos[i].fim));
   }
 
-  function novoAgendamento(hora){
+  function mudarDia(n){ $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * 7); carregarAgenda(); }   // anda de semana em semana
+  function irHoje(){ $("diaAgenda").value = hojeISO(); mcMes = null; carregarAgenda(); }
+  function irParaDia(d){ $("diaAgenda").value = d;
+    if ($("abaAgenda").classList.contains("oculto")) abrirAba("agenda"); else carregarAgenda(); }
+
+  // ---- mini calendário da lateral ----
+  let mcMes = null;   // "AAAA-MM" mostrado (null = o mês do dia da agenda)
+  function desenharMiniCal(){
+    const ref = $("diaAgenda").value || hojeISO(), mes = mcMes || ref.slice(0, 7), hoje = hojeISO();
+    const ini1 = mes + "-01", sem = inicioSemana(ref), fimSem = somaDias(sem, 6), p0 = inicioSemana(ini1);
+    const nomeMes = new Date(ini1 + "T12:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    const letras = ["D","S","T","Q","Q","S","S"], ordem = [...Array(7)].map((_, i) => (i + primeiroDia()) % 7);
+    let html = `<div class="mc-topo"><button data-mc="-1" title="Mês anterior">‹</button><b>${nomeMes.replace(/^./, x => x.toUpperCase())}</b><button data-mc="1" title="Próximo mês">›</button></div>
+      <div class="mc-grade">${ordem.map(i => `<div class="mc-sem">${letras[i]}</div>`).join("")}`;
+    for (let k = 0; k < 42; k++){
+      const d = somaDias(p0, k);
+      if (k === 35 && d.slice(0, 7) !== mes) break;
+      const naSemana = d >= sem && d <= fimSem;
+      html += `<div class="mc-dia${d.slice(0,7) !== mes ? " fora" : ""}${naSemana ? " nasem" : ""}${d === sem ? " ini" : ""}${d === fimSem ? " fim" : ""}${d === hoje ? " hoje" : ""}" data-dia="${d}"><span>${+d.slice(8)}</span></div>`;
+    }
+    $("miniCal").innerHTML = html + "</div>";
+    $("miniCal").querySelectorAll("[data-mc]").forEach(b => b.onclick = () => {
+      const d = new Date(mes + "-15T12:00"); d.setMonth(d.getMonth() + +b.dataset.mc); mcMes = isoDe(d).slice(0, 7); desenharMiniCal(); });
+    $("miniCal").querySelectorAll("[data-dia]").forEach(el => el.onclick = () => { mcMes = null; irParaDia(el.dataset.dia); });
+  }
+
+  // ---- paciente escolhido antes do horário (veio da ficha, dos planos, dos acompanhamentos...) ----
+  let pacientePendente = null;
+  function agendarPaciente(c){ pacientePendente = c; abrirAba("agenda"); }
+  function mostrarPendente(){
+    $("agPendente").classList.toggle("oculto", !pacientePendente);
+    if (!pacientePendente) return;
+    $("agPendente").innerHTML = `<span>Escolha um horário para <b>${esc(nomeCid(pacientePendente))}</b></span><button class="sec mini" id="agPendX">Cancelar</button>`;
+    $("agPendX").onclick = () => { pacientePendente = null; mostrarPendente(); };
+  }
+
+  let agendaDoDia = [], agAmanha = [], agCarregando = false, agDias = [];   // agendaDoDia = consultas da semana na tela
+  async function carregarAgenda(){
+    const prof = $("profAgenda").value;
+    $("profAgenda").classList.toggle("oculto", colegas.length < 2);
+    $("agLegenda").innerHTML = LEGENDA_AG.map(st => `<span class="${classeStatus(st)}"><i></i>${rotuloAg(st)}</span>`).join("");
+    mostrarPendente();
+    if (!prof){ $("gradeAgenda").innerHTML = '<div class="vazio" style="grid-column:1/-1">Nenhum profissional neste consultório.</div>'; return; }
+    agCarregando = true;
+    try {
+      await configPronto;
+      if (!$("diaAgenda").value) $("diaAgenda").value = hojeISO();
+      desenharMiniCal();
+      const ini = inicioSemana($("diaAgenda").value), fim = somaDias(ini, 6), hoje = hojeISO(), amanha = somaDias(hoje, 1);
+      const [ag, am, fi] = await Promise.all([
+        sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, observacao, cidadao_id, cidadaos(nome, nome_social, data_nascimento, telefone)")
+          .eq("unidade_id", unidade.id).eq("profissional_id", prof).gte("data", ini).lte("data", fim).order("hora"),
+        sb.from("agendamentos").select("id, data, hora, status, profissional_id, cidadao_id, cidadaos(nome, nome_social, telefone)")
+          .eq("unidade_id", unidade.id).eq("data", amanha).eq("status", "Agendado").order("hora"),
+        sb.from("fila_atendimento").select("id", { count: "exact", head: true }).eq("unidade_id", unidade.id).in("status", ["Aguardando", "Em atendimento"])
+      ]);
+      if (ag.error){ $("gradeAgenda").innerHTML = `<div class="vazio" style="grid-column:1/-1">Erro: ${esc(ag.error.message)}</div>`; return; }
+      agendaDoDia = ag.data; agAmanha = am.data || [];
+      $("agEsperaN").textContent = fi.count || "";
+      $("agConfirmar").classList.toggle("oculto", !agAmanha.length);
+      $("agConfirmar").innerHTML = `Confirmar amanhã <span class="cont">${agAmanha.length}</span>`;
+      $("agConfirmar").onclick = () => confirmarAmanha(agAmanha, amanha);
+
+      // dias: a semana inteira, ou só os dias com atendimento (e os que têm consulta)
+      agDias = [...Array(7)].map((_, i) => somaDias(ini, i))
+        .filter(d => !aparUni.esconderDias || temAtendimento(diaSemana(d)) || agendaDoDia.some(a => a.data === d));
+      if (!agDias.length) agDias = [...Array(7)].map((_, i) => somaDias(ini, i));
+      // linhas: do 1º ao último horário dos turnos usados (e qualquer consulta fora deles)
+      const e = escala(); let mi = 24*60, mf = 0;
+      e.turnos.forEach((t, i) => { if (e.dias.some(d => d[i])){ mi = Math.min(mi, minDe(t.ini)); mf = Math.max(mf, minDe(t.fim)); } });
+      if (mi >= mf){ mi = 8*60; mf = 18*60; }
+      const slotM = a => { const m = minDe(horaHM(a.hora)); return m - m % PASSO; };
+      agendaDoDia.forEach(a => { const m = slotM(a); mi = Math.min(mi, m); mf = Math.max(mf, m + Math.max(PASSO, a.duracao_min || PASSO)); });
+      mi -= mi % PASSO;
+      const linhas = []; for (let m = mi; m < mf; m += PASSO) linhas.push(hDe(m));
+      // cada consulta ocupa todos os horários da sua duração
+      const porCel = {};
+      agendaDoDia.forEach(a => {
+        const m0 = slotM(a), fimA = minDe(horaHM(a.hora)) + (a.duracao_min || PASSO);
+        for (let m = m0; m === m0 || m < fimA; m += PASSO) (porCel[a.data + "|" + hDe(m)] ||= []).push({ a, cont: m !== m0 });
+      });
+
+      $("gradeAgenda").style.gridTemplateColumns = `62px repeat(${agDias.length},minmax(104px,1fr))`;
+      let html = '<div class="cab" style="left:0;z-index:6"></div>' + agDias.map(d => {
+        const n = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado").length;
+        return `<div class="cab ${d === hoje ? "hoje" : ""}">${DIAS_CURTO[diaSemana(d)]} ${d.slice(8,10)}/${d.slice(5,7)}<span class="cont">${n || ""}</span></div>`;
+      }).join("");
+      linhas.forEach(h => {
+        const meia = h.endsWith(":00") ? "" : " meia";
+        html += `<div class="hr${meia}">${h}</div>`;
+        agDias.forEach(d => {
+          const lista = porCel[d + "|" + h] || [];
+          const cards = lista.map(({ a, cont }) => `<div class="cag ${classeStatus(a.status)}${cont ? " cont" : ""}" data-id="${a.id}"
+              title="${esc(horaHM(a.hora) + " · " + nomeCid(a.cidadaos) + " · " + a.tipo + " · " + (a.duracao_min || PASSO) + " min · " + rotuloAg(a.status))}">${!cont && horaHM(a.hora) !== h ? `<small>${horaHM(a.hora)}</small>` : ""}<span>${esc(nomeCid(a.cidadaos))}</span></div>`).join("");
+          html += `<div class="cel${meia}${lista.length ? " tem" : ""}${horarioAberto(diaSemana(d), h) ? "" : " fechado"}${d === hoje ? " hoje" : ""}" data-d="${d}" data-h="${h}">
+            ${cards}${!lista.length ? `<span class="chora">${h}</span>` : lista.every(x => x.cont) ? "" : `<div class="cmais"><i>+</i><b>${h}</b></div>`}</div>`;
+        });
+      });
+      $("gradeAgenda").innerHTML = html;
+      $("gradeAgenda").querySelectorAll(".cel").forEach(el => el.onclick = ev => {
+        const c = ev.target.closest(".cag");
+        if (c) abrirAgendamento(c.dataset.id); else novoAgendamento(el.dataset.h, el.dataset.d);
+      });
+      marcarBuscaAg();
+      // rola até perto do horário de agora (só na 1ª vez)
+      if (agDias.includes(hoje) && !carregarAgenda._rolou){
+        carregarAgenda._rolou = true;
+        const agora = new Date().getHours() * 60 - 60, alvo = hDe(Math.max(mi, agora - ((agora % PASSO) + PASSO) % PASSO));
+        const el = $("gradeAgenda").querySelector(`.cel[data-h="${alvo}"]`);
+        if (el) $("gradeAgenda").scrollTop = el.offsetTop - 50;
+      }
+    } finally { agCarregando = false; }
+  }
+
+  // ---- busca de paciente na agenda ----
+  let timerBuscaAg;
+  function marcarBuscaAg(){
+    const t = $("buscaAg").value.trim().toLowerCase();
+    $("gradeAgenda").querySelectorAll(".cag").forEach(c => {
+      const a = agendaDoDia.find(x => x.id === c.dataset.id), bate = t && nomeCid(a?.cidadaos).toLowerCase().includes(t);
+      c.classList.toggle("achado", !!bate); c.classList.toggle("apagado", !!t && !bate);
+    });
+  }
+  $("buscaAg").addEventListener("input", () => {
+    marcarBuscaAg(); clearTimeout(timerBuscaAg);
+    timerBuscaAg = setTimeout(async () => {
+      const termo = $("buscaAg").value.trim(), box = $("buscaAgRes");
+      if (termo.length < 2){ box.classList.add("oculto"); return; }
+      let cids = [];
+      try { cids = await consultaCidadaos(termo, 30); } catch(e){ return; }
+      if (termo !== $("buscaAg").value.trim()) return;
+      const r = cids.length ? await sb.from("agendamentos").select("id, data, hora, status, profissional_id, cidadaos(nome, nome_social)")
+        .eq("unidade_id", unidade.id).in("cidadao_id", cids.map(c => c.id)).gte("data", hojeISO()).neq("status", "Cancelado")
+        .order("data").order("hora").limit(8) : { data: [] };
+      const lista = r.data || [];
+      box.innerHTML = lista.length ? lista.map(a => `<div data-agb="${a.id}" data-d="${a.data}" data-p="${a.profissional_id}">
+          <b>${esc(nomeCid(a.cidadaos))}</b><small>${DIAS_CURTO[diaSemana(a.data)]} ${dataBR(a.data).slice(0,5)} · ${horaHM(a.hora)}</small></div>`).join("")
+        : `<div style="cursor:default;color:var(--suave)">Nenhuma consulta marcada para esse nome.</div>`;
+      box.classList.remove("oculto");
+      box.querySelectorAll("[data-agb]").forEach(el => el.onclick = () => {
+        box.classList.add("oculto"); $("buscaAg").value = "";
+        irAgenda(el.dataset.p, el.dataset.d, el.dataset.agb);
+      });
+    }, 300);
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".ag-busca")) $("buscaAgRes")?.classList.add("oculto"); });
+
+  // ---- marcar consulta ----
+  function novoAgendamento(hora, dia){
     const prof = colegas.find(c => c.id === $("profAgenda").value);
-    abrirModal(`<h3>Novo agendamento</h3>
-      <div class="sub">${esc(prof?.nome)} · ${dataBR($("diaAgenda").value)}</div>
+    dia = dia || $("diaAgenda").value || hojeISO();
+    abrirModal(`<h3>Nova consulta</h3>
+      <div class="sub">${esc(prof?.nome)}</div>
       ${htmlEscolherCidadao()}
       <div class="grade">
-        <div><label>Horário</label><input id="agHora" type="time" value="${hora}"></div>
+        <div><label>Dia</label><input id="agData" type="date" value="${dia}"></div>
+        <div><label>Horário</label><input id="agHora" type="time" value="${hora || ""}"></div>
+      </div>
+      <div class="grade">
         <div><label>Duração</label><select id="agDur">
           <option value="30">30 min</option><option value="60">1 hora</option><option value="15">15 min</option>
           <option value="45">45 min</option><option value="90">1h30</option></select></div>
+        <div><label>Tipo</label><select id="agTipo">${TIPOS.map(t => `<option>${t}</option>`).join("")}</select></div>
       </div>
-      <label>Tipo</label><select id="agTipo">${TIPOS.map(t => `<option>${t}</option>`).join("")}</select>
       <label>Observação</label><input id="agObs">
       <div id="agMsg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button>
-        <button id="agSalvar">Agendar</button></div>`);
-    ligarEscolherCidadao();
+        <button id="agSalvar">Marcar</button></div>`);
+    ligarEscolherCidadao(pacientePendente);
     $("agSalvar").onclick = async () => {
-      if (!cidadaoEscolhido){ $("agMsg").className = "msg erro"; $("agMsg").textContent = "Escolha o cidadão."; return; }
+      const erro = t => { $("agMsg").className = "msg erro"; $("agMsg").textContent = t; };
+      if (!cidadaoEscolhido) return erro("Escolha o paciente.");
+      if (!$("agData").value || !$("agHora").value) return erro("Informe o dia e o horário.");
       $("agSalvar").disabled = true;
       const { error } = await sb.from("agendamentos").insert({
         unidade_id: unidade.id, profissional_id: $("profAgenda").value, cidadao_id: cidadaoEscolhido.id,
-        data: $("diaAgenda").value, hora: $("agHora").value, duracao_min: +$("agDur").value,
-        tipo: $("agTipo").value, observacao: $("agObs").value.trim() || null });
-      if (error){ $("agSalvar").disabled = false; $("agMsg").className = "msg erro"; $("agMsg").textContent = "Erro: " + error.message; return; }
+        data: $("agData").value, hora: $("agHora").value, duracao_min: +$("agDur").value,
+        tipo: $("agTipo").value, observacao: $("agObs").value.trim() || null, status: "Agendado" });
+      if (error){ $("agSalvar").disabled = false; return erro("Erro: " + error.message); }
+      $("diaAgenda").value = $("agData").value; pacientePendente = null;
       fecharModal(); carregarAgenda();
     };
   }
+
+  // ---- clicar numa consulta ----
+  const FILA_CAMPOS = "id, status, origem, servico, chegada, observacao, agendamento_id, profissional_id, cidadao_id, risco, cidadaos(nome, nome_social, data_nascimento)";
+  let voltarAtend = "agenda";   // para onde o atendimento volta ao sair
 
   function abrirAgendamento(id){
     const a = agendaDoDia.find(x => x.id === id);
     if (!a) return;
-    const ehHoje = $("diaAgenda").value === hojeISO();
-    const podeChegar = ehHoje && ["Agendado","Confirmado"].includes(a.status);
+    const ehHoje = a.data === hojeISO(), aguardando = ["Agendado","Confirmado"].includes(a.status);
+    const dt = new Date(a.data + "T12:00").toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" });
+    const st = (s, rot) => a.status === s ? "" : `<button class="sec" data-st="${s}">${rot}</button>`;
     abrirModal(`<h3>${esc(nomeCid(a.cidadaos))}</h3>
-      <div class="sub">${horaHM(a.hora)} · ${esc(a.tipo)} · ${a.duracao_min} min · ${esc(idade(a.cidadaos?.data_nascimento))}</div>
-      <div style="margin-top:10px"><span class="st ${classeStatus(a.status)}">${esc(a.status)}</span></div>
-      ${a.observacao ? `<p style="font-size:14px">${esc(a.observacao)}</p>` : ""}
-      ${podeChegar ? `<button class="verde largo" id="btnChegou">Cidadão chegou → colocar na fila</button>` : ""}
-      <div class="botoes-status">
-        <button class="sec" data-st="Confirmado">Confirmado</button>
-        <button class="sec" data-st="Agendado">Voltar p/ agendado</button>
-        <button class="sec" data-st="Faltou">Faltou</button>
-        <button class="sec" data-st="Cancelado">Cancelar</button>
+      <div class="sub">${esc(dt.replace(/^./, x => x.toUpperCase()))} · ${horaHM(a.hora)} · ${a.duracao_min} min · ${esc(a.tipo)}</div>
+      <div style="margin-top:10px"><span class="st ${classeStatus(a.status)}">${esc(rotuloAg(a.status))}</span>
+        ${a.cidadaos?.data_nascimento ? `<span class="nada" style="margin-left:8px">${esc(idade(a.cidadaos.data_nascimento))}</span>` : ""}</div>
+      ${a.observacao ? `<p style="font-size:14px;margin:10px 0 0">${esc(a.observacao)}</p>` : ""}
+      <div class="ag-acoes">
+        ${ehHoje && (aguardando || a.status === "Cidadão presente" || a.status === "Em atendimento")
+          ? `<button class="verde largo" id="agAtender">${a.status === "Em atendimento" ? "Abrir atendimento" : "Atender"}</button>` : ""}
+        ${ehHoje && aguardando ? `<button class="sec largo" id="agChegou">Chegou · vai para a sala de espera</button>` : ""}
+        ${aguardando || ["Faltou","Cancelado"].includes(a.status) ? `<div class="linha2">
+          ${a.status === "Agendado" ? st("Confirmado", "Confirmado") : st("Agendado", "Desconfirmar")}
+          ${st("Faltou", "Faltou")}${aguardando ? st("Cancelado", "Desmarcar") : ""}</div>` : ""}
+        <div class="linha2"><button class="sec" id="agFicha">Abrir ficha</button><button class="sec" id="agRemarcar">Remarcar</button></div>
       </div>
       <div class="acoes"><button class="vermelho mini" id="btnExcluirAg">Excluir</button>
         <span style="flex:1"></span><button class="sec" onclick="fecharModal()">Fechar</button></div>`);
     $("modal").querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
-      await sb.from("agendamentos").update({ status: b.dataset.st }).eq("id", id);
+      b.disabled = true;
+      const { error } = await sb.from("agendamentos").update({ status: b.dataset.st }).eq("id", id);
+      if (error){ b.disabled = false; return alert("Erro: " + error.message); }
       fecharModal(); carregarAgenda();
     });
-    if (podeChegar) $("btnChegou").onclick = async () => {
+    if ($("agChegou")) $("agChegou").onclick = async () => {
+      $("agChegou").disabled = true;
       const { error } = await sb.from("fila_atendimento").insert({
         unidade_id: unidade.id, cidadao_id: a.cidadao_id, agendamento_id: a.id,
         profissional_id: $("profAgenda").value, origem: "Agendado", servico: "Odontologia" });
-      if (error){ alert("Erro: " + error.message); return; }
+      if (error){ $("agChegou").disabled = false; return alert("Erro: " + error.message); }
       await sb.from("agendamentos").update({ status: "Cidadão presente" }).eq("id", id);
       fecharModal(); carregarAgenda();
     };
+    if ($("agAtender")) $("agAtender").onclick = () => atenderAgendamento(a);
+    $("agFicha").onclick = () => { fecharModal(); irProntuario(a.cidadao_id, { aba: "agenda", rotulo: "Agenda", depois: carregarAgenda }); };
+    $("agRemarcar").onclick = () => remarcar(a);
     $("btnExcluirAg").onclick = async () => {
-      if (!confirm("Excluir este agendamento?")) return;
+      if (!confirm("Excluir esta consulta da agenda?")) return;
       const { error } = await sb.from("agendamentos").delete().eq("id", id);
       if (error){ alert("Erro: " + error.message); return; }
       fecharModal(); carregarAgenda();
     };
+  }
+
+  // Atender direto da agenda: coloca na sala de espera (se ainda não estiver) e já abre o atendimento
+  async function atenderAgendamento(a){
+    const b = $("agAtender"); b.disabled = true;
+    const falha = e => { b.disabled = false; alert("Erro: " + e.message); };
+    let { data: f, error } = await sb.from("fila_atendimento").select(FILA_CAMPOS)
+      .eq("agendamento_id", a.id).in("status", ["Aguardando", "Em atendimento"]).limit(1).maybeSingle();
+    if (error) return falha(error);
+    if (!f){
+      const r = await sb.from("fila_atendimento").insert({ unidade_id: unidade.id, cidadao_id: a.cidadao_id, agendamento_id: a.id,
+        profissional_id: $("profAgenda").value, origem: "Agendado", servico: "Odontologia" }).select(FILA_CAMPOS).single();
+      if (r.error) return falha(r.error);
+      f = r.data;
+    }
+    if (f.status !== "Em atendimento"){
+      const mud = { status: "Em atendimento", inicio: new Date().toISOString(), profissional_id: f.profissional_id ?? usuario.id };
+      const r = await sb.from("fila_atendimento").update(mud).eq("id", f.id);
+      if (r.error) return falha(r.error);
+      Object.assign(f, mud);
+    }
+    await sb.from("agendamentos").update({ status: "Em atendimento" }).eq("id", a.id);
+    f.cidadaos ||= a.cidadaos;
+    voltarAtend = "agenda";
+    fecharModal(); abrirAtendimento(f);
+  }
+
+  function remarcar(a){
+    abrirModal(`<h3>Remarcar</h3><div class="sub">${esc(nomeCid(a.cidadaos))} · estava ${dataBR(a.data)} às ${horaHM(a.hora)}</div>
+      <div class="grade">
+        <div><label>Novo dia</label><input id="rmData" type="date" value="${a.data}"></div>
+        <div><label>Horário</label><input id="rmHora" type="time" value="${horaHM(a.hora)}"></div>
+      </div>
+      <div id="rmMsg" class="msg"></div>
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="rmOk">Remarcar</button></div>`);
+    $("rmOk").onclick = async () => {
+      if (!$("rmData").value || !$("rmHora").value){ $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Informe o dia e o horário."; return; }
+      $("rmOk").disabled = true;
+      const { error } = await sb.from("agendamentos").update({ data: $("rmData").value, hora: $("rmHora").value, status: "Agendado" }).eq("id", a.id);
+      if (error){ $("rmOk").disabled = false; $("rmMsg").className = "msg erro"; $("rmMsg").textContent = "Erro: " + error.message; return; }
+      $("diaAgenda").value = $("rmData").value;
+      fecharModal(); carregarAgenda();
+    };
+  }
+
+  // ---- exportar (planilha) e imprimir a semana ----
+  const linhasSemana = () => [...agendaDoDia].filter(a => a.status !== "Cancelado")
+    .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+  const profAgendaNome = () => colegas.find(c => c.id === $("profAgenda").value)?.nome || "";
+  function exportarAgenda(){
+    const cel = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const linhas = [["Dia","Data","Hora","Duração (min)","Paciente","Telefone","Tipo","Situação","Observação"].map(cel).join(";"),
+      ...linhasSemana().map(a => [DIAS_NOME[diaSemana(a.data)], dataBR(a.data), horaHM(a.hora), a.duracao_min, nomeCid(a.cidadaos),
+        a.cidadaos?.telefone, a.tipo, rotuloAg(a.status), a.observacao].map(cel).join(";"))];
+    const blob = new Blob(["﻿" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const l = document.createElement("a"); l.href = URL.createObjectURL(blob);
+    l.download = `agenda_${inicioSemana($("diaAgenda").value)}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+  }
+  function imprimirAgenda(){
+    const lista = linhasSemana(), ini = inicioSemana($("diaAgenda").value), cor = corDoc();
+    const dias = [...new Set(lista.map(a => a.data))];
+    const w = window.open("", "_blank"); if (!w) return alert("Libere as janelas (pop-up) para imprimir.");
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Agenda ${dataBR(ini)}</title><style>
+      @page{size:A4;margin:14mm} body{font-family:Arial,Helvetica,sans-serif;color:#1F2A2E;font-size:10pt}
+      .cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${cor};padding-bottom:6px;margin-bottom:6px}
+      .cab b{font-size:15pt;color:${cor}} .cab img{max-height:44px;max-width:120px;margin-right:10px;vertical-align:middle}
+      h2{font-size:10.5pt;color:${cor};margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+      table{width:100%;border-collapse:collapse} td,th{padding:5px 6px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+      th{font-size:8.5pt;color:#687A7E;text-transform:uppercase} td.h{width:52px;font-weight:700} .nada{color:#687A7E;margin-top:20px}
+    </style></head><body>
+      <div class="cab"><div>${logoUni ? `<img src="${logoUni}">` : ""}<b>${esc(unidade.nome)}</b></div>
+        <div style="text-align:right">Agenda de ${esc(profAgendaNome())}<br>${dataBR(ini)} a ${dataBR(somaDias(ini, 6))}</div></div>
+      ${dias.length ? dias.map(d => `<h2>${DIAS_NOME[diaSemana(d)]}, ${dataBR(d)}</h2><table><tr><th>Hora</th><th>Paciente</th><th>Telefone</th><th>Tipo</th><th>Situação</th></tr>
+        ${lista.filter(a => a.data === d).map(a => `<tr><td class="h">${horaHM(a.hora)}</td><td>${esc(nomeCid(a.cidadaos))}${a.observacao ? `<br><small>${esc(a.observacao)}</small>` : ""}</td>
+          <td>${esc(a.cidadaos?.telefone || "")}</td><td>${esc(a.tipo)} · ${a.duracao_min} min</td><td>${esc(rotuloAg(a.status))}</td></tr>`).join("")}</table>`).join("")
+        : '<div class="nada">Nenhuma consulta nesta semana.</div>'}
+      <script>setTimeout(() => print(), 300)<\/script></body></html>`);
+    w.document.close();
   }
 
   // ================= INÍCIO: PAINEL DO DIA =================
@@ -1129,6 +1602,7 @@
   async function acaoFila(acao, id){
     const f = filaDoDia.find(x => x.id === id);
     if (acao === "escuta") return abrirEscuta(f);
+    voltarAtend = "fila";
     if (acao === "abrir") return abrirAtendimento(f);
     const agora = new Date().toISOString();
     let mudanca, statusAg = null;
@@ -1425,8 +1899,9 @@
 
     $("secProntuario").innerHTML = `
       <div class="barra"><h2>Folha de rosto</h2>
+        <button class="sec" id="fr_agendar">Agendar</button>
         <button class="sec" onclick="abrirForm('${c.id}')">Editar cadastro</button>
-        <button class="sec" onclick="voltarDoProntuario()">${voltarPara ? "← Voltar para " + esc(voltarPara.rotulo) : "← Voltar para Cidadãos"}</button></div>
+        <button class="sec" onclick="voltarDoProntuario()">${voltarPara ? "← Voltar para " + esc(voltarPara.rotulo) : "← Voltar para Pacientes"}</button></div>
 
       <div class="fr-topo">
         <div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
@@ -1474,6 +1949,7 @@
     $("secProntuario").querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
     montarOdontograma($("fr_odo"), c.id, { editavel: false, resumo: true, dataNasc: c.data_nascimento });
     // plano de tratamento e orçamento: tela própria, para qualquer paciente
+    $("fr_agendar").onclick = () => agendarPaciente(c);
     $("fr_plano").onclick = () => abrirPlanoPaciente(c.id, () => { abrirAba("cidadaos", false); abrirProntuario(c.id); });
   }
 
@@ -1727,7 +2203,7 @@
       abrirPlanoPaciente(f.cidadao_id, () => { abrirAba("atendimento", false);
         montarOdontograma($("at_odo"), f.cidadao_id, { editavel: true, atendimentoId: at.id, dataNasc: c.data_nascimento }); }); };
     $("at_folha").onclick = async () => { await salvarAtendimento(false); irProntuario(f.cidadao_id, { aba: "atendimento", rotulo: "o atendimento" }); };
-    $("at_voltar").onclick = async () => { await salvarAtendimento(false); abrirAba("fila"); };
+    $("at_voltar").onclick = async () => { await salvarAtendimento(false); abrirAba(voltarAtend); };
     $("at_salvar").onclick = () => salvarAtendimento(false, true);
     montarOdontograma($("at_odo"), f.cidadao_id, { editavel: true, atendimentoId: at.id, dataNasc: c.data_nascimento });
     $("at_rx").onclick = () => novaReceita(at, c, () => ({ alergias: ale.data || [], problemas: pro.data || [],
@@ -1799,7 +2275,7 @@
       atendAtual = null;
       if (imprimirAoFinalizar) imprimirAtendimento(at.id);
       if (d.condutas.includes("Retorno para consulta agendada")){ alert("Atendimento finalizado. Agora marque o retorno na agenda."); abrirAba("agenda"); }
-      else abrirAba("fila");
+      else abrirAba(voltarAtend);
       return true;
     }
     if (avisar) msg("Rascunho salvo às " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) + ".", true);
@@ -1837,10 +2313,10 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Atendimento odontológico</title>
       <style>@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11pt;margin:0;line-height:1.45}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #2E5E66;padding-bottom:6px}.cab b{font-size:15pt;color:#2E5E66}
-      h1{font-size:13pt;text-align:center;margin:14px 0}h2{font-size:11pt;margin:14px 0 4px;color:#2E5E66;border-bottom:1px solid #ccc}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid ${corDoc()};padding-bottom:6px}.cab b{font-size:15pt;color:${corDoc()}}
+      h1{font-size:13pt;text-align:center;margin:14px 0}h2{font-size:11pt;margin:14px 0 4px;color:${corDoc()};border-bottom:1px solid #ccc}
       .ass{margin-top:50px;text-align:center}.ass div{border-top:1px solid #111;width:280px;margin:0 auto 4px}</style></head><body>
-      <div class="cab"><b>${esc(unidade.nome)}</b><span>${new Date(a.fim || a.inicio).toLocaleString("pt-BR")}</span></div>
+      <div class="cab"><div style="display:flex;align-items:center;gap:10px">${logoDoc(40)}<b>${esc(unidade.nome)}</b></div><span>${new Date(a.fim || a.inicio).toLocaleString("pt-BR")}</span></div>
       <h1>ATENDIMENTO ODONTOLÓGICO</h1>
       <p><b>Paciente:</b> ${esc(nomeCid(c))} · ${esc(idade(c.data_nascimento))} · ${esc(c.sexo || "")}${c.cns ? " · CNS " + esc(c.cns) : ""}<br>
         <b>Tipo:</b> ${esc(a.tipo_atendimento)}${a.tipo_consulta ? " · " + esc(a.tipo_consulta) : ""}${a.gestante ? " · Gestante" : ""}${a.necessidades_especiais ? " · Necessidades especiais" : ""}</p>
@@ -2953,8 +3429,19 @@
 
   async function carregarConfigUnidade(){
     sprite = null;
+    const lida = Promise.resolve(sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle());   // lê 1 vez só
+    configPronto = lida.then(({ data }) => {
+      escalaColuna = !!data && "agenda_escala" in data;
+      const e = data?.agenda_escala;
+      escalaAgenda = e && Array.isArray(e.dias) && e.dias.length === 7 && Array.isArray(e.turnos) ? e : null;
+      aparUni = data?.aparencia || {}; gravarLocal("po_apar", aparUni);
+      PASSO = aparUni.passo === 15 ? 15 : 30;
+      logoUni = data?.logo || null; tipoUni = data?.tipo === "Unidade de saúde" ? "Unidade de saúde" : "Consultório";
+      document.body.classList.toggle("modo-sus", tipoUni === "Unidade de saúde");
+      aplicarAparencia(); mostrarIdentidade();
+    });
     spritePronto = (async () => {
-      const { data } = await sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle();
+      const { data } = await lida;
       estiloOdo = data?.odontograma_estilo === "Acadêmico" ? "Acadêmico" : "PEC";
       if (!data?.odontograma_imagem) return null;
       try { sprite = await prepararSprite(data.odontograma_imagem, data.odontograma_cortes); }
@@ -2975,15 +3462,154 @@
   // ================= CONFIGURAÇÕES =================
   let previaSprite = null, previaURL = null;
 
+  // ================= CONFIGURAÇÕES (engrenagem) =================
+  let cfgAba = "aparencia";
   async function abrirConfig(){
-    // carrega tudo antes e desenha a tela de uma vez só (sem "pulo")
-    if (!$("abaConfig").innerHTML.trim()) $("abaConfig").innerHTML = '<div class="vazio">Carregando configurações...</div>';
-    const [, erroFin] = await Promise.all([spritePronto, carregarDadosFin()]);
+    const abas = [["aparencia", "Aparência"]];
+    if (usuario.adminUni) abas.push(["agenda", "Agenda"], ["consultorio", "Consultório"], ["precos", "Procedimentos e preços"], ["odonto", "Odontograma"]);
+    if (usuario.admin) abas.push(["usuarios", "Usuários"]);
+    if (!abas.some(a => a[0] === cfgAba)) cfgAba = "aparencia";
+    $("abaConfig").innerHTML = `<div class="barra"><h2>Configurações</h2>
+        ${minhasLots.length > 1 ? `<button class="sec" onclick="mostrar('telaUnidade')">Trocar consultório</button>` : ""}
+        <button class="sec" onclick="sair()">Sair</button></div>
+      <div class="cfg-abas">${abas.map(([k, t]) => `<button data-cfa="${k}" class="${k === cfgAba ? "on" : ""}">${t}${k === "usuarios"
+        ? ` <span class="cont">${$("badgePedidos").textContent}</span>` : ""}</button>`).join("")}</div>
+      <div id="cfg_corpo" class="${["precos", "odonto", "usuarios"].includes(cfgAba) ? "" : "cfg-sec"}"><div class="vazio">Carregando...</div></div>`;
+    $("abaConfig").querySelectorAll("[data-cfa]").forEach(b => b.onclick = () => { cfgAba = b.dataset.cfa; abrirConfig(); });
+    await ({ aparencia: cfgAparencia, agenda: cfgAgenda, consultorio: cfgConsultorio, precos: cfgPrecos, odonto: cfgOdonto,
+             usuarios: () => abrirPedidos($("cfg_corpo")) })[cfgAba]();
+  }
+  const opcoes = (lista, atual, attr, extra = () => "") => lista.map(([v, t]) =>
+    `<button class="opc ${String(v) === String(atual) ? "on" : ""}" ${attr}="${esc(String(v))}" ${extra(v)}>${t}</button>`).join("");
+  const msgCfg = (id, t, ok) => { const el = $(id); if (!el) return; el.className = "msg " + (ok ? "ok" : "erro"); el.textContent = t; };
+
+  // ---- Aparência: de cada pessoa ----
+  function cfgAparencia(){
+    carregarFontes(FONTES);
+    $("cfg_corpo").innerHTML = `<div class="bloco">
+      <div class="cfg-linha"><span>Foto</span><div><div class="foto-prev">${htmlAvatar(usuario.nome, usuario.foto)}</div>
+        <label class="arq">Escolher foto<input type="file" id="ap_foto" accept="image/*" style="display:none"></label>
+        ${usuario.foto ? `<button class="sec" id="ap_semfoto">Tirar foto</button>` : ""}</div></div>
+      <div class="cfg-linha"><span>Tema</span><div>${opcoes([["Claro", "Claro"], ["Escuro", "Escuro"], ["Automático", "Automático"]], prefs.tema || "Claro", "data-tema")}</div></div>
+      <div class="cfg-linha"><span>Fonte</span><div>${opcoes(FONTES.map(f => [f, f]), prefs.fonte || "Manrope", "data-fonte",
+        v => `style="font-family:'${v}',sans-serif"`).replace(/class="opc /g, 'class="opc opc-fonte ')}</div></div>
+      <div class="cfg-linha"><span>Tamanho da letra</span><div>${opcoes([["Normal", "Normal"], ["Maior", "Maior"]], prefs.letra || "Normal", "data-letra")}</div></div>
+      <div id="ap_msg" class="msg"></div></div>`;
+    const salvar = async () => {
+      gravarLocal("po_prefs", prefs); aplicarAparencia(); cfgAparencia();
+      const { error } = await sb.rpc("salvar_preferencias", { p_pref: prefs });
+      if (error) msgCfg("ap_msg", "Ficou salvo só neste computador. Para valer em qualquer lugar, rode o modulo20_personalizacao.sql no Supabase.");
+    };
+    $("cfg_corpo").querySelectorAll("[data-tema]").forEach(b => b.onclick = () => { prefs.tema = b.dataset.tema; salvar(); });
+    $("cfg_corpo").querySelectorAll("[data-fonte]").forEach(b => b.onclick = () => { prefs.fonte = b.dataset.fonte; salvar(); });
+    $("cfg_corpo").querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { prefs.letra = b.dataset.letra; salvar(); });
+    const salvarFoto = async foto => {
+      const { error } = await sb.rpc("salvar_foto", { p_foto: foto });
+      if (error) return msgCfg("ap_msg", "Para salvar a foto, rode o modulo20_personalizacao.sql no Supabase.");
+      usuario.foto = foto; mostrarIdentidade(); cfgAparencia();
+    };
+    $("ap_foto").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+      try { salvarFoto(await reduzirImagem(f, 240, true)); } catch(x){ msgCfg("ap_msg", "Não consegui ler essa imagem."); } };
+    if ($("ap_semfoto")) $("ap_semfoto").onclick = () => salvarFoto(null);
+  }
+
+  // ---- Consultório: nome, logo, cores e tipo ----
+  function cfgConsultorio(){
+    const cor = aparUni.cor || PALETAS[0].cor, dest = aparUni.destaque || PALETAS[0].destaque;
+    const pal = PALETAS.find(p => p.cor.toLowerCase() === cor.toLowerCase() && p.destaque.toLowerCase() === dest.toLowerCase());
+    $("cfg_corpo").innerHTML = `<div class="bloco">
+      <div class="cfg-linha"><span>Nome</span><div><input id="co_nome" value="${esc(unidade.nome)}" maxlength="120" style="flex:1;margin:0;min-width:220px"><button id="co_nome_ok">Salvar</button></div></div>
+      <div class="cfg-linha"><span>Logo</span><div><div class="logo-prev">${logoUni ? `<img src="${logoUni}" alt="">` : "sem logo"}</div>
+        <label class="arq">Escolher logo<input type="file" id="co_logo" accept="image/*" style="display:none"></label>
+        ${logoUni ? `<button class="sec" id="co_semlogo">Tirar logo</button>` : ""}</div></div>
+      <div class="cfg-linha"><span>Cores</span><div>${PALETAS.map(p => `<button class="opc paleta ${pal === p ? "on" : ""}" data-pal="${p.nome}">
+          <i style="background:${p.cor}"></i><i style="background:${p.destaque}"></i>${p.nome}</button>`).join("")}
+        <button class="opc paleta ${pal ? "" : "on"}" id="co_pers"><i style="background:${cor}"></i><i style="background:${dest}"></i>Personalizada</button></div></div>
+      <div class="cfg-linha ${pal ? "oculto" : ""}" id="co_pers_box"><span>Personalizada</span><div>
+        <label class="chk" style="margin:0">Principal <input type="color" id="co_cor" value="${cor}" style="width:46px;height:34px;padding:2px;margin:0"></label>
+        <label class="chk" style="margin:0 0 0 12px">Destaque <input type="color" id="co_dest" value="${dest}" style="width:46px;height:34px;padding:2px;margin:0"></label></div></div>
+      <div class="cfg-linha"><span>Tipo</span><div>${opcoes([["Consultório", "Consultório"], ["Unidade de saúde", "Unidade de saúde (SUS)"]], tipoUni, "data-tipo")}</div></div>
+      <div id="co_msg" class="msg"></div></div>`;
+    const salvar = async mud => {
+      const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, ...mud });
+      if (error){ msgCfg("co_msg", /aparencia|logo|tipo/.test(error.message) ? "Rode o modulo20_personalizacao.sql no Supabase." : "Erro: " + error.message); return false; }
+      return true;
+    };
+    const salvarApar = async novo => { const antes = aparUni; aparUni = { ...aparUni, ...novo }; aplicarAparencia();
+      if (await salvar({ aparencia: aparUni })){ gravarLocal("po_apar", aparUni); cfgConsultorio(); } else { aparUni = antes; aplicarAparencia(); } };
+    $("co_nome_ok").onclick = async () => {
+      const nome = $("co_nome").value.trim(); if (!nome) return msgCfg("co_msg", "Informe o nome.");
+      const { data, error } = await sb.from("unidades").update({ nome }).eq("id", unidade.id).select("id");
+      if (error || !data?.length) return msgCfg("co_msg", error ? "Erro: " + error.message : "Só o administrador pode mudar o nome.");
+      unidade.nome = nome; $("topoUnidade").textContent = nome; msgCfg("co_msg", "Nome salvo.", true);
+    };
+    $("cfg_corpo").querySelectorAll("[data-pal]").forEach(b => b.onclick = () => { const p = PALETAS.find(x => x.nome === b.dataset.pal); salvarApar({ cor: p.cor, destaque: p.destaque }); });
+    $("co_pers").onclick = () => $("co_pers_box").classList.remove("oculto");
+    $("co_cor").onchange = $("co_dest").onchange = () => salvarApar({ cor: $("co_cor").value, destaque: $("co_dest").value });
+    $("cfg_corpo").querySelectorAll("[data-tipo]").forEach(b => b.onclick = async () => {
+      if (!(await salvar({ tipo: b.dataset.tipo }))) return;
+      tipoUni = b.dataset.tipo; document.body.classList.toggle("modo-sus", tipoUni === "Unidade de saúde"); cfgConsultorio();
+    });
+    const salvarLogo = async logo => { if (await salvar({ logo })){ logoUni = logo; mostrarIdentidade(); cfgConsultorio(); } };
+    $("co_logo").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+      try { salvarLogo(await reduzirImagem(f, 480, false)); } catch(x){ msgCfg("co_msg", "Não consegui ler essa imagem."); } };
+    if ($("co_semlogo")) $("co_semlogo").onclick = () => salvarLogo(null);
+  }
+
+  // ---- Agenda: escala por turnos e opções ----
+  function cfgAgenda(rascunho){
+    const e = rascunho || JSON.parse(JSON.stringify(escala()));
+    const ordem = [...Array(7)].map((_, i) => (i + primeiroDia()) % 7);
+    $("cfg_corpo").innerHTML = `<div class="bloco"><h4><span>Escala de atendimento</span></h4>
+        <table class="tab-turnos"><tr><th>Dia</th>${TURNOS.map(t => `<th>${t}</th>`).join("")}</tr>
+          ${ordem.map(d => `<tr><td>${DIAS_NOME[d]}</td>${TURNOS.map((_, i) => `<td><input type="checkbox" data-d="${d}" data-t="${i}" ${e.dias[d][i] ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</table>
+        <label style="margin-top:16px">Horário de cada turno</label>
+        ${TURNOS.map((t, i) => `<div class="turno-hr"><span>${t}</span><input type="time" data-ti="${i}" value="${e.turnos[i].ini}"><span style="text-align:center">às</span><input type="time" data-tf="${i}" value="${e.turnos[i].fim}"></div>`).join("")}
+      </div>
+      <div class="bloco">
+        <div class="cfg-linha"><span>Intervalo</span><div>${opcoes([[30, "30 minutos"], [15, "15 minutos"]], PASSO, "data-passo")}</div></div>
+        <div class="cfg-linha"><span>Semana começa</span><div>${opcoes([[0, "Domingo"], [1, "Segunda"]], primeiroDia(), "data-ini")}</div></div>
+        <div class="cfg-linha"><span>Dias sem atendimento</span><div>${opcoes([[0, "Mostrar"], [1, "Esconder"]], aparUni.esconderDias ? 1 : 0, "data-esc")}</div></div>
+      </div>
+      <div id="ea_msg" class="msg"></div>
+      <div class="acoes"><button class="sec" id="ea_padrao">Restaurar padrão</button><button id="ea_ok">Salvar</button></div>`;
+    const ler = () => {
+      $("cfg_corpo").querySelectorAll("[data-d]").forEach(c => e.dias[+c.dataset.d][+c.dataset.t] = c.checked ? 1 : 0);
+      $("cfg_corpo").querySelectorAll("[data-ti]").forEach(c => e.turnos[+c.dataset.ti].ini = c.value);
+      $("cfg_corpo").querySelectorAll("[data-tf]").forEach(c => e.turnos[+c.dataset.tf].fim = c.value);
+    };
+    const op = { passo: PASSO, inicioSemana: primeiroDia(), esconderDias: !!aparUni.esconderDias };
+    const marcar = (attr, k, conv) => $("cfg_corpo").querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => {
+      op[k] = conv(b.getAttribute(attr)); $("cfg_corpo").querySelectorAll(`[${attr}]`).forEach(x => x.classList.toggle("on", x === b)); });
+    marcar("data-passo", "passo", Number); marcar("data-ini", "inicioSemana", Number); marcar("data-esc", "esconderDias", v => v === "1");
+    $("ea_padrao").onclick = () => cfgAgenda(JSON.parse(JSON.stringify(ESCALA_PADRAO)));
+    $("ea_ok").onclick = async () => {
+      ler();
+      const ruim = e.turnos.findIndex(t => !t.ini || !t.fim || t.ini >= t.fim);
+      if (ruim >= 0) return msgCfg("ea_msg", `Confira o horário do turno da ${TURNOS[ruim].toLowerCase()}.`);
+      $("ea_ok").disabled = true;
+      const apar = { ...aparUni, ...op };
+      const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, agenda_escala: e, aparencia: apar });
+      $("ea_ok").disabled = false;
+      if (error) return msgCfg("ea_msg", /agenda_escala|aparencia/.test(error.message) ? "Rode o modulo20_personalizacao.sql no Supabase." : "Erro: " + error.message);
+      escalaAgenda = e; aparUni = apar; gravarLocal("po_apar", aparUni); PASSO = op.passo;
+      msgCfg("ea_msg", "Salvo.", true);
+    };
+  }
+
+  // ---- Procedimentos e preços ----
+  async function cfgPrecos(){
+    $("cfg_corpo").innerHTML = '<div id="cfg_fin"></div>';
+    const erro = await carregarDadosFin();
+    erro ? mostrarErroFin(erro) : desenharConfigFin();
+  }
+
+  // ---- Odontograma ----
+  async function cfgOdonto(){
+    await spritePronto;
     const tem = !!sprite;
-    $("abaConfig").innerHTML = `
-      <div class="barra"><h2>Configurações</h2></div>
-      <div id="cfg_fin"></div>
-      <div class="bloco" style="margin-top:12px">
+    $("cfg_corpo").innerHTML = `
+      <div class="bloco">
         <h4><span>Odontograma</span></h4>
         <label style="margin-top:0">Estilo das cores</label>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
@@ -3016,7 +3642,6 @@
       if (error) return cfgMsg("Erro: " + error.message);
       sprite = null; spritePronto = Promise.resolve(null); abrirConfig();
     };
-    erroFin ? mostrarErroFin(erroFin) : desenharConfigFin();
     // prévia do estilo: a tratar · tratado · insatisfatório · canal insatisfatório · ausente
     const exemplo = [[16, { estados: [], faces: { O: "Não tratado", M: "Não tratado" } }], [26, { estados: [], faces: { O: "Tratado" } }],
       [36, { estados: [], faces: { O: "Insatisfatório" } }], [46, { estados: [], faces: {}, raiz: { tipo: "Endodontia", tratado: false, insatisfatorio: true } }],
@@ -3698,14 +4323,14 @@
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento${o.numero ? " " + nOrc(o.numero) : ""} · ${esc(nomeCid(c))}</title>
       <style>@page{size:A4;margin:10mm 12mm}
       *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1F2A2E;font-size:9.5pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2E5E66;padding-bottom:8px}
-      .marca{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:9px;background:#B87C6E;display:grid;place-items:center}
-      .logo svg{width:24px;height:24px}.marca b{font-size:15pt;color:#2E5E66;display:block}.marca small{color:#687A7E;font-size:8.5pt}
-      .num{text-align:right;color:#687A7E;font-size:8.5pt}.num b{display:block;font-size:13pt;color:#B87C6E;letter-spacing:.04em}
+      .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid ${corDoc()};padding-bottom:8px}
+      .marca{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:9px;background:${destDoc()};display:grid;place-items:center}
+      .logo svg{width:24px;height:24px}.marca b{font-size:15pt;color:${corDoc()};display:block}.marca small{color:#687A7E;font-size:8.5pt}
+      .num{text-align:right;color:#687A7E;font-size:8.5pt}.num b{display:block;font-size:13pt;color:${destDoc()};letter-spacing:.04em}
       h1{font-size:15pt;margin:12px 0 2px;color:#1F2A2E;letter-spacing:.02em}
       .pac{display:flex;flex-wrap:wrap;gap:4px 18px;background:#F3F6F6;border-radius:8px;padding:8px 12px;margin:8px 0 4px;font-size:9pt}
       .pac b{color:#1F2A2E}
-      h2{font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:#2E5E66;margin:10px 0 5px;padding-bottom:3px;border-bottom:1px solid #E1E8E8}
+      h2{font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:${corDoc()};margin:10px 0 5px;padding-bottom:3px;border-bottom:1px solid #E1E8E8}
       .odo{border:1px solid #E1E8E8;border-radius:8px;padding:6px 8px}
       .lin{display:grid;grid-template-columns:1fr 1fr}.meia{display:flex;gap:2px;padding:0 3px}.meia.esq{justify-content:flex-end;border-right:1px dashed #b9bec7}
       .d{width:8.7%;flex:none;text-align:center}.d svg,.d img{display:block;width:100%;height:auto}
@@ -3718,8 +4343,8 @@
       .loc{color:#687A7E;font-size:8.5pt}.v{text-align:right;white-space:nowrap;width:90px}.cob{color:#1e8e4e;font-weight:700}
       .resumo{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:10px;page-break-inside:avoid}
       .cx{border:1px solid #E1E8E8;border-radius:8px;padding:9px 12px}
-      .l{display:flex;justify-content:space-between;padding:2px 0}.tot{border-top:2px solid #2E5E66;margin-top:4px;padding-top:6px;font-size:12pt}
-      .tot b{font-size:15pt;color:#2E5E66}.comeco{background:#F6ECE8;border-radius:6px;padding:7px 10px;margin-top:8px;color:#8C5246}
+      .l{display:flex;justify-content:space-between;padding:2px 0}.tot{border-top:2px solid ${corDoc()};margin-top:4px;padding-top:6px;font-size:12pt}
+      .tot b{font-size:15pt;color:${corDoc()}}.comeco{background:#F6ECE8;border-radius:6px;padding:7px 10px;margin-top:8px;color:#8C5246}
       .comeco b{font-size:12pt}
       .fp{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #E8EEEE}.fp:last-child{border:0}
       .fp b{color:#1F2A2E}.fp span{text-align:right}
@@ -3729,7 +4354,7 @@
       .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px;text-align:center;font-size:8.5pt;page-break-inside:avoid}
       .ass div{border-top:1px solid #1F2A2E;padding-top:4px}
       .rod{margin-top:8px;text-align:center;color:#687A7E;font-size:7.5pt}</style></head><body>
-      <div class="topo"><div class="marca"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
+      <div class="topo"><div class="marca">${logoUni ? logoDoc(46) : `<div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>`}
         <div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
         <div class="num"><b>ORÇAMENTO${o.numero ? " " + nOrc(o.numero) : ""}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
       <h1>Plano de tratamento odontológico</h1>
@@ -3747,7 +4372,7 @@
           ${o.entrada > 0 ? `<div class="l" style="margin-top:6px"><span>Entrada${pg.entradaPct ? ` (${fmtValor(pg.entradaPct).replace(",00", "")}%)` : ""}</span><b>${fmtR(o.entrada)}</b></div>
             <div class="l"><span>Saldo a parcelar</span><span>${fmtR(saldo)}</span></div>` : ""}
         </div>
-        <div class="cx"><b style="font-size:8.5pt;letter-spacing:.1em;color:#2E5E66">COMO PAGAR</b>${formas}</div>
+        <div class="cx"><b style="font-size:8.5pt;letter-spacing:.1em;color:${corDoc()}">COMO PAGAR</b>${formas}</div>
       </div>
       ${o.observacoes ? `<div class="obs"><b>Observações:</b> ${esc(o.observacoes)}</div>` : ""}
       <div class="decl"><b>Declaração de ciência.</b> Declaro que fui informado(a) sobre o plano de tratamento odontológico apresentado,
@@ -3839,7 +4464,8 @@
     { k: "semorc",   nome: "Plano sem orçamento", cor: "#2E5E66", desc: "Têm procedimentos no plano e ainda não receberam orçamento." },
     { k: "aberto",   nome: "Orçamento em aberto", cor: "#5A7FA8", desc: "Receberam orçamento e ainda não decidiram." },
     { k: "vencido",  nome: "Orçamento vencido",   cor: "#C49A48", desc: "O orçamento passou da validade sem resposta." },
-    { k: "aprovado", nome: "Fechados",            cor: "#1e8e4e", desc: "Fecharam o tratamento." }
+    { k: "aprovado", nome: "Fechados",            cor: "#1e8e4e", desc: "Fecharam o tratamento." },
+    { k: "parado",   nome: "Parados",             cor: "#8B7BB0", desc: "Fecharam e estão sem consulta marcada, ou faltaram e não remarcaram." }
   ];
 
   async function abrirPlanos(){
@@ -3847,21 +4473,30 @@
     tela.innerHTML = '<div class="vazio">Carregando planos e orçamentos...</div>';
     await financasPronto;
     const orcOk = finOk() && financas.orcOk;
-    const [pr, oc] = await Promise.all([
+    const hojeP = hojeISO();
+    const [pr, oc, fut, fal] = await Promise.all([
       sb.from("procedimentos_odonto").select("cidadao_id, valor_paciente, coberto, cidadaos(nome, nome_social, telefone, data_nascimento)")
         .eq("unidade_id", unidade.id).eq("status", "Planejado").limit(20000),
       orcOk ? sb.from("orcamentos").select("id, numero, cidadao_id, status, total, entrada, validade, criado_em, cidadaos(nome, nome_social, telefone, data_nascimento)")
-        .eq("unidade_id", unidade.id).order("criado_em", { ascending: false }).limit(3000) : { data: [] }]);
-    const erro = pr.error || oc.error;
+        .eq("unidade_id", unidade.id).order("criado_em", { ascending: false }).limit(3000) : { data: [] },
+      sb.from("agendamentos").select("cidadao_id").eq("unidade_id", unidade.id).gte("data", hojeP).in("status", ["Agendado", "Confirmado"]).limit(5000),
+      sb.from("agendamentos").select("cidadao_id, data, cidadaos(nome, nome_social, telefone, data_nascimento)").eq("unidade_id", unidade.id)
+        .eq("status", "Faltou").gte("data", somaDias(hojeP, -90)).order("data", { ascending: false }).limit(2000)]);
+    const erro = pr.error || oc.error || fut.error || fal.error;
     if (erro){ tela.innerHTML = `<div class="vazio">Erro: ${esc(erro.message)}</div>`; return; }
     const pessoas = new Map(), pegar = (id, c) => pessoas.get(id) || (pessoas.set(id, { id, c, n: 0, valor: 0, orcs: [] }), pessoas.get(id));
     pr.data.forEach(p => { const x = pegar(p.cidadao_id, p.cidadaos); x.n++; if (!p.coberto) x.valor += Number(p.valor_paciente || 0); });
     oc.data.forEach(o => pegar(o.cidadao_id, o.cidadaos).orcs.push(o));   // já vem do mais novo para o mais antigo
-    const L = { semorc: [], aberto: [], vencido: [], aprovado: [] }, hoje = hojeISO();
+    const L = { semorc: [], aberto: [], vencido: [], aprovado: [], parado: [] }, hoje = hojeISO();
     pessoas.forEach(x => { if (!x.c) return; const o = x.orcs[0];
       if (!o){ if (x.n) L.semorc.push(x); return; }
       x.ult = o;
       if (o.status === "Aprovado") L.aprovado.push(x); else (o.validade < hoje ? L.vencido : L.aberto).push(x); });
+    // parados: fecharam e ainda têm o que fazer, sem consulta marcada · faltaram (90 dias) e não remarcaram
+    const comConsulta = new Set(fut.data.map(a => a.cidadao_id)), noParado = new Set();
+    L.aprovado.forEach(x => { if (x.n && !comConsulta.has(x.id)){ L.parado.push({ ...x, motivo: `Orçamento fechado · ${x.n} procedimento(s) a fazer` }); noParado.add(x.id); } });
+    fal.data.forEach(a => { if (!a.cidadaos || comConsulta.has(a.cidadao_id) || noParado.has(a.cidadao_id)) return;
+      noParado.add(a.cidadao_id); L.parado.push({ id: a.cidadao_id, c: a.cidadaos, n: 0, orcs: [], motivo: `Faltou em ${dataBR(a.data)} e não remarcou` }); });
     Object.values(L).forEach(l => l.sort((a, b) => nomeCid(a.c).localeCompare(nomeCid(b.c))));
     planosDados = { L, orcOk };
     desenharPlanos();
@@ -3876,18 +4511,20 @@
         <b>${L[l.k].length}</b><span>${l.nome}</span></button>`).join("")}</div>
       <div class="nada" style="margin:4px 0 10px">${esc(lista.desc)}</div>
       <div class="lista">${itens.length ? itens.map(x => { const o = x.ult;
-        const info = o ? `Orçamento ${nOrc(o.numero)} · ${fmtR(o.total)} · ${new Date(o.criado_em).toLocaleDateString("pt-BR")}${o.status === "Em aberto" ? " · válido até " + dataBR(o.validade) : ""}`
+        const info = x.motivo ? x.motivo : o ? `Orçamento ${nOrc(o.numero)} · ${fmtR(o.total)} · ${new Date(o.criado_em).toLocaleDateString("pt-BR")}${o.status === "Em aberto" ? " · válido até " + dataBR(o.validade) : ""}`
           : `${x.n} procedimento(s) no plano${x.valor ? " · " + fmtR(x.valor) : ""}`;
         return `<div class="item" style="cursor:default">
           <div class="avatar">${esc(iniciais(nomeCid(x.c)))}</div>
           <div class="dados"><b>${esc(nomeCid(x.c))} <span style="font-weight:400;color:var(--suave);font-size:13px">· ${esc(idade(x.c.data_nascimento))}${x.c.telefone ? " · " + esc(x.c.telefone) : ""}</span></b>
             <span>${esc(info)}</span></div>
           <div class="acoes-f" style="display:flex;gap:6px">
-            ${x.c.telefone && o && o.status !== "Aprovado" ? `<button class="sec mini" data-pw="${x.id}">WhatsApp</button>` : ""}
+            ${x.c.telefone && o && o.status !== "Aprovado" && !x.motivo ? `<button class="sec mini" data-pw="${x.id}">WhatsApp</button>` : ""}
+            ${planosFiltro === "parado" ? `<button class="sec mini" data-pag="${x.id}">Agendar</button>` : ""}
             <button class="mini" data-pa="${x.id}">Abrir plano</button></div></div>`; }).join("")
         : '<div class="vazio">Ninguém nesta lista.</div>'}</div>`;
     $("abaPlanos").querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { planosFiltro = b.dataset.pf; desenharPlanos(); });
     $("abaPlanos").querySelectorAll("[data-pa]").forEach(b => b.onclick = () => abrirPlanoPaciente(b.dataset.pa));
+    $("abaPlanos").querySelectorAll("[data-pag]").forEach(b => b.onclick = () => { const x = itens.find(i => i.id === b.dataset.pag); agendarPaciente({ ...x.c, id: x.id }); });
     $("abaPlanos").querySelectorAll("[data-pw]").forEach(b => b.onclick = () => {
       const x = itens.find(i => i.id === b.dataset.pw), o = x.ult, nome = nomeCid(x.c).split(" ")[0];
       let tel = soDigitos(x.c.telefone); if (tel.length <= 11) tel = "55" + tel;
@@ -3916,7 +4553,7 @@
     if (error){ tela.innerHTML = `<div class="vazio">Erro: ${esc(error.message)}</div>`; return; }
     const orcOk = finOk() && financas.orcOk;
     tela.innerHTML = `
-      <div class="barra"><h2>Plano e orçamento</h2><button class="sec" id="pl_folha">Folha de rosto</button><button class="sec" id="pl_voltar">← Voltar</button></div>
+      <div class="barra"><h2>Plano e orçamento</h2><button class="sec" id="pl_agendar">Agendar</button><button class="sec" id="pl_folha">Folha de rosto</button><button class="sec" id="pl_voltar">← Voltar</button></div>
       <div class="fr-topo"><div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
         <div class="quem"><b>${esc(nomeCid(c))}</b>
           <span>${[idade(c.data_nascimento), c.telefone].filter(Boolean).map(esc).join(" · ")}</span>
@@ -3924,6 +4561,7 @@
       <div class="bloco" style="margin-top:12px"><div id="pl_odo"></div></div>
       ${orcOk ? `<div class="bloco" style="margin-top:12px"><h4><span>Orçamentos</span></h4><div data-orc-cid="${cid}"><div class="nada">Carregando...</div></div></div>` : ""}`;
     $("pl_voltar").onclick = volta;
+    $("pl_agendar").onclick = () => agendarPaciente(c);
     $("pl_folha").onclick = () => irProntuario(cid, { aba: "planos", rotulo: "o plano", depois: () => abrirPlanoPaciente(cid, voltar) });
     montarOdontograma($("pl_odo"), cid, { editavel: true, modoPlano: true, dataNasc: c.data_nascimento });
     carregarOrcamentos(cid);
@@ -4167,8 +4805,8 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Receita</title>
       <style>@page{size:A4;margin:18mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:14pt;margin:0}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #2E5E66;padding-bottom:8px}
-      .cab b{font-size:17pt;color:#2E5E66}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid ${corDoc()};padding-bottom:8px}
+      .cab b{font-size:17pt;color:${corDoc()}}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
       h1{text-align:center;font-size:15pt;letter-spacing:.2em;margin:22px 0 14px}
       .pac{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.6;margin-bottom:16px}
       .via{font-weight:700;text-decoration:underline;margin:18px 0 8px}
@@ -4177,7 +4815,7 @@
       .ori{margin-top:22px;font-family:Arial,Helvetica,sans-serif;font-size:11pt;border-top:1px solid #ccc;padding-top:10px;white-space:pre-wrap}
       .ass{margin-top:70px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11pt}
       .ass div{border-top:1px solid #111;width:300px;margin:0 auto 4px}</style></head><body>
-      <div class="cab"><div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div>
+      <div class="cab"><div style="display:flex;align-items:center;gap:12px">${logoDoc(48)}<div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div></div>
         <small style="text-align:right">${new Date(r.criado_em).toLocaleDateString("pt-BR")}</small></div>
       <h1>RECEITUÁRIO</h1>
       <div class="pac"><b>Paciente:</b> ${esc(cid ? nomeCid(cid) : "")}<br>
@@ -4374,13 +5012,13 @@
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(d.tipo)}</title>
       <style>@page{size:A4;margin:18mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13pt;margin:0;line-height:1.5}
-      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #2E5E66;padding-bottom:8px}
-      .cab b{font-size:17pt;color:#2E5E66}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid ${corDoc()};padding-bottom:8px}
+      .cab b{font-size:17pt;color:${corDoc()}}.cab small{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#555;display:block}
       h1{text-align:center;font-size:15pt;letter-spacing:.15em;margin:22px 0 16px}
       .pac{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.6;margin-bottom:14px}
       .lista li{margin-bottom:6px}.texto{font-size:14pt;line-height:1.9;text-align:justify;margin-top:30px}.local{text-align:right;margin-top:30px}
       .ass{margin-top:70px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11pt}.ass div{border-top:1px solid #111;width:300px;margin:0 auto 4px}</style></head><body>
-      <div class="cab"><div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div>
+      <div class="cab"><div style="display:flex;align-items:center;gap:12px">${logoDoc(48)}<div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div></div>
         <small style="text-align:right">${new Date(d.criado_em).toLocaleDateString("pt-BR")}</small></div>
       <h1>${titulo}</h1>${corpo}
       <div class="ass"><div></div>${esc(prof?.nome || "")}<br>${prof?.conselho ? esc(prof.conselho) + " " + esc(prof.registro_conselho || "") + (prof.uf_conselho ? "/" + esc(prof.uf_conselho) : "") : "CRO: ____________"}</div>
@@ -4491,8 +5129,7 @@
     });
     $("abaAcomp").querySelectorAll("[data-ct]").forEach(b => b.onclick = () => registrarContato(achar(b.dataset.ct), lista.nome));
     $("abaAcomp").querySelectorAll("[data-fr]").forEach(b => b.onclick = () => irProntuario(b.dataset.fr, { aba: "acomp", rotulo: "Acompanhamentos" }));
-    $("abaAcomp").querySelectorAll("[data-ag]").forEach(b => b.onclick = () => { abrirAba("agenda");
-      alert(`Escolha um horário livre na agenda e marque ${nomeCid(achar(b.dataset.ag))}.`); });
+    $("abaAcomp").querySelectorAll("[data-ag]").forEach(b => b.onclick = () => agendarPaciente(achar(b.dataset.ag)));
   }
 
   function registrarContato(c, lista){
@@ -4512,8 +5149,8 @@
   }
 
   // ================= CADASTRO DE USUÁRIOS =================
-  $("linkSolicitar").onclick = e => { e.preventDefault(); $("formLogin").classList.add("oculto"); $("formSolicitar").classList.remove("oculto"); };
-  $("linkVoltarLogin").onclick = e => { e.preventDefault(); $("formSolicitar").classList.add("oculto"); $("formLogin").classList.remove("oculto"); };
+  $("linkSolicitar").onclick = e => { e.preventDefault(); mostrarForm("formSolicitar"); };
+  $("linkVoltarLogin").onclick = e => { e.preventDefault(); mostrarForm("formLogin"); };
 
   $("formSolicitar").addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -4541,6 +5178,7 @@
   async function contarPedidos(){
     const { count } = await sb.from("solicitacoes_acesso").select("id", { count: "exact", head: true }).eq("status", "Pendente");
     $("badgePedidos").textContent = count || ""; $("badgePedidos").classList.toggle("on", !!count);
+    const c = document.querySelector('[data-cfa="usuarios"] .cont'); if (c) c.textContent = count || "";
   }
 
   // perfis que o administrador pode dar (com CBO)
@@ -4554,13 +5192,14 @@
   const sugerirPerfil = prof => ({ "Cirurgião-dentista":1, "Técnico em saúde bucal (TSB)":2, "Auxiliar em saúde bucal (ASB)":3, "Médico":4,
     "Enfermeiro":5, "Técnico de enfermagem":6, "Recepção / administrativo":7, "Agente comunitário de saúde":8, "Gestor / coordenador":9 })[prof] ?? 0;
 
-  async function abrirPedidos(){
+  async function abrirPedidos(raiz){
+    raiz = raiz || $("cfg_corpo");
     const [sol, uni, profs] = await Promise.all([
       sb.from("solicitacoes_acesso").select("*").order("criado_em", { ascending:false }).limit(100),
       sb.from("unidades").select("id, nome, cnes").eq("ativo", true).order("nome"),
       sb.from("profissionais").select("id, nome, email, admin, ativo, conselho, registro_conselho, criado_em, lotacoes(cbo_descricao, perfil, ativo, admin, unidade_id)").order("nome")
     ]);
-    if (sol.error || profs.error){ alert("Erro: " + (sol.error || profs.error).message + "\n\nRodou o modulo18_consultorios.sql no Supabase?"); return; }
+    if (sol.error || profs.error){ raiz.innerHTML = `<div class="vazio">Erro: ${esc((sol.error || profs.error).message)} · rode o modulo18_consultorios.sql no Supabase.</div>`; return; }
     const pend = sol.data.filter(x => x.status === "Pendente"), outros = sol.data.filter(x => x.status !== "Pendente");
     const lista = profs.data || [];
     const nomeUni = id => uni.data?.find(u => u.id === id)?.nome || "—";
@@ -4568,7 +5207,7 @@
       const lots = lista.flatMap(p => (p.lotacoes || []).filter(l => l.ativo && l.unidade_id === u.id).map(l => ({ p, l })));
       return { u, donos: lots.filter(x => x.l.admin).map(x => x.p.nome), equipe: new Set(lots.map(x => x.p.id)).size };
     });
-    abrirModal(`<h3>Usuários</h3><div class="sub">${consultorios.length} consultório${consultorios.length === 1 ? "" : "s"} · ${lista.filter(u => u.ativo).length} com acesso</div>
+    raiz.innerHTML = (`<div class="sub" style="margin-bottom:4px">${consultorios.length} consultório${consultorios.length === 1 ? "" : "s"} · ${lista.filter(u => u.ativo).length} com acesso</div>
       <label style="margin-top:14px">Consultórios</label>
       <div>${consultorios.map(c => `<div class="linha"><div class="grow"><b>${esc(c.u.nome)}</b>
           <small>${esc(c.donos.join(", ") || "sem administrador")} · ${c.equipe} pessoa${c.equipe === 1 ? "" : "s"}</small></div></div>`).join("")}</div>
@@ -4589,15 +5228,15 @@
         <label class="chk p_admbox oculto"><input type="checkbox" class="p_adm"> Administrador desse consultório</label>
         <div class="acoes" style="margin-top:8px"><button class="sec mini p_rec">Recusar</button><button class="verde mini p_ok">Aprovar</button></div>
       </div>`).join("")}
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
-    $("modal").querySelectorAll("[data-uativo]").forEach(b => b.onclick = async () => {
+      `);
+    raiz.querySelectorAll("[data-uativo]").forEach(b => b.onclick = async () => {
       const ativar = b.dataset.v === "1", nome = lista.find(u => u.id === b.dataset.uativo)?.nome;
       if (!confirm(ativar ? `Reativar o acesso de ${nome}?` : `Desativar o acesso de ${nome}?\nEla não consegue mais entrar, mas tudo o que registrou continua no sistema. Dá para reativar depois.`)) return;
       const { error } = await sb.from("profissionais").update({ ativo: ativar }).eq("id", b.dataset.uativo);
       if (error){ alert("Erro: " + error.message); return; }
-      abrirPedidos();
+      abrirPedidos(raiz);
     });
-    $("modal").querySelectorAll("[data-sol]").forEach(box => {
+    raiz.querySelectorAll("[data-sol]").forEach(box => {
       const id = box.dataset.sol;
       box.querySelector(".p_uni").onchange = e => box.querySelector(".p_admbox").classList.toggle("oculto", !e.target.value);
       box.querySelector(".p_ok").onclick = async () => {
@@ -4605,7 +5244,7 @@
         const { error } = await sb.rpc("aprovar_acesso", { p_id: id, p_unidade: box.querySelector(".p_uni").value || null,
           p_cbo: pf[1], p_cbo_descricao: pf[2], p_perfil: pf[0], p_admin: adm });
         if (error){ alert("Erro: " + error.message); return; }
-        contarPedidos(); abrirPedidos();
+        contarPedidos(); abrirPedidos(raiz);
       };
       box.querySelector(".p_rec").onclick = async () => {
         const motivo = prompt("Motivo da recusa (opcional — a pessoa vai ver):", "");
@@ -4613,13 +5252,46 @@
         const { error } = await sb.from("solicitacoes_acesso").update({ status: "Recusado", motivo_recusa: motivo.trim() || null,
           analisado_por: usuario.id, analisado_em: new Date().toISOString() }).eq("id", id);
         if (error){ alert("Erro: " + error.message); return; }
-        contarPedidos(); abrirPedidos();
+        contarPedidos(); abrirPedidos(raiz);
       };
     });
   }
 
-  // Já logado? entra direto
-  sb.auth.getSession().then(({ data }) => { if (data.session) carregarUsuario(data.session.user); });
+  // ---- esqueci a senha ----
+  const formsLogin = ["formLogin", "formSolicitar", "formEsqueci", "formNovaSenha"];
+  const mostrarForm = id => formsLogin.forEach(f => $(f).classList.toggle("oculto", f !== id));
+  $("linkEsqueci").onclick = e => { e.preventDefault(); $("es_email").value = $("email").value; $("msgEsqueci").textContent = ""; mostrarForm("formEsqueci"); };
+  document.querySelectorAll(".voltarLogin").forEach(a => a.onclick = e => { e.preventDefault(); mostrarForm("formLogin"); });
+  $("formEsqueci").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const m = (t, ok) => { $("msgEsqueci").className = "msg " + (ok ? "ok" : "erro"); $("msgEsqueci").textContent = t; };
+    $("btnEsqueci").disabled = true; m("Enviando...", true);
+    const { error } = await sb.auth.resetPasswordForEmail($("es_email").value.trim(), { redirectTo: location.origin + location.pathname });
+    $("btnEsqueci").disabled = false;
+    if (error) return m(/rate|seconds|limit/i.test(error.message) ? "Muitos pedidos seguidos. Espere alguns minutos e tente de novo." : "Erro: " + error.message);
+    m("Pronto! Se esse e-mail tiver conta, chega um link em alguns minutos. Olhe também a caixa de spam.", true);
+  });
+  $("formNovaSenha").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const m = (t, ok) => { $("msgNovaSenha").className = "msg " + (ok ? "ok" : "erro"); $("msgNovaSenha").textContent = t; };
+    const senha = $("ns_senha").value;
+    if (senha.length < 8) return m("A senha precisa ter pelo menos 8 caracteres.");
+    if (senha !== $("ns_senha2").value) return m("As duas senhas não são iguais.");
+    $("btnNovaSenha").disabled = true;
+    const { data, error } = await sb.auth.updateUser({ password: senha });
+    $("btnNovaSenha").disabled = false;
+    if (error) return m("Erro: " + error.message + " · peça um novo link.");
+    history.replaceState(null, "", location.pathname);
+    mostrarForm("formLogin"); carregarUsuario(data.user);
+  });
+  let recuperandoSenha = /type=recovery/.test(location.hash + location.search);
+  sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY"){ recuperandoSenha = true; mostrar("telaLogin"); mostrarForm("formNovaSenha"); } });
+
+  // Já logado? entra direto (menos quando veio do link de nova senha)
+  sb.auth.getSession().then(({ data }) => {
+    if (recuperandoSenha){ mostrar("telaLogin"); mostrarForm("formNovaSenha"); return; }
+    if (data.session) carregarUsuario(data.session.user);
+  });
 </script>
 </body>
 </html>
