@@ -2300,7 +2300,7 @@
     const pode = s => !(dec && SIT_SO_PERMANENTE.includes(s)) && !(/furca/.test(s) && !DENTES_FURCA.includes(n));
     const chips = lista => lista.map(e => `<button type="button" data-est="${e}" ${pode(e) ? "" : "disabled style='opacity:.35;cursor:not-allowed'"}>${esc(e)}${SIGLA[e] ? ` <small>(${SIGLA[e][0]})</small>` : ""}</button>`).join("");
 
-    abrirModal(`<h3>Dente ${n}</h3><div class="sub">${nomeDente(n)}</div>
+    abrirModal(`<h3>Dente ${n}</h3><div class="sub">${nomeDente(n)} · marque a situação do dente; o procedimento é opcional</div>
       <div style="display:flex;justify-content:center;align-items:center;gap:28px">
         <div id="dg_anat" style="width:64px"></div>
         <div><div class="dente-grande" id="dg"></div>
@@ -2318,9 +2318,15 @@
           .map(([k, t]) => `<option value="${k}" ${estadoRaiz(reg.raiz) === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       </div>
 
-      <div class="bloco" style="margin-top:14px;background:#F6F9F9">
-        <label style="margin-top:0">Procedimento (evolução odontológica)</label>
-        <select id="dg_proc">${listaProcedimentos().filter(p => p[1] && procCabeNoDente(p[0], n)).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
+      <label>Observação do dente</label><input id="dg_obs" value="${esc(reg.observacao)}" placeholder="Ex.: restauração satisfatória, sem queixas">
+
+      ${procsDente.length ? `<div style="margin-top:12px"><label style="margin:0 0 4px">No plano para este dente</label>${procsDente.map(p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
+        <small>${textoFaces(n, p.faces) || "dente inteiro"}</small></div><span class="tag-proc Planejado">A fazer</span></div>`).join("")}</div>` : ""}
+
+      <button type="button" class="link-sutil" id="dg_abrir_proc" style="margin-top:14px;font-size:13px">+ Lançar procedimento neste dente (opcional)</button>
+      <div class="bloco oculto" id="dg_bloco_proc" style="margin-top:8px;background:#F6F9F9">
+        <label style="margin-top:0">Procedimento</label>
+        <select id="dg_proc"><option value="">Escolha o procedimento</option>${listaProcedimentos().filter(p => p[1] && procCabeNoDente(p[0], n)).map(p => `<option>${esc(p[0])}</option>`).join("")}</select>
         ${finOk() ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><div id="dg_preco" class="nada"></div>
           <button type="button" class="link-sutil" id="dg_outro">outro pagador para este item</button>
           <select id="dg_pag" class="sel-pag oculto">${opcoesPagador().map(([k, t]) => `<option value="${k}" ${k === st.pagador ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>` : ""}
@@ -2329,14 +2335,11 @@
         <div class="acoes" style="justify-content:flex-start;margin-top:8px">
           ${st.opts.atendimentoId ? `<button type="button" class="verde mini" id="dg_fazer">Realizado hoje</button>` : ""}
           <button type="button" class="sec mini" id="dg_planejar">Colocar no plano (a fazer)</button></div>
-        ${procsDente.length ? `<div style="margin-top:8px">${procsDente.map(p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
-          <small>${textoFaces(n, p.faces) || "dente inteiro"}</small></div>
-          <span class="tag-proc Planejado">A fazer</span></div>`).join("")}</div>` : ""}
       </div>
 
-      <label>Observação do dente</label><input id="dg_obs" value="${esc(reg.observacao)}">
       <div id="dg_msg" class="msg"></div>
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="dg_salvar">Salvar dente</button></div>`, true);
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="dg_salvar">Salvar situação do dente</button></div>`, true);
+    $("dg_abrir_proc").onclick = () => { $("dg_abrir_proc").classList.add("oculto"); $("dg_bloco_proc").classList.remove("oculto"); $("dg_proc").focus(); };
 
     const redesenha = () => {
       $("dg").innerHTML = svgDente(n, reg);
@@ -2389,7 +2392,7 @@
     const lerRaiz = () => { const t = $("dg_raiz").value, st2 = $("dg_raiz_st").value;
       reg.raiz = t ? { tipo: t, tratado: st2 === "tratada", ...(st2 === "insat" ? { insatisfatorio: true } : {}) } : null; redesenha(); };
     if (finOk()){
-      const precoAoVivo = () => { $("dg_preco").innerHTML = textoPreco(calcularPreco($("dg_proc").value, $("dg_pag").value)); };
+      const precoAoVivo = () => { $("dg_preco").innerHTML = $("dg_proc").value ? textoPreco(calcularPreco($("dg_proc").value, $("dg_pag").value)) : ""; };
       $("dg_proc").addEventListener("change", precoAoVivo); $("dg_pag").addEventListener("change", precoAoVivo); precoAoVivo();
       $("dg_outro").onclick = () => { $("dg_outro").classList.add("oculto"); $("dg_pag").classList.remove("oculto"); $("dg_pag").focus(); };
     }
@@ -2397,6 +2400,7 @@
 
     const addProc = async status => {
       const nome = $("dg_proc").value, cfg = listaProcedimentos().find(p => p[0] === nome);
+      if (!nome || !cfg) return msg("Escolha o procedimento. Se quiser só registrar a situação do dente, use “Salvar situação do dente”.");
       const vermelhas = Object.keys(reg.faces).filter(f => FACE_A_TRATAR(reg.faces[f]));   // vermelhas (a tratar) e pretas (refazer)
       if (cfg[2] && !vermelhas.length) return msg("Esse procedimento é por face: toque nas faces do dente até ficarem vermelhas (ou pretas, para refazer).");
       const faces = cfg[2] ? vermelhas : [];
