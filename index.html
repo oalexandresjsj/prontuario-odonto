@@ -129,6 +129,25 @@
   .foto-card b,.foto-card span{display:block;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .foto-card b{padding-top:8px;font-size:13px}
   .foto-card span{padding-bottom:9px;font-size:12px;color:var(--suave)}
+  .foto-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .foto-img{position:relative}
+  .foto-card .foto-dots{position:absolute;right:8px;bottom:8px;width:32px;height:32px;padding:0;border:none;border-radius:50%;
+             background:rgba(255,255,255,.94);color:var(--texto);display:flex;align-items:center;justify-content:center;
+             cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .foto-card .foto-dots:hover{background:#fff;color:var(--azul)}
+  .foto-menu{position:absolute;right:8px;bottom:48px;z-index:5;min-width:180px;display:flex;flex-direction:column;overflow:hidden;
+             background:var(--cartao);border:1px solid var(--borda);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .foto-menu button{background:none;border:none;padding:10px 14px;text-align:left;font-size:14px;color:var(--texto);cursor:pointer}
+  .foto-menu button:hover{background:var(--salvia)}
+  .foto-menu button.perigo{color:var(--erro)}
+  .foto-card .foto-check{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;box-sizing:border-box;
+             border:2px solid var(--azul);background:#fff;color:transparent;font-style:normal;font-size:13px;font-weight:700;
+             display:flex;align-items:center;justify-content:center}
+  .foto-card.marcada{border-color:var(--azul);box-shadow:0 0 0 2px var(--azul)}
+  .foto-card.marcada .foto-check{background:var(--azul);color:#fff}
+  .foto-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;
+             border:1px solid var(--borda);border-radius:12px;background:var(--salvia)}
+  .foto-barra .grow{flex:1;min-width:0}
   .logo-prev{width:84px;height:84px;border-radius:14px;border:1px dashed var(--borda);display:flex;align-items:center;justify-content:center;
              overflow:hidden;color:var(--suave);font-size:12px;background:#fff;flex:none}
   .logo-prev img{object-fit:contain}
@@ -2442,21 +2461,50 @@
   }
 
   // Fotos do paciente (registros guardados no banco). A lista carrega só as miniaturas;
-  // a foto grande vem apenas ao abrir uma delas.
+  // a foto grande vem apenas ao abrir uma delas. Marcar/desmarcar usa a lista já carregada.
+  const ICONE_TRES_PONTOS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  let fotosLista = [], fotosSel = null;          // fotosSel = { cid, ids: Set } enquanto o modo "Selecionar" está ligado
+  const podeMexerFoto = f => f.profissional_id === usuario.id || usuario.admin;
+
   async function prFotos(c){
-    const { data, error } = await sb.from("fotos_cidadao").select("id, miniatura, descricao, criado_em")
+    const { data, error } = await sb.from("fotos_cidadao").select("id, miniatura, descricao, criado_em, profissional_id")
       .eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(100);
     if (prontuarioId !== c.id || prontuarioAba !== "fotos") return;
     if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
+    fotosLista = data;
+    if (fotosSel && fotosSel.cid !== c.id) fotosSel = null;
+    desenharFotos(c);
+  }
+
+  function desenharFotos(c){
+    if (prontuarioId !== c.id || prontuarioAba !== "fotos") return;
+    const data = fotosLista;
+    const sel = fotosSel && fotosSel.cid === c.id ? fotosSel : null;
+    if (sel) for (const id of [...sel.ids]) if (!data.some(f => String(f.id) === id)) sel.ids.delete(id);
+    const n = sel ? sel.ids.size : 0;
     const el = prCorpo(`<div class="bloco">
         <div class="foto-add">
           <input id="fo_desc" placeholder="Descrição (opcional), ex.: radiografia inicial" maxlength="80">
-          <button class="sec" id="fo_add">Adicionar fotos</button>
+          <div class="foto-acoes">
+            <button class="sec" id="fo_add">Adicionar fotos</button>
+            ${data.length ? `<button class="sec" id="fo_sel">${sel ? "Cancelar seleção" : "Selecionar"}</button>` : ""}
+          </div>
           <input type="file" id="fo_arq" accept="image/*" multiple style="display:none">
           <div class="msg" id="fo_msg"></div>
         </div>
-        ${data.length ? `<div class="fotos-grade">${data.map(f => `<div class="foto-card" data-foto="${f.id}">
-            <img src="${f.miniatura}" alt="">
+        ${sel && data.length ? `<div class="foto-barra">
+            <span>${n} selecionada${n === 1 ? "" : "s"}</span>
+            <button class="sec mini" id="fo_todas">${n === data.length ? "Desmarcar todas" : "Marcar todas"}</button>
+            <span class="grow"></span>
+            <button class="sec mini" id="fo_baixar" ${n ? "" : "disabled"}>Baixar PDF</button>
+            <button class="sec mini" id="fo_enviar" ${n ? "" : "disabled"}>Enviar PDF</button>
+            <button class="mini" id="fo_apagar" ${n ? "" : "disabled"}>Excluir</button>
+          </div>` : ""}
+        ${data.length ? `<div class="fotos-grade">${data.map(f => `<div class="foto-card${sel && sel.ids.has(String(f.id)) ? " marcada" : ""}" data-foto="${f.id}">
+            <div class="foto-img">
+              <img src="${f.miniatura}" alt="">
+              ${sel ? `<i class="foto-check">✓</i>` : podeMexerFoto(f) ? `<button class="foto-dots" data-menu="${f.id}" aria-label="Opções da foto">${ICONE_TRES_PONTOS}</button>` : ""}
+            </div>
             <b>${esc(f.descricao || "Sem descrição")}</b>
             <span>${new Date(f.criado_em).toLocaleDateString("pt-BR")}</span></div>`).join("")}</div>`
         : '<div class="nada">Nenhuma foto salva ainda.</div>'}
@@ -2482,7 +2530,153 @@
         if (aqui()){ msg.className = "msg erro"; msg.textContent = "Erro: " + (x.message || "não consegui salvar a foto."); botao.disabled = false; }
       }
     };
-    el?.querySelectorAll("[data-foto]").forEach(d => d.onclick = () => abrirFotoPaciente(d.dataset.foto, c));
+
+    if ($("fo_sel")) $("fo_sel").onclick = () => { fotosSel = sel ? null : { cid: c.id, ids: new Set() }; desenharFotos(c); };
+    if (sel){
+      $("fo_todas").onclick = () => { if (n === data.length) sel.ids.clear(); else data.forEach(f => sel.ids.add(String(f.id))); desenharFotos(c); };
+      $("fo_baixar").onclick = () => gerarPdfFotos(c, [...sel.ids], false);
+      $("fo_enviar").onclick = () => gerarPdfFotos(c, [...sel.ids], true);
+      $("fo_apagar").onclick = () => excluirFotos([...sel.ids], c);
+    }
+    el?.querySelectorAll("[data-foto]").forEach(d => d.onclick = () => {
+      if (sel){ const id = String(d.dataset.foto); sel.ids.has(id) ? sel.ids.delete(id) : sel.ids.add(id); return desenharFotos(c); }
+      abrirFotoPaciente(d.dataset.foto, c);
+    });
+    el?.querySelectorAll("[data-menu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirMenuFoto(b, b.dataset.menu, c); });
+  }
+
+  // Menu dos três pontinhos: editar descrição ou excluir
+  function abrirMenuFoto(botao, id, c){
+    document.querySelectorAll(".foto-menu").forEach(m => m.remove());
+    const f = fotosLista.find(x => String(x.id) === id); if (!f) return;
+    const m = document.createElement("div"); m.className = "foto-menu";
+    m.innerHTML = `<button data-op="editar">Editar descrição</button><button data-op="excluir" class="perigo">Excluir</button>`;
+    const fechar = () => { m.remove(); document.removeEventListener("click", fora, true); };
+    const fora = ev => { if (!m.contains(ev.target)) fechar(); };
+    m.onclick = ev => ev.stopPropagation();
+    m.querySelector('[data-op="editar"]').onclick = () => { fechar(); editarDescricaoFoto(f, c); };
+    m.querySelector('[data-op="excluir"]').onclick = () => { fechar(); excluirFotos([id], c); };
+    botao.parentElement.appendChild(m);
+    setTimeout(() => document.addEventListener("click", fora, true), 0);
+  }
+
+  function editarDescricaoFoto(f, c){
+    abrirModal(`<div style="font-weight:700;margin-bottom:10px">Editar descrição</div>
+      <input id="fe_desc" value="${esc(f.descricao || "")}" maxlength="80" placeholder="Descrição (opcional)" style="width:100%">
+      <div class="msg erro" id="fe_erro"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+        <button class="sec" onclick="fecharModal()">Cancelar</button><button id="fe_ok">Salvar</button></div>`);
+    $("fe_desc").focus();
+    $("fe_ok").onclick = async () => {
+      const desc = $("fe_desc").value.trim() || null;
+      const { data: ok, error } = await sb.from("fotos_cidadao").update({ descricao: desc }).eq("id", f.id).select("id");
+      if (error || !ok?.length){ $("fe_erro").textContent = "Erro: " + (error?.message || "sem permissão para alterar esta foto."); return; }
+      f.descricao = desc; fecharModal();
+      if (prontuarioId === c.id && prontuarioAba === "fotos") desenharFotos(c);
+    };
+  }
+
+  // Exclui uma ou várias fotos (só as de quem enviou, ou todas se for administrador)
+  async function excluirFotos(ids, c){
+    const pode = fotosLista.filter(f => ids.includes(String(f.id)) && podeMexerFoto(f)).map(f => String(f.id));
+    if (!pode.length) return aviso("Só quem enviou a foto ou um administrador pode excluir.");
+    const sobra = ids.length - pode.length;
+    if (!confirm(`Excluir ${pode.length} foto${pode.length === 1 ? "" : "s"} do prontuário? Não dá para desfazer.`)) return;
+    const { data: feitas, error } = await sb.from("fotos_cidadao").delete().in("id", pode).select("id");
+    if (error) return aviso("Erro: " + error.message);
+    const apagadas = new Set((feitas || []).map(x => String(x.id)));
+    fotosLista = fotosLista.filter(f => !apagadas.has(String(f.id)));
+    if (fotosSel && fotosSel.cid === c.id) pode.forEach(id => fotosSel.ids.delete(id));
+    if (prontuarioId === c.id && prontuarioAba === "fotos") desenharFotos(c);
+    if (apagadas.size < pode.length) aviso("Algumas fotos não foram excluídas (sem permissão).");
+    else if (sobra) aviso(`${sobra} foto(s) não excluída(s): só quem enviou ou administrador pode excluir.`);
+  }
+
+  // PDF feito no próprio navegador: uma foto por página A4, com legenda (descrição e data)
+  async function fotoParaPagina(src, legenda){
+    const img = await carregarImagem(src);
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const jpg = await new Promise(r => cv.toBlob(r, "image/jpeg", .88));
+    return { jpg: new Uint8Array(await jpg.arrayBuffer()), w: cv.width, h: cv.height, legenda };
+  }
+
+  function montarPdf(paginas){
+    const W = 595, H = 842, M = 36;                       // A4 em pontos
+    const txt = s => String(s).replace(/[^\x00-\xff]/g, "?").replace(/[\\()]/g, m => "\\" + m);
+    const partes = [], offs = [], pos = { n: 0 };
+    const add = x => { partes.push(x); pos.n += x.length; };
+    const obj = (id, corpo) => { offs[id] = pos.n; add(`${id} 0 obj\n${corpo}\nendobj\n`); };
+    add("%PDF-1.4\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, `<< /Type /Pages /Kids [${paginas.map((_, i) => `${4 + 3 * i} 0 R`).join(" ")}] /Count ${paginas.length} >>`);
+    obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    paginas.forEach((p, i) => {
+      const pg = 4 + 3 * i, ct = pg + 1, im = pg + 2;
+      const s = Math.min((W - 2 * M) / p.w, (H - 2 * M - 40) / p.h), dw = p.w * s, dh = p.h * s;
+      const x = (W - dw) / 2, y = H - M - dh;
+      const cont = `q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im1 Do Q\nBT /F1 10 Tf ${M} ${(y - 16).toFixed(2)} Td (${txt(p.legenda)}) Tj ET`;
+      obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R >> /XObject << /Im1 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
+      obj(ct, `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
+      offs[im] = pos.n;
+      add(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);
+      add(p.jpg);
+      add("\nendstream\nendobj\n");
+    });
+    const xref = pos.n;
+    let tab = `xref\n0 ${offs.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offs.length; i++) tab += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+    add(tab);
+    add(`trailer\n<< /Size ${offs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    const out = new Uint8Array(partes.reduce((s, x) => s + x.length, 0));
+    let o = 0;
+    for (const x of partes){
+      if (typeof x === "string"){ for (let i = 0; i < x.length; i++) out[o++] = x.charCodeAt(i); }
+      else { out.set(x, o); o += x.length; }
+    }
+    return new Blob([out], { type: "application/pdf" });
+  }
+
+  function baixarArquivo(blob, nome){
+    const a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  // Enviar: abre o compartilhar do aparelho; onde não houver, baixa o arquivo
+  async function enviarArquivo(blob, nome){
+    const arq = new File([blob], nome, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [arq] })){
+      try { await navigator.share({ files: [arq], title: nome }); }
+      catch(e){ if (e.name !== "AbortError") throw e; }
+      return;
+    }
+    baixarArquivo(blob, nome);
+    aviso("Este aparelho não envia o arquivo por aqui: o PDF foi baixado.");
+  }
+
+  async function gerarPdfFotos(c, ids, enviar){
+    if (!ids.length) return;
+    document.querySelectorAll(".foto-barra button").forEach(b => b.disabled = true);
+    const msg = $("fo_msg"); if (msg){ msg.className = "msg"; msg.textContent = "Montando o PDF..."; }
+    try {
+      const { data, error } = await sb.from("fotos_cidadao").select("imagem, descricao, criado_em")
+        .in("id", ids).order("criado_em", { ascending: true });
+      if (error) throw error;
+      const paginas = [];
+      for (const f of data) paginas.push(await fotoParaPagina(f.imagem, `${f.descricao || "Sem descrição"} - ${new Date(f.criado_em).toLocaleDateString("pt-BR")}`));
+      const blob = montarPdf(paginas), nome = `Fotos - ${nomeCid(c)}.pdf`.replace(/[\\/:*?"<>|]/g, "");
+      if (enviar) await enviarArquivo(blob, nome); else baixarArquivo(blob, nome);
+      if (prontuarioId === c.id && prontuarioAba === "fotos") desenharFotos(c);
+    } catch(x){
+      if (prontuarioId === c.id && prontuarioAba === "fotos"){
+        const m = $("fo_msg"); if (m){ m.className = "msg erro"; m.textContent = "Erro: " + (x.message || "não consegui montar o PDF."); }
+        document.querySelectorAll(".foto-barra button").forEach(b => b.disabled = false);
+      }
+    }
   }
 
   // Foto grande, com data, descrição e quem enviou. Excluir: só quem enviou ou administrador.
@@ -2490,21 +2684,14 @@
     const { data: f, error } = await sb.from("fotos_cidadao").select("imagem, descricao, criado_em, profissional_id, profissionais(nome)")
       .eq("id", id).single();
     if (error) return aviso("Não consegui abrir a foto.");
-    const podeExcluir = f.profissional_id === usuario.id || usuario.admin;
+    const podeExcluir = podeMexerFoto(f);
     abrirModal(`<div style="text-align:center"><img src="${f.imagem}" alt="" style="max-width:100%;max-height:68vh;border-radius:12px"></div>
       <div style="margin-top:12px"><b>${esc(f.descricao || "Sem descrição")}</b>
       <div class="sub">${new Date(f.criado_em).toLocaleDateString("pt-BR")}${f.profissionais ? " · " + esc(f.profissionais.nome) : ""}</div></div>
-      <div class="msg erro" id="fo_erro"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">
         ${podeExcluir ? `<button class="sec" id="fo_excluir">Excluir</button>` : "<span></span>"}
         <button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
-    if ($("fo_excluir")) $("fo_excluir").onclick = async () => {
-      if (!confirm("Excluir esta foto do prontuário?")) return;
-      const { error: eDel } = await sb.from("fotos_cidadao").delete().eq("id", id);
-      if (eDel){ $("fo_erro").textContent = "Erro: " + eDel.message; return; }
-      fecharModal();
-      if (prontuarioId === c.id && prontuarioAba === "fotos") prFotos(c);
-    };
+    if ($("fo_excluir")) $("fo_excluir").onclick = () => { fecharModal(); excluirFotos([id], c); };
   }
 
   // Orçamentos do paciente (abrir o plano para montar um novo)
