@@ -120,6 +120,15 @@
   .foto-prev{width:64px;height:64px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;
              font-weight:700;font-size:20px;overflow:hidden;flex:none}
   .foto-prev img,.logo-prev img{width:100%;height:100%;object-fit:cover}
+  .foto-add{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .foto-add #fo_desc{width:100%;max-width:420px}
+  .fotos-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+  .foto-card{cursor:pointer;border:1px solid var(--borda);border-radius:12px;overflow:hidden;background:var(--cartao)}
+  .foto-card:hover{border-color:var(--azul)}
+  .foto-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+  .foto-card b,.foto-card span{display:block;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .foto-card b{padding-top:8px;font-size:13px}
+  .foto-card span{padding-bottom:9px;font-size:12px;color:var(--suave)}
   .logo-prev{width:84px;height:84px;border-radius:14px;border:1px dashed var(--borda);display:flex;align-items:center;justify-content:center;
              overflow:hidden;color:var(--suave);font-size:12px;background:#fff;flex:none}
   .logo-prev img{object-fit:contain}
@@ -2291,6 +2300,7 @@
     ["odonto", "Odontograma", () => pode("prontuario")],
     ["atend", "Atendimentos", () => pode("prontuario")],
     ["docs", "Documentos", () => pode("prontuario")],
+    ["fotos", "Fotos", () => pode("prontuario")],
     ["orc", "Orçamentos", () => pode("financeiro")],
     ["pag", "Pagamentos", () => pode("financeiro")],
     ["ag", "Agendamentos", () => pode("agenda") || pode("pacientes")]
@@ -2336,7 +2346,7 @@
       <div id="pr_corpo"><div class="vazio">Carregando...</div></div>`;
     $("secProntuario").querySelectorAll("[data-pra]").forEach(b => b.onclick = () => abrirProntuario(id, b.dataset.pra));
     if ($("fr_agendar")) $("fr_agendar").onclick = () => agendarPaciente(c);
-    await ({ geral: prGeral, odonto: prOdonto, atend: prAtendimentos, docs: prDocumentos, orc: prOrcamentos, pag: prPagamentos, ag: prAgendamentos })[prontuarioAba](c, saude);
+    await ({ geral: prGeral, odonto: prOdonto, atend: prAtendimentos, docs: prDocumentos, fotos: prFotos, orc: prOrcamentos, pag: prPagamentos, ag: prAgendamentos })[prontuarioAba](c, saude);
   }
   const prCorpo = html => { const el = $("pr_corpo"); if (el) el.innerHTML = html; return el; };
   const nomeColega = pid => colegas.find(x => x.id === pid)?.nome || "";
@@ -2429,6 +2439,72 @@
         <small>${new Date(x.t).toLocaleDateString("pt-BR")}${nomeColega(x.d.profissional_id) ? " · " + esc(nomeColega(x.d.profissional_id)) : ""}${x.sub ? " · " + esc(x.sub) : ""}</small></div>
         <button class="sec mini" data-pdoc="${i}">Imprimir</button></div>`).join("") : '<div class="nada">Nenhum documento emitido.</div>'}</div>`);
     el?.querySelectorAll("[data-pdoc]").forEach(b => b.onclick = () => { const x = lista[+b.dataset.pdoc]; x.k === "rx" ? imprimirReceita(x.d) : imprimirDocumento(x.d); });
+  }
+
+  // Fotos do paciente (registros guardados no banco). A lista carrega só as miniaturas;
+  // a foto grande vem apenas ao abrir uma delas.
+  async function prFotos(c){
+    const { data, error } = await sb.from("fotos_cidadao").select("id, miniatura, descricao, criado_em")
+      .eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(100);
+    if (prontuarioId !== c.id || prontuarioAba !== "fotos") return;
+    if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
+    const el = prCorpo(`<div class="bloco">
+        <div class="foto-add">
+          <input id="fo_desc" placeholder="Descrição (opcional), ex.: radiografia inicial" maxlength="80">
+          <button class="sec" id="fo_add">Adicionar fotos</button>
+          <input type="file" id="fo_arq" accept="image/*" multiple style="display:none">
+          <div class="msg" id="fo_msg"></div>
+        </div>
+        ${data.length ? `<div class="fotos-grade">${data.map(f => `<div class="foto-card" data-foto="${f.id}">
+            <img src="${f.miniatura}" alt="">
+            <b>${esc(f.descricao || "Sem descrição")}</b>
+            <span>${new Date(f.criado_em).toLocaleDateString("pt-BR")}</span></div>`).join("")}</div>`
+        : '<div class="nada">Nenhuma foto salva ainda.</div>'}
+      </div>`);
+    const aqui = () => prontuarioId === c.id && prontuarioAba === "fotos";
+
+    $("fo_add").onclick = () => $("fo_arq").click();
+    $("fo_arq").onchange = async e => {
+      const arqs = [...e.target.files]; e.target.value = "";
+      if (!arqs.length) return;
+      const msg = $("fo_msg"), botao = $("fo_add"), desc = $("fo_desc").value.trim() || null;
+      botao.disabled = true; msg.className = "msg"; msg.textContent = "Salvando...";
+      try {
+        const regs = [];
+        for (const arq of arqs){
+          regs.push({ unidade_id: unidade.id, cidadao_id: c.id, profissional_id: usuario.id, descricao: desc,
+            imagem: await reduzirImagem(arq, 1280, false), miniatura: await reduzirImagem(arq, 320, true) });
+        }
+        const { error: eIns } = await sb.from("fotos_cidadao").insert(regs);
+        if (eIns) throw eIns;
+        if (aqui()) prFotos(c);
+      } catch(x){
+        if (aqui()){ msg.className = "msg erro"; msg.textContent = "Erro: " + (x.message || "não consegui salvar a foto."); botao.disabled = false; }
+      }
+    };
+    el?.querySelectorAll("[data-foto]").forEach(d => d.onclick = () => abrirFotoPaciente(d.dataset.foto, c));
+  }
+
+  // Foto grande, com data, descrição e quem enviou. Excluir: só quem enviou ou administrador.
+  async function abrirFotoPaciente(id, c){
+    const { data: f, error } = await sb.from("fotos_cidadao").select("imagem, descricao, criado_em, profissional_id, profissionais(nome)")
+      .eq("id", id).single();
+    if (error) return aviso("Não consegui abrir a foto.");
+    const podeExcluir = f.profissional_id === usuario.id || usuario.admin;
+    abrirModal(`<div style="text-align:center"><img src="${f.imagem}" alt="" style="max-width:100%;max-height:68vh;border-radius:12px"></div>
+      <div style="margin-top:12px"><b>${esc(f.descricao || "Sem descrição")}</b>
+      <div class="sub">${new Date(f.criado_em).toLocaleDateString("pt-BR")}${f.profissionais ? " · " + esc(f.profissionais.nome) : ""}</div></div>
+      <div class="msg erro" id="fo_erro"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">
+        ${podeExcluir ? `<button class="sec" id="fo_excluir">Excluir</button>` : "<span></span>"}
+        <button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+    if ($("fo_excluir")) $("fo_excluir").onclick = async () => {
+      if (!confirm("Excluir esta foto do prontuário?")) return;
+      const { error: eDel } = await sb.from("fotos_cidadao").delete().eq("id", id);
+      if (eDel){ $("fo_erro").textContent = "Erro: " + eDel.message; return; }
+      fecharModal();
+      if (prontuarioId === c.id && prontuarioAba === "fotos") prFotos(c);
+    };
   }
 
   // Orçamentos do paciente (abrir o plano para montar um novo)
