@@ -424,6 +424,7 @@
       <div style="font-weight:700;font-size:16px">Criar conta</div>
       <div class="nada">Preencha seus dados. Você entra direto no sistema.</div>
       <label class="obrig">Nome completo</label><input id="sl_nome" required>
+      <label class="obrig">Nome do consultório</label><input id="sl_cons_nome" maxlength="120" placeholder="Ex.: Clínica Sorriso" required>
       <label class="obrig">E-mail</label><input id="sl_email" type="email" autocomplete="username" required>
       <div class="grade" style="grid-template-columns:1fr 1fr;gap:0 10px">
         <div><label class="obrig">Senha</label><input id="sl_senha" type="password" autocomplete="new-password" minlength="8" required></div>
@@ -662,14 +663,14 @@
       return;
     }
     usuario = prof;
-    const { data: lots } = await sb.from("lotacoes")
-      .select("cbo_descricao, perfil, unidades(id, nome, cnes)")
-      .eq("profissional_id", user.id).eq("ativo", true);
+    const lerLots = campos => sb.from("lotacoes").select(campos).eq("profissional_id", user.id).eq("ativo", true);
+    let { data: lots, error: eLot } = await lerLots("cbo_descricao, perfil, admin, unidades(id, nome, cnes)");
+    if (eLot) ({ data: lots } = await lerLots("cbo_descricao, perfil, unidades(id, nome, cnes)"));   // modulo18 ainda não rodado
     $("ola").innerHTML = "Olá, " + esc(prof.nome.split(" ")[0]) + (prof.admin ? '<span class="tag">Administrador</span>' : "");
     const lista = lots || [];
     $("lotacoes").innerHTML = lista.length
       ? lista.map((l, i) => `<div class="lot" data-i="${i}"><b>${esc(l.unidades?.nome)}</b>
-          <span>${esc(l.cbo_descricao ?? l.perfil)} · CNES ${esc(l.unidades?.cnes)}</span></div>`).join("")
+          <span>${esc(l.cbo_descricao ?? l.perfil)}${l.unidades?.cnes ? " · CNES " + esc(l.unidades.cnes) : ""}</span></div>`).join("")
       : '<div class="lot"><span>Nenhuma lotação cadastrada.</span></div>';
     document.querySelectorAll("#lotacoes .lot[data-i]").forEach(el => el.onclick = () => entrarNaUnidade(lista[el.dataset.i]));
     if (lista.length === 1) entrarNaUnidade(lista[0]); else mostrar("telaUnidade");
@@ -681,12 +682,17 @@
     $("topoUsuario").textContent = lot.cbo_descricao ?? lot.perfil;
     $("latNome").textContent = usuario.nome; $("latAvatar").textContent = iniciais(usuario.nome);
     mostrar("telaSistema");
-    $("linkConfig").classList.toggle("oculto", !usuario.admin);
-    $("btnPedidos").classList.toggle("oculto", !usuario.admin);
+    usuario.adminUni = lot.admin ?? usuario.admin;    // administrador deste consultório
+    $("linkConfig").classList.toggle("oculto", !usuario.adminUni);
+    $("btnPedidos").classList.toggle("oculto", !usuario.admin);   // dono do sistema
     if (usuario.admin){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
     carregarConfigUnidade();
     catalogo = null; financas = null;
-    financasPronto = Promise.all([carregarCatalogo(), carregarFinancas(),
+    financasPronto = Promise.all([(async () => {
+        await carregarCatalogo();
+        if (usuario.adminUni && catalogo && !catalogo.length) await carregarDadosFin();   // consultório novo: cria procedimentos e tabelas
+        return carregarFinancas();
+      })(),
       sb.from("procedimentos_odonto").select("etapa").limit(1).then(r => { etapaOk = !r.error; })]);   // procedimentos e preços (usados no odontograma)
 
     // profissionais da unidade (para agenda e fila)
@@ -3783,7 +3789,7 @@
       if (!confirm(`Excluir o orçamento ${nOrc(o.numero)} (${fmtR(o.total)})?\nO plano de tratamento continua igual. Não dá para desfazer.`)) return;
       const { data: apagados, error } = await sb.from("orcamentos").delete().eq("id", o.id).select("id");
       if (error) return alert("Erro: " + error.message);
-      if (!apagados?.length) return alert("Só o administrador pode excluir orçamentos.");
+      if (!apagados?.length) return alert("Só quem criou o orçamento ou o administrador do consultório pode excluir.");
       carregarOrcamentos(cidadaoId);
     });
   }
@@ -4513,12 +4519,13 @@
     ev.preventDefault();
     const m = (t, ok) => { $("msgSolicitar").className = "msg " + (ok ? "ok" : "erro"); $("msgSolicitar").textContent = t; };
     const senha = $("sl_senha").value;
+    if (!$("sl_cons_nome").value.trim()) return m("Informe o nome do consultório.");
     if (senha.length < 8) return m("A senha precisa ter pelo menos 8 caracteres.");
     if (senha !== $("sl_senha2").value) return m("As duas senhas não são iguais.");
     if ($("sl_prof").value === "Cirurgião-dentista" && !$("sl_reg").value.trim()) return m("Para cirurgião-dentista, informe o número do CRO.");
     $("btnSolicitar").disabled = true; m("Enviando...", true);
     const { data, error } = await sb.auth.signUp({ email: $("sl_email").value.trim(), password: senha, options: { data: {
-      solicitacao: "sim", nome: $("sl_nome").value.trim(), profissao: $("sl_prof").value,
+      solicitacao: "sim", nome: $("sl_nome").value.trim(), consultorio: $("sl_cons_nome").value.trim(), profissao: $("sl_prof").value,
       conselho: $("sl_cons").value.trim().toUpperCase(), registro_conselho: $("sl_reg").value.trim(), uf_conselho: $("sl_uf").value.trim().toUpperCase(),
       cpf: soDigitos($("sl_cpf").value), telefone: $("sl_tel").value.trim() } } });
     $("btnSolicitar").disabled = false;
@@ -4544,21 +4551,30 @@
     ["tecnico_enfermagem","322245","Técnico de enfermagem da estratégia de saúde da família"],
     ["recepcao","422105","Recepcionista"], ["acs","515105","Agente comunitário de saúde"], ["gestor","131210","Gerente de serviços de saúde"]
   ];
-  const sugerirPerfil = prof => ({ "Cirurgião-dentista":0, "Técnico em saúde bucal (TSB)":2, "Auxiliar em saúde bucal (ASB)":3, "Médico":4,
+  const sugerirPerfil = prof => ({ "Cirurgião-dentista":1, "Técnico em saúde bucal (TSB)":2, "Auxiliar em saúde bucal (ASB)":3, "Médico":4,
     "Enfermeiro":5, "Técnico de enfermagem":6, "Recepção / administrativo":7, "Agente comunitário de saúde":8, "Gestor / coordenador":9 })[prof] ?? 0;
 
   async function abrirPedidos(){
     const [sol, uni, profs] = await Promise.all([
       sb.from("solicitacoes_acesso").select("*").order("criado_em", { ascending:false }).limit(100),
       sb.from("unidades").select("id, nome, cnes").eq("ativo", true).order("nome"),
-      sb.from("profissionais").select("id, nome, email, admin, ativo, conselho, registro_conselho, criado_em, lotacoes(cbo_descricao, perfil, ativo)").order("nome")
+      sb.from("profissionais").select("id, nome, email, admin, ativo, conselho, registro_conselho, criado_em, lotacoes(cbo_descricao, perfil, ativo, admin, unidade_id)").order("nome")
     ]);
-    if (sol.error){ alert("Erro: " + sol.error.message + "\n\nRodou o modulo12_usuarios.sql no Supabase?"); return; }
+    if (sol.error || profs.error){ alert("Erro: " + (sol.error || profs.error).message + "\n\nRodou o modulo18_consultorios.sql no Supabase?"); return; }
     const pend = sol.data.filter(x => x.status === "Pendente"), outros = sol.data.filter(x => x.status !== "Pendente");
     const lista = profs.data || [];
-    abrirModal(`<h3>Usuários</h3><div class="sub">${lista.filter(u => u.ativo).length} com acesso · quem cria conta entra direto como profissional da unidade</div>
-      <div style="margin-top:8px">${lista.map(u => `<div class="linha"><div class="grow"><b>${esc(u.nome)}${u.admin ? ' <span class="tag">Administrador</span>' : ""}</b>
-          <small>${esc(u.email || "")} · ${esc((u.lotacoes || []).filter(l => l.ativo).map(l => l.cbo_descricao || l.perfil).join(", ") || "sem lotação")}${u.conselho ? " · " + esc(u.conselho + " " + (u.registro_conselho || "")) : ""}</small></div>
+    const nomeUni = id => uni.data?.find(u => u.id === id)?.nome || "—";
+    const consultorios = (uni.data || []).map(u => {
+      const lots = lista.flatMap(p => (p.lotacoes || []).filter(l => l.ativo && l.unidade_id === u.id).map(l => ({ p, l })));
+      return { u, donos: lots.filter(x => x.l.admin).map(x => x.p.nome), equipe: new Set(lots.map(x => x.p.id)).size };
+    });
+    abrirModal(`<h3>Usuários</h3><div class="sub">${consultorios.length} consultório${consultorios.length === 1 ? "" : "s"} · ${lista.filter(u => u.ativo).length} com acesso</div>
+      <label style="margin-top:14px">Consultórios</label>
+      <div>${consultorios.map(c => `<div class="linha"><div class="grow"><b>${esc(c.u.nome)}</b>
+          <small>${esc(c.donos.join(", ") || "sem administrador")} · ${c.equipe} pessoa${c.equipe === 1 ? "" : "s"}</small></div></div>`).join("")}</div>
+      <label style="margin-top:14px">Pessoas</label>
+      <div>${lista.map(u => `<div class="linha"><div class="grow"><b>${esc(u.nome)}${u.admin ? ' <span class="tag">Dono do sistema</span>' : ""}</b>
+          <small>${esc([u.email, (u.lotacoes || []).filter(l => l.ativo).map(l => nomeUni(l.unidade_id) + (l.admin ? " (administrador)" : "")).join(", ") || "sem consultório"].filter(Boolean).join(" · "))}</small></div>
           <span class="tag-proc ${u.ativo ? "Realizado" : "Planejado"}">${u.ativo ? "Ativo" : "Desativado"}</span>
           ${u.id === usuario.id ? "" : `<button class="sec mini" data-uativo="${u.id}" data-v="${u.ativo ? "0" : "1"}">${u.ativo ? "Desativar" : "Reativar"}</button>`}</div>`).join("")}</div>
       ${pend.length ? `<label style="margin-top:16px">Pedidos aguardando aprovação (${pend.length})</label>` : ""}
@@ -4567,10 +4583,10 @@
         <div class="nada">${esc(x.email)} · ${esc(x.profissao || "profissão não informada")}${x.conselho || x.registro_conselho ? " · " + esc([x.conselho, x.registro_conselho].filter(Boolean).join(" ")) + (x.uf_conselho ? "/" + esc(x.uf_conselho) : "") : ""}
           ${x.telefone ? " · " + esc(x.telefone) : ""} · pedido em ${new Date(x.criado_em).toLocaleString("pt-BR")}</div>
         <div class="grade" style="margin-top:4px">
-          <div><label>Unidade</label><select class="p_uni">${uni.data.map(u => `<option value="${u.id}" ${unidade && u.id === unidade.id ? "selected" : ""}>${esc(u.nome)}${u.cnes ? " · " + esc(u.cnes) : ""}</option>`).join("")}</select></div>
+          <div><label>Consultório</label><select class="p_uni"><option value="">Novo: ${esc(x.consultorio || "Consultório " + x.nome)}</option>${uni.data.map(u => `<option value="${u.id}">Entrar na equipe de ${esc(u.nome)}</option>`).join("")}</select></div>
           <div><label>Perfil e ocupação (CBO)</label><select class="p_perf">${PERFIS.map((pf, i) => `<option value="${i}" ${i === sugerirPerfil(x.profissao) ? "selected" : ""}>${esc(pf[2])} · ${pf[1]}</option>`).join("")}</select></div>
         </div>
-        <label class="chk"><input type="checkbox" class="p_adm"> Também é administrador (pode aprovar pedidos e mudar configurações)</label>
+        <label class="chk p_admbox oculto"><input type="checkbox" class="p_adm"> Administrador desse consultório</label>
         <div class="acoes" style="margin-top:8px"><button class="sec mini p_rec">Recusar</button><button class="verde mini p_ok">Aprovar</button></div>
       </div>`).join("")}
       <div class="acoes"><button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
@@ -4583,10 +4599,10 @@
     });
     $("modal").querySelectorAll("[data-sol]").forEach(box => {
       const id = box.dataset.sol;
+      box.querySelector(".p_uni").onchange = e => box.querySelector(".p_admbox").classList.toggle("oculto", !e.target.value);
       box.querySelector(".p_ok").onclick = async () => {
         const pf = PERFIS[+box.querySelector(".p_perf").value], adm = box.querySelector(".p_adm").checked;
-        if (adm && !confirm("Dar acesso de ADMINISTRADOR? Essa pessoa vai poder aprovar outros usuários e mudar configurações.")) return;
-        const { error } = await sb.rpc("aprovar_acesso", { p_id: id, p_unidade: box.querySelector(".p_uni").value,
+        const { error } = await sb.rpc("aprovar_acesso", { p_id: id, p_unidade: box.querySelector(".p_uni").value || null,
           p_cbo: pf[1], p_cbo_descricao: pf[2], p_perfil: pf[0], p_admin: adm });
         if (error){ alert("Erro: " + error.message); return; }
         contarPedidos(); abrirPedidos();
