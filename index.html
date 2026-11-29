@@ -135,11 +135,7 @@
              background:rgba(255,255,255,.94);color:var(--texto);display:flex;align-items:center;justify-content:center;
              cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
   .foto-card .foto-dots:hover{background:#fff;color:var(--azul)}
-  .foto-menu{position:absolute;right:8px;bottom:48px;z-index:5;min-width:180px;display:flex;flex-direction:column;overflow:hidden;
              background:var(--cartao);border:1px solid var(--borda);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-  .foto-menu button{background:none;border:none;padding:10px 14px;text-align:left;font-size:14px;color:var(--texto);cursor:pointer}
-  .foto-menu button:hover{background:var(--salvia)}
-  .foto-menu button.perigo{color:var(--erro)}
   .foto-card .foto-check{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;box-sizing:border-box;
              border:2px solid var(--azul);background:#fff;color:transparent;font-style:normal;font-size:13px;font-weight:700;
              display:flex;align-items:center;justify-content:center}
@@ -2542,38 +2538,33 @@
       if (sel){ const id = String(d.dataset.foto); sel.ids.has(id) ? sel.ids.delete(id) : sel.ids.add(id); return desenharFotos(c); }
       abrirFotoPaciente(d.dataset.foto, c);
     });
-    el?.querySelectorAll("[data-menu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirMenuFoto(b, b.dataset.menu, c); });
+    el?.querySelectorAll("[data-menu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirJanelaFoto(b.dataset.menu, c); });
   }
 
-  // Menu dos três pontinhos: editar descrição ou excluir
-  function abrirMenuFoto(botao, id, c){
-    document.querySelectorAll(".foto-menu").forEach(m => m.remove());
+  // Janela flutuante dos três pontinhos: mostra a foto, deixa editar a descrição ou excluir
+  function abrirJanelaFoto(id, c){
     const f = fotosLista.find(x => String(x.id) === id); if (!f) return;
-    const m = document.createElement("div"); m.className = "foto-menu";
-    m.innerHTML = `<button data-op="editar">Editar descrição</button><button data-op="excluir" class="perigo">Excluir</button>`;
-    const fechar = () => { m.remove(); document.removeEventListener("click", fora, true); };
-    const fora = ev => { if (!m.contains(ev.target)) fechar(); };
-    m.onclick = ev => ev.stopPropagation();
-    m.querySelector('[data-op="editar"]').onclick = () => { fechar(); editarDescricaoFoto(f, c); };
-    m.querySelector('[data-op="excluir"]').onclick = () => { fechar(); excluirFotos([id], c); };
-    botao.parentElement.appendChild(m);
-    setTimeout(() => document.addEventListener("click", fora, true), 0);
-  }
-
-  function editarDescricaoFoto(f, c){
-    abrirModal(`<div style="font-weight:700;margin-bottom:10px">Editar descrição</div>
-      <input id="fe_desc" value="${esc(f.descricao || "")}" maxlength="80" placeholder="Descrição (opcional)" style="width:100%">
-      <div class="msg erro" id="fe_erro"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
-        <button class="sec" onclick="fecharModal()">Cancelar</button><button id="fe_ok">Salvar</button></div>`);
-    $("fe_desc").focus();
-    $("fe_ok").onclick = async () => {
-      const desc = $("fe_desc").value.trim() || null;
+    abrirModal(`<div style="display:flex;gap:14px;align-items:flex-start">
+        <img src="${f.miniatura}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:12px;flex:none">
+        <div style="flex:1;min-width:0">
+          <label style="display:block;font-size:13px;color:var(--suave);margin-bottom:6px">Descrição</label>
+          <input id="fj_desc" value="${esc(f.descricao || "")}" maxlength="80" placeholder="Descrição (opcional)" style="width:100%">
+          <div class="sub" style="margin-top:6px">${new Date(f.criado_em).toLocaleDateString("pt-BR")}</div>
+        </div></div>
+      <div class="msg erro" id="fj_erro"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px">
+        ${podeMexerFoto(f) ? `<button class="sec" id="fj_excluir" style="color:var(--erro)">Excluir foto</button>` : "<span></span>"}
+        <div style="display:flex;gap:8px"><button class="sec" onclick="fecharModal()">Fechar</button><button id="fj_salvar">Salvar descrição</button></div>
+      </div>`);
+    $("fj_desc").focus();
+    $("fj_salvar").onclick = async () => {
+      const desc = $("fj_desc").value.trim() || null;
       const { data: ok, error } = await sb.from("fotos_cidadao").update({ descricao: desc }).eq("id", f.id).select("id");
-      if (error || !ok?.length){ $("fe_erro").textContent = "Erro: " + (error?.message || "sem permissão para alterar esta foto."); return; }
+      if (error || !ok?.length){ $("fj_erro").textContent = "Erro: " + (error?.message || "sem permissão para alterar esta foto."); return; }
       f.descricao = desc; fecharModal();
       if (prontuarioId === c.id && prontuarioAba === "fotos") desenharFotos(c);
     };
+    if ($("fj_excluir")) $("fj_excluir").onclick = () => { fecharModal(); excluirFotos([id], c); };
   }
 
   // Exclui uma ou várias fotos (só as de quem enviou, ou todas se for administrador)
