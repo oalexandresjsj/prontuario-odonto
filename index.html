@@ -169,7 +169,6 @@
              background:rgba(255,255,255,.94);color:var(--texto);display:flex;align-items:center;justify-content:center;
              cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
   .foto-card .foto-dots:hover{background:#fff;color:var(--azul)}
-             background:var(--cartao);border:1px solid var(--borda);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
   .foto-card .foto-check{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;box-sizing:border-box;
              border:2px solid var(--azul);background:#fff;color:transparent;font-style:normal;font-size:13px;font-weight:700;
              display:flex;align-items:center;justify-content:center}
@@ -1606,53 +1605,71 @@
 
   async function entrarNaUnidade(lot){
     unidade = lot.unidades;
+
+    // permissões: plano do consultório ∩ o que o chefe liberou para o usuário
+    usuario.chefe = !!(lot.admin ?? usuario.admin);
+    const plano = lot.unidades?.acessos?.length ? lot.unidades.acessos : MODULOS.map(x => x[0]);
+    const lib   = lot.acessos?.length           ? lot.acessos           : MODULOS.map(x => x[0]);
+    usuario.acessos   = plano.filter(m => usuario.chefe || lib.includes(m));
+    usuario.agendaToda = !!lot.agenda_todos;
+    usuario.adminUni   = usuario.chefe || usuario.acessos.includes("configuracoes");
+
+    // dispara carregamentos em paralelo (sem bloquear a tela ainda)
+    carregarConfigUnidade();
+    catalogo = null; financas = null;
+    financasPronto = Promise.all([(async () => {
+        await carregarCatalogo();
+        if (usuario.adminUni && catalogo && !catalogo.length) await carregarDadosFin();
+        return carregarFinancas();
+      })(),
+      sb.from("procedimentos_odonto").select("etapa").limit(1).then(r => { etapaOk = !r.error; })]);
+
+    // profissionais da unidade (agenda e fila) — aguarda antes de montar o select
+    const { data } = await sb.from("lotacoes")
+      .select("cbo_descricao, perfil, profissionais(id, nome)")
+      .eq("unidade_id", unidade.id).eq("ativo", true);
+    const vistos = new Set();
+    colegas = (data || [])
+      .filter(l => l.profissionais && !vistos.has(l.profissionais.id) && vistos.add(l.profissionais.id))
+      .map(l => ({ id: l.profissionais.id, nome: l.profissionais.nome, funcao: l.cbo_descricao ?? l.perfil }))
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+
+    const listaAg = usuario.agendaToda ? colegas : colegas.filter(c => c.id === usuario.id);
+    $("profAgenda").innerHTML = listaAg.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.funcao)}</option>`).join("");
+    if (!listaAg.some(c => c.id === usuario.id) && !usuario.agendaToda)
+      $("profAgenda").insertAdjacentHTML("beforeend", `<option value="${usuario.id}">${esc(usuario.nome)}</option>`);
+    $("profAgenda").value = listaAg.some(c => c.id === usuario.id) || !usuario.agendaToda ? usuario.id : (listaAg[0]?.id ?? "");
+    $("diaAgenda").value = hojeISO();
+    pacientePendente = null;
+
+    // aguarda config antes de abrir — evita piscar telas intermediárias
+    await configPronto;
+
+    // só agora mostra o sistema (tela única, sem piscadas)
     $("topoUnidade").textContent = unidade.nome;
     $("topoUsuario").textContent = lot.cbo_descricao ?? lot.perfil;
     $("latNome").textContent = usuario.nome.split(" ")[0]; $("latNome").title = usuario.nome;
     logoUni = null; mostrarIdentidade();
     $("telaSistema").classList.toggle("recolhido", !!lerLocal("po_recolhido"));
-    mostrar("telaSistema");
-    // o que esta pessoa pode usar aqui: o plano do consultório (você define) ∩ o que o chefe liberou para ela
-    usuario.chefe = !!(lot.admin ?? usuario.admin);
-    const plano = lot.unidades?.acessos?.length ? lot.unidades.acessos : MODULOS.map(x => x[0]);
-    const lib = lot.acessos?.length ? lot.acessos : MODULOS.map(x => x[0]);
-    usuario.acessos = plano.filter(m => usuario.chefe || lib.includes(m));
-    usuario.agendaToda = !!lot.agenda_todos;
-    usuario.adminUni = usuario.chefe || usuario.acessos.includes("configuracoes");   // mexe nas configurações do consultório
     document.querySelectorAll("nav.abas a[data-aba]").forEach(a => a.classList.toggle("sem-acesso", !podeAba(a.dataset.aba)));
-    if (usuario.admin || usuario.chefe){ contarPedidos(); clearInterval(window._timerPedidos); window._timerPedidos = setInterval(contarPedidos, 60000); }
-    carregarConfigUnidade();
-    catalogo = null; financas = null;
-    financasPronto = Promise.all([(async () => {
-        await carregarCatalogo();
-        if (usuario.adminUni && catalogo && !catalogo.length) await carregarDadosFin();   // consultório novo: cria procedimentos e tabelas
-        return carregarFinancas();
-      })(),
-      sb.from("procedimentos_odonto").select("etapa").limit(1).then(r => { etapaOk = !r.error; })]);   // procedimentos e preços (usados no odontograma)
+    mostrar("telaSistema");
 
-    // profissionais da unidade (para agenda e fila)
-    const { data } = await sb.from("lotacoes")
-      .select("cbo_descricao, perfil, profissionais(id, nome)")
-      .eq("unidade_id", unidade.id).eq("ativo", true);
-    const vistos = new Set();
-    colegas = (data || []).filter(l => l.profissionais && !vistos.has(l.profissionais.id) && vistos.add(l.profissionais.id))
-      .map(l => ({ id: l.profissionais.id, nome: l.profissionais.nome, funcao: l.cbo_descricao ?? l.perfil }))
-      .sort((a,b) => a.nome.localeCompare(b.nome));
-    // agenda: a própria; quem tem "agenda de todos" (ex.: recepção) escolhe o profissional
-    const listaAg = usuario.agendaToda ? colegas : colegas.filter(c => c.id === usuario.id);
-    $("profAgenda").innerHTML = listaAg.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.funcao)}</option>`).join("");
-    if (!listaAg.some(c => c.id === usuario.id) && !usuario.agendaToda) $("profAgenda").insertAdjacentHTML("beforeend", `<option value="${usuario.id}">${esc(usuario.nome)}</option>`);
-    $("profAgenda").value = listaAg.some(c => c.id === usuario.id) || !usuario.agendaToda ? usuario.id : (listaAg[0]?.id ?? "");
-    $("diaAgenda").value = hojeISO(); pacientePendente = null;
-    // painel se atualiza sozinho a cada 1 minuto (só quando está na tela e sem janela aberta)
+    if (usuario.admin || usuario.chefe){
+      contarPedidos();
+      clearInterval(window._timerPedidos);
+      window._timerPedidos = setInterval(contarPedidos, 60000);
+    }
+
     clearInterval(window._timerPainel);
     window._timerPainel = setInterval(() => {
-      if (!$("abaAgenda").classList.contains("oculto") && $("fundoModal").classList.contains("oculto") && !agCarregando) carregarAgenda();
+      if (!$("abaAgenda").classList.contains("oculto") && $("fundoModal").classList.contains("oculto") && !agCarregando)
+        carregarAgenda();
     }, 60000);
-    await configPronto;
+
     carregarLembretes();
     clearInterval(window._timerLembretes);
-    window._timerLembretes = setInterval(carregarLembretes, 300000); // atualiza a cada 5 min
+    window._timerLembretes = setInterval(carregarLembretes, 300000);
+
     abrirAba(["agenda", "cidadaos", "planos"].find(podeAba) || "config");
   }
   function alternarMenu(forcar){ const t = $("telaSistema"); t.classList.toggle("menu-aberto", typeof forcar === "boolean" ? forcar : !t.classList.contains("menu-aberto")); }
@@ -2996,7 +3013,7 @@
   async function prDocumentos(c){
     const [rx, dc] = await Promise.all([
       sb.from("prescricoes").select("*").eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(50),
-      sb.from("documentos_clinicos").select("*").eq("cidadao_id", c.id).neq("oculto", true).order("criado_em", { ascending: false }).limit(50)
+      sb.from("documentos_clinicos").select("*").eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(50)
     ]);
     if (prontuarioId !== c.id) return;
     const erro = rx.error || dc.error; if (erro) return prCorpo(`<div class="vazio">Erro: ${esc(erro.message)}</div>`);
@@ -3018,14 +3035,14 @@
       abrirDoc(+row.dataset.pdoc);
     });
     el?.querySelectorAll(".doc-print").forEach(b => b.onclick = e => { e.stopPropagation(); abrirDoc(+b.dataset.pdoc); });
-    // remover documento (soft-delete: oculto = true)
+    // remover documento
     el?.querySelectorAll(".doc-rem").forEach(b => b.onclick = async e => {
       e.stopPropagation();
       const x = lista[+b.dataset.rem];
       if (x.k !== "doc") return;
-      if (!confirm("Remover este documento? Ele ficará oculto mas guardado no sistema.")) return;
+      if (!confirm("Remover este documento? A ação não pode ser desfeita.")) return;
       b.disabled = true;
-      const { error } = await sb.from("documentos_clinicos").update({ oculto: true }).eq("id", x.d.id);
+      const { error } = await sb.from("documentos_clinicos").delete().eq("id", x.d.id);
       if (error){ b.disabled = false; return aviso("Erro ao remover: " + error.message); }
       if (prontuarioId === c.id && prontuarioAba === "docs") prDocumentos(c);
     });
@@ -3201,7 +3218,7 @@
   async function prExames(c){
     const { data, error } = await sb.from("exames_clinicos")
       .select("id, titulo, tipo, realizada_em, criado_em, profissional_id, resultado, descricao, arquivo_url, arquivo_nome, arquivo_path, arquivo_pdf_legado:arquivo_pdf")
-      .eq("cidadao_id", c.id).neq("oculto", true)
+      .eq("cidadao_id", c.id)
       .order("realizada_em", { ascending: false }).limit(100);
     if (prontuarioId !== c.id) return;
     if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
@@ -3226,9 +3243,9 @@
     el?.querySelectorAll(".ex-rem").forEach(b => b.onclick = async e => {
       e.stopPropagation();
       const x = data[+b.dataset.rem];
-      if (!confirm("Remover este exame? Ele ficará oculto mas guardado no sistema.")) return;
+      if (!confirm("Remover este exame? A ação não pode ser desfeita.")) return;
       b.disabled = true;
-      const { error: er } = await sb.from("exames_clinicos").update({ oculto: true }).eq("id", x.id);
+      const { error: er } = await sb.from("exames_clinicos").delete().eq("id", x.id);
       if (er){ b.disabled = false; return aviso("Erro ao remover: " + er.message); }
       if (prontuarioId === c.id && prontuarioAba === "exames") prExames(c);
     });
