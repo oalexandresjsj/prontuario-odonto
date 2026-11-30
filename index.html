@@ -3217,7 +3217,7 @@
   // ---- Aba Exames ----
   async function prExames(c){
     const { data, error } = await sb.from("exames_clinicos")
-      .select("id, titulo, tipo, realizada_em, criado_em, profissional_id, resultado, descricao, arquivo_url, arquivo_nome, arquivo_path, arquivo_pdf_legado:arquivo_pdf")
+      .select("id, titulo, tipo, realizada_em, criado_em, profissional_id, resultado, descricao, arquivo_url, arquivo_nome, arquivo_path")
       .eq("cidadao_id", c.id)
       .order("realizada_em", { ascending: false }).limit(100);
     if (prontuarioId !== c.id) return;
