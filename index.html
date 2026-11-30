@@ -241,7 +241,7 @@
   /* ---------- CELULAR (até 700px): aba lateral vira gaveta, aberta pelo botão de 3 linhas ---------- */
   .lat-menu{display:contents}
   .lat-perfil{order:1}
-  .lat-fundo,.menu-celular,.ag-titulo,.ag-faixa{display:none}
+  .lat-fundo,.menu-celular,.ag-titulo,.ag-faixa,.barra-plano-cel{display:none}
   @media (max-width:700px){
     #telaSistema#telaSistema:not(.oculto){display:block;grid-template-columns:none;position:relative}
     #telaSistema#telaSistema .lateral{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(84vw,320px);z-index:60;
@@ -275,6 +275,70 @@
     .menu-celular .badge{top:-5px;right:-5px;box-shadow:0 0 0 2px var(--fundo)}
     main{padding:62px 12px 16px!important}
     .barra h2{font-size:18px!important}
+
+    /* ----- Barra do plano e orçamento no celular ----- */
+    /* Faixa de topo fixa ao lado do botão ≡ — só aparece quando .plano-ativo */
+    body.plano-ativo .barra-plano-cel{
+      display:flex;
+      align-items:center;
+      position:fixed;
+      top:0;left:0;right:0;
+      height:52px;
+      background:var(--cartao);
+      border-bottom:1px solid var(--borda);
+      z-index:20;
+      padding:0 10px 0 60px; /* 60px = espaço para o botão ≡ */
+      gap:6px;
+    }
+    .barra-plano-cel h2{
+      flex:1;
+      font-size:15px!important;
+      font-weight:700;
+      margin:0;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      color:var(--grafite);
+      letter-spacing:-.01em;
+    }
+    .barra-plano-cel .btn-plano-mini{
+      padding:5px 10px!important;
+      font-size:11px!important;
+      font-weight:600;
+      border-radius:8px!important;
+      white-space:nowrap;
+      flex:none;
+    }
+    /* Oculta a barra padrão no celular quando for plano */
+    .plano-ativo .barra{ display:none!important }
+    /* Empurra o conteúdo para baixo da faixa fixa */
+    .plano-ativo main{ padding-top:62px!important }
+
+    /* ----- Card do paciente menor no celular ----- */
+    .plano-ativo .fr-topo{
+      padding:8px 10px;
+      gap:8px;
+      border-radius:10px;
+    }
+    .plano-ativo .fr-topo .avatar{
+      width:34px;height:34px;font-size:12px;flex:none;
+    }
+    .plano-ativo .fr-topo .quem b{ font-size:13px; }
+    .plano-ativo .fr-topo .quem span{ font-size:11px; }
+
+    /* ----- Checkboxes em 2x2 ----- */
+    .odo-chk-grade{
+      display:grid!important;
+      grid-template-columns:1fr 1fr;
+      gap:6px 12px;
+      padding:4px 0 2px;
+    }
+    .odo-chk-grade label{
+      font-size:12px!important;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
   }
   .badge{display:none;position:absolute;top:-6px;right:-6px;background:#D9534F;color:#fff;border-radius:20px;min-width:20px;height:20px;
     font-size:11px;font-weight:800;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--lat)}
@@ -1027,11 +1091,25 @@
       top:0;
       z-index:4;
       background:var(--fundo);
-      padding:8px 0 6px;
-      margin:0 0 2px;
+      padding:6px 0 4px;
+      margin:4px 0 2px;
+      font-size:11px;
     }
 
-    /* ----- Bloco genérico (.bloco) no prontuário ----- */
+    /* ----- Bloco genérico (.bloco) no prontuário (plano: sem borda) ----- */
+    .plano-ativo .bloco{
+      padding:8px 10px;
+      border:none;
+      box-shadow:none;
+      border-radius:0;
+      background:transparent;
+    }
+    /* ----- Linha de pagador/plano menor ----- */
+    .plano-pag{
+      font-size:11px;
+      margin:2px 0 4px;
+      gap:5px;
+    }
     .bloco{padding:10px 12px}
     .fr-grade{grid-template-columns:1fr;gap:10px}
 
@@ -1593,6 +1671,8 @@
   function abrirAba(nome, carregar = true){
     if (!podeAba(nome)) return;
     alternarMenu(false);
+    // Remove classe do plano ao trocar de aba
+    document.body.classList.remove("plano-ativo");
     if (carregar) voltarPara = null;
     document.querySelectorAll("nav.abas a").forEach(a => a.classList.toggle("ativa", a.dataset.aba === (nome === "fila" && tipoUni !== "Unidade de saúde" ? "agenda" : nome)));
     $("linkConfig").classList.toggle("ativa", nome === "config");
@@ -4357,7 +4437,7 @@
       ${ed && st.geral.desfazer ? `<div class="odo-desfazer">Última ação: <b>${esc(st.geral.desfazer.acao)}</b>
         (${new Date(st.geral.desfazer.em).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" })})
         <button class="sec mini" id="odo_desfazer">↶ Desfazer</button></div>` : ""}
-      ${ed ? `<div class="odo-topo" style="gap:16px">${chk("protese_total_sup","Prótese total superior")}${chk("protese_total_inf","Prótese total inferior")}
+      ${ed ? `<div class="odo-topo odo-chk-grade" style="gap:16px">${chk("protese_total_sup","Prótese total superior")}${chk("protese_total_inf","Prótese total inferior")}
         ${chk("aparelho","Possui aparelho")}${chk("contencao","Possui contenção")}</div>`
         : [["protese_total_sup","Prótese total superior"],["protese_total_inf","Prótese total inferior"],["aparelho","Usa aparelho"],["contencao","Usa contenção"]]
           .filter(([k]) => geral[k]).map(([, t]) => `<span class="pag-chip" style="margin-right:6px">${t}</span>`).join("")}
@@ -6141,17 +6221,28 @@
     const { data: c, error } = await sb.from("cidadaos").select("*").eq("id", cid).single();
     if (error){ tela.innerHTML = `<div class="vazio">Erro: ${esc(error.message)}</div>`; return; }
     const orcOk = finOk() && financas.orcOk;
+    // Marca o body para estilos específicos do plano no celular
+    document.body.classList.add("plano-ativo");
     tela.innerHTML = `
-      <div class="barra"><h2>Plano e orçamento</h2><button class="sec" id="pl_agendar">Agendar</button><button class="sec" id="pl_folha">Prontuário</button><button class="sec" id="pl_voltar">← Voltar</button></div>
+      <!-- Faixa de topo mobile (só aparece em telas ≤700px via CSS) -->
+      <div class="barra-plano-cel">
+        <h2>Plano e orçamento</h2>
+        <button class="sec btn-plano-mini" id="pl_agendar">Agendar</button>
+        <button class="sec btn-plano-mini" id="pl_folha">Prontuário</button>
+      </div>
+      <!-- Barra desktop normal (oculta no celular via .plano-ativo .barra) -->
+      <div class="barra"><h2>Plano e orçamento</h2><button class="sec" id="pl_agendar_desk">Agendar</button><button class="sec" id="pl_folha_desk">Prontuário</button><button class="sec" id="pl_voltar">← Voltar</button></div>
       <div class="fr-topo"><div class="avatar">${esc(iniciais(nomeCid(c)))}</div>
         <div class="quem"><b>${esc(nomeCid(c))}</b>
           <span>${[idade(c.data_nascimento), c.telefone].filter(Boolean).map(esc).join(" · ")}</span>
           ${htmlPagamentoPaciente(c)}</div></div>
-      <div class="bloco" style="margin-top:12px"><div id="pl_odo"></div></div>
-      ${orcOk ? `<div class="bloco" style="margin-top:12px"><h4><span>Orçamentos</span></h4><div data-orc-cid="${cid}"><div class="nada">Carregando...</div></div></div>` : ""}`;
+      <div class="bloco" style="margin-top:8px"><div id="pl_odo"></div></div>
+      ${orcOk ? `<div class="bloco" style="margin-top:8px"><h4><span>Orçamentos</span></h4><div data-orc-cid="${cid}"><div class="nada">Carregando...</div></div></div>` : ""}`;
     $("pl_voltar").onclick = volta;
     $("pl_agendar").onclick = () => agendarPaciente(c);
     $("pl_folha").onclick = () => irProntuario(cid, { aba: "planos", rotulo: "o plano", depois: () => abrirPlanoPaciente(cid, voltar) });
+    if ($("pl_agendar_desk")) $("pl_agendar_desk").onclick = () => agendarPaciente(c);
+    if ($("pl_folha_desk")) $("pl_folha_desk").onclick = () => irProntuario(cid, { aba: "planos", rotulo: "o plano", depois: () => abrirPlanoPaciente(cid, voltar) });
     montarOdontograma($("pl_odo"), cid, { editavel: true, modoPlano: true, dataNasc: c.data_nascimento });
     carregarOrcamentos(cid);
   }
