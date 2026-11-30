@@ -1678,6 +1678,7 @@
   const nomeCid = c => c ? (c.nome_social || c.nome) : "-";
 
   function mostrar(tela){
+    armarVoltar();
     ["telaLogin","telaUnidade","telaSistema"].forEach(t => $(t).classList.toggle("oculto", t !== tela));
     // Esconde a splash ao navegar para qualquer tela real
     const s = $("telaSplash");
@@ -1834,9 +1835,77 @@
     if (v.depois) v.depois();
   }
 
+  // ================= BOTÃO VOLTAR DO CELULAR =================
+  // Cada toque em voltar desfaz um passo (janela, prontuário, aba anterior).
+  // Na última tela, pergunta se quer mesmo sair do aplicativo.
+  var abaAtual = null, abaPilha = [], voltarArmado = false, saindoApp = false;
+
+  function armarVoltar(){
+    if (voltarArmado) return;
+    voltarArmado = true;
+    history.replaceState({ po: "base" }, "");
+    history.pushState({ po: "guarda" }, "");
+  }
+
+  // devolve true se voltou/fechou alguma coisa; false se não há mais para onde voltar
+  function tratarVoltar(){
+    const conf = document.getElementById("confSair");
+    if (conf){ conf.remove(); return true; }
+    const lem = document.querySelector(".lem-modal-bg");
+    if (lem){ lem.remove(); return true; }
+    if (!$("fundoModal").classList.contains("oculto")){ fecharModal(); return true; }
+    if ($("telaSistema").classList.contains("oculto")) return false;
+    if ($("telaSistema").classList.contains("menu-aberto")){ alternarMenu(false); return true; }
+    if (document.body.classList.contains("plano-ativo") && $("pl_voltar")){ $("pl_voltar").click(); return true; }
+    if (!$("abaCidadaos").classList.contains("oculto")){
+      if (!$("secForm").classList.contains("oculto")){ fecharForm(); return true; }
+      if (!$("secProntuario").classList.contains("oculto")){ voltarDoProntuario(); return true; }
+    }
+    if (abaPilha.length){ abrirAba(abaPilha[abaPilha.length - 1]); return true; }
+    return false;
+  }
+
+  function perguntarSair(){
+    const bg = document.createElement("div");
+    bg.id = "confSair";
+    bg.style.cssText = "position:fixed;inset:0;z-index:1000;background:rgba(20,32,36,.5);display:flex;align-items:center;justify-content:center;padding:20px";
+    bg.innerHTML = `<div style="background:var(--cartao);color:var(--texto);border-radius:16px;padding:22px 20px;width:100%;max-width:320px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+      <div style="font-size:17px;font-weight:600;margin-bottom:6px">Sair do aplicativo?</div>
+      <div style="font-size:14px;color:var(--suave);margin-bottom:18px">Você chegou na primeira tela.</div>
+      <div style="display:flex;gap:10px">
+        <button class="sec" id="confSairNao" style="flex:1">Ficar</button>
+        <button id="confSairSim" style="flex:1">Sair</button>
+      </div></div>`;
+    document.body.appendChild(bg);
+    $("confSairNao").onclick = () => bg.remove();
+    $("confSairSim").onclick = () => {
+      bg.remove();
+      saindoApp = true;
+      history.go(-1);                       // volta para a entrada inicial do histórico
+      setTimeout(() => { try { window.close(); } catch(e){} }, 120);
+      setTimeout(() => {                    // se o celular não deixou fechar, continua no app
+        saindoApp = false; voltarArmado = false; armarVoltar();
+        aviso("Para sair, use o botão Início do celular.");
+      }, 700);
+    };
+  }
+
+  window.addEventListener("popstate", () => {
+    if (saindoApp) return;
+    const tratado = tratarVoltar();
+    history.pushState({ po: "guarda" }, "");   // mantém sempre um passo "de reserva" para o próximo voltar
+    if (!tratado) perguntarSair();
+  });
+
   // carregar=false só mostra a aba como estava (sem recarregar), usado pelo "Voltar"
   function abrirAba(nome, carregar = true){
     if (!podeAba(nome)) return;
+    // lembra a aba anterior (usado pelo botão voltar do celular)
+    if (abaAtual && abaAtual !== nome){
+      if (abaPilha[abaPilha.length - 1] === nome) abaPilha.pop();
+      else { abaPilha.push(abaAtual); if (abaPilha.length > 30) abaPilha.shift(); }
+    }
+    abaAtual = nome;
     alternarMenu(false);
     // Remove classe do plano ao trocar de aba
     document.body.classList.remove("plano-ativo");
