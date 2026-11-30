@@ -1425,7 +1425,7 @@
       if (ag.error && agQuemOk && /criado_/.test(ag.error.message)){ agQuemOk = false; ag = await lerSemana(); }   // modulo21 ainda não rodado
       if (ag.error){ $("gradeAgenda").innerHTML = `<div class="vazio" style="grid-column:1/-1">Erro: ${esc(ag.error.message)}</div>`; return; }
       agendaDoDia = ag.data;
-      $("agEsperaN").textContent = fi.count || "";
+      if ($("agEsperaN")) $("agEsperaN").textContent = fi.count || "";
 
       // dias: a semana inteira, ou só os dias com atendimento (e os que têm consulta)
       agDias = [...Array(7)].map((_, i) => somaDias(ini, i))
