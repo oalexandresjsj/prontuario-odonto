@@ -1192,6 +1192,94 @@
     .ag-acoes .linha2{grid-auto-flow:row;grid-auto-columns:1fr}
 
   }
+
+  /* ============================================================
+     AJUSTES CELULAR (até 700px): topo alinhado, agenda compacta,
+     configurações empilhadas para baixo
+     ============================================================ */
+  @media (max-width:700px){
+    /* ----- Topo igual em todas as abas: título na linha do botão ≡ ----- */
+    body:not(.plano-ativo) main{padding-top:12px!important}
+    main .barra{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:42px;padding-left:52px;margin-bottom:10px}
+    main .barra h2{font-size:17px!important;line-height:1.15;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    main .barra button{flex:none;font-size:12.5px;padding:0 12px;min-height:34px;height:34px;white-space:nowrap}
+    main .barra button.redondo{width:34px;padding:0}
+    .ag-titulo h2{font-size:17px}
+
+    /* ----- Agenda: faixa da semana mais baixa e mais larga ----- */
+    #abaAgenda{padding:8px 4px 6px}
+    #abaAgenda .ag-faixa{gap:4px}
+    #abaAgenda .ag-dia{height:42px;gap:1px;border-radius:9px}
+    #abaAgenda .ag-dia small{font-size:8px;letter-spacing:.02em}
+    #abaAgenda .ag-dia b{font-size:13px}
+    #abaAgenda .ag-dia i{min-width:12px;height:12px;padding:0 3px;border-radius:6px;font-size:8px}
+
+    /* ----- Configurações: abas quebram em linhas (nada rola de lado) ----- */
+    .cfg-abas{flex-wrap:wrap;overflow:visible;gap:6px;border-bottom:0;margin-bottom:12px}
+    .cfg-abas button{flex:0 0 auto;min-height:38px;padding:8px 14px;font-size:13px;border-radius:999px;
+      border:1px solid var(--borda);background:var(--cartao)}
+    .cfg-abas button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+
+    /* ----- Procedimentos e preços ----- */
+    #cfg_fin .odo-topo{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+    #cfg_fin .seg{display:flex;flex-wrap:wrap}
+    #cfg_fin .seg button{flex:1 1 auto}
+    #cfg_fin .odo-topo>button{width:100%}
+    .cfg-scroll{overflow-x:visible}
+    .nada-cat{display:none}
+
+    .tab-cat,.tab-cat tbody,.tab-cat tr,.tab-cat td{display:block;width:100%}
+    .tab-cat thead{display:none}
+    .tab-cat tr.grupo{margin-top:14px}
+    .tab-cat tr.grupo td{border-radius:8px;padding:8px 10px;border:0}
+    .tab-cat tr:not(.grupo){display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:10px;margin-top:8px;
+      border:1px solid var(--borda);border-radius:12px;background:var(--cartao)}
+    .tab-cat tr.mod:not(.grupo){background:#fff8e1}
+    .tab-cat tr:not(.grupo) td{padding:0;border:0;background:transparent!important;min-width:0!important}
+    .tab-cat td:nth-child(1){grid-column:1/-1}
+    .tab-cat td:nth-child(2),.tab-cat td:nth-child(3){grid-column:1/-1}
+    .tab-cat td:nth-child(2)::before{content:"Grupo"}
+    .tab-cat td:nth-child(3)::before{content:"Onde"}
+    .tab-cat td:nth-child(2)::before,.tab-cat td:nth-child(3)::before{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+      text-transform:uppercase;color:var(--suave);margin-bottom:3px}
+    .tab-cat td:nth-child(4){display:none}
+    .tab-cat td:nth-child(5){grid-column:1/-1;display:flex;align-items:center;gap:10px;text-align:left;width:auto}
+    .tab-cat td:nth-child(5)::before{content:"Ativo";font-size:13px;font-weight:600;color:var(--texto)}
+    .tab-cat td:nth-child(5) input{margin:0;transform:scale(1.3)}
+    .tab-cat input:not([type=checkbox]),.tab-cat select{width:100%;min-height:42px;font-size:15px}
+
+    /* tabelas de preço (Particular e convênios) */
+    .tab-prc,.tab-prc tbody,.tab-prc tr,.tab-prc td{display:block;width:100%}
+    .tab-prc thead{display:none}
+    .tab-prc tr.grupo{margin-top:14px}
+    .tab-prc tr.grupo td{border-radius:8px;padding:8px 10px;border:0}
+    .tab-prc tr:not(.grupo){display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center;padding:10px;margin-top:8px;
+      border:1px solid var(--borda);border-radius:12px;background:var(--cartao)}
+    .tab-prc tr.mod:not(.grupo){background:#fff8e1}
+    .tab-prc tr:not(.grupo) td{padding:0;border:0;background:transparent!important;text-align:left}
+    .tab-prc td:nth-child(1){grid-column:1/-1;font-size:14px;font-weight:600}
+    .tab-prc td small{display:none}
+    .tab-prc input.valor{width:100%;text-align:left;min-height:42px;font-size:15px}
+    .tab-prc.part td:nth-child(2){grid-column:1/-1}
+    .tab-prc.conv td:nth-child(2),.tab-prc.conv td:nth-child(4){display:flex;align-items:center;gap:10px}
+    .tab-prc.conv td:nth-child(2){order:2}
+    .tab-prc.conv td:nth-child(4){order:3}
+    .tab-prc.conv td:nth-child(3){order:4;grid-column:1/-1}
+    .tab-prc.conv td:nth-child(2)::before{content:"Coberto"}
+    .tab-prc.conv td:nth-child(4)::before{content:"Autorização"}
+    .tab-prc.conv td:nth-child(2)::before,.tab-prc.conv td:nth-child(4)::before{font-size:13px;font-weight:600;color:var(--texto)}
+    .tab-prc td input[type=checkbox]{margin:0;transform:scale(1.3)}
+
+    /* botões de ação: empilhados na vertical, largura total */
+    #cfg_fin .fin-barra{flex-direction:column;align-items:stretch;gap:8px}
+    #cfg_fin .fin-barra .grow{display:none}
+    #cfg_fin .fin-barra>div{width:100%!important}
+    #cfg_fin .fin-barra button{width:100%;min-height:44px;font-size:14px}
+    #cfg_fin .fin-barra .msg{order:-1;text-align:center}
+    #cfg_fin .fin-barra input{width:100%}
+    #cfg_fin .fin-barra>div[style*="flex"]{flex-direction:column;align-self:stretch!important}
+    #cfg_fin .fin-barra .msg:empty{display:none}
+  }
 </style>
 </head>
 <body>
@@ -5594,9 +5682,9 @@
         <td class="c"><input type="checkbox" data-k="ativo" ${p.ativo === false ? "" : "checked"}></td></tr>`;
     };
     corpo.innerHTML = `
-      <div class="nada" style="margin-top:8px">Esta lista aparece no odontograma. Para tirar um procedimento, desmarque <b>Ativo</b> (não apagamos, para não perder o histórico).
+      <div class="nada nada-cat" style="margin-top:8px">Esta lista aparece no odontograma. Para tirar um procedimento, desmarque <b>Ativo</b> (não apagamos, para não perder o histórico).
         “Onde” define se pede dente e faces, só o dente, ou se é por sextante / arcada / boca toda.</div>
-      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th><th>Grupo</th><th>Onde</th><th>Código TUSS</th><th class="c">Ativo</th></tr></thead>
+      <div class="cfg-scroll"><table class="tab-cfg tab-cat"><thead><tr><th>Procedimento</th><th>Grupo</th><th>Onde</th><th>Código TUSS</th><th class="c">Ativo</th></tr></thead>
         <tbody>${catalogo.map(linha).join("")}</tbody></table></div>
       <div class="fin-barra"><button class="sec mini" id="cat_novo">+ Novo procedimento</button><span class="grow"></span>
         <span id="cat_msg" class="msg" style="margin:0"></span><button id="cat_salvar">Salvar procedimentos</button></div>`;
@@ -5673,7 +5761,7 @@
         ? `<b>Valor</b> = quanto o ${esc(t.nome)} paga a você por esse procedimento. Desmarque <b>Coberto</b> quando o convênio não cobre: aí o paciente paga o preço da tabela Particular.`
         : "Preço que o paciente particular paga. Deixe em branco o que você ainda não definiu."}
         · <b>${comPreco} de ${procs.length}</b> procedimentos com preço.</div>
-      <div class="cfg-scroll"><table class="tab-cfg"><thead><tr><th>Procedimento</th>${conv ? '<th class="c">Coberto</th>' : ""}<th>Valor (R$)</th>${conv ? '<th class="c">Precisa de autorização</th>' : ""}</tr></thead>
+      <div class="cfg-scroll"><table class="tab-cfg tab-prc ${conv ? "conv" : "part"}"><thead><tr><th>Procedimento</th>${conv ? '<th class="c">Coberto</th>' : ""}<th>Valor (R$)</th>${conv ? '<th class="c">Precisa de autorização</th>' : ""}</tr></thead>
         <tbody>${procs.map(linha).join("")}</tbody></table></div>
       <div class="fin-barra"><span class="grow"></span><span id="pr_msg" class="msg" style="margin:0"></span><button id="pr_salvar">Salvar preços</button></div>`;
     const tbody = corpo.querySelector("tbody");
