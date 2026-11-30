@@ -44,7 +44,9 @@
   button.sec{background:#fff;color:var(--azul);border:1px solid var(--borda)}
   button.sec:hover{background:var(--salvia)}
   button.mini{padding:6px 10px;font-size:12px}
-  button.verde{background:var(--ok)} button.vermelho{background:var(--erro)}
+  button.verde{background:var(--ok)}
+  button.vermelho{background:transparent;color:#b3261e;border:1px solid #e8b4b2;font-weight:600}
+  button.vermelho:hover{background:#fdecea;border-color:#c0392b;color:#9b1c1c}
   .largo{width:100%;margin-top:18px}
   .msg{margin-top:12px;font-size:13px;min-height:18px}
   .msg.erro{color:var(--erro)} .msg.ok{color:var(--ok)}
@@ -132,7 +134,7 @@
   .cfg-abas button:hover{background:var(--salvia);color:var(--azul)}
   .cfg-abas button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:700}
   .cfg-sec{max-width:760px}
-  .cfg-sec .bloco+.bloco{margin-top:12px}
+  .cfg-sec .bloco+.bloco{margin-top:8px}
   .cfg-linha{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--borda)}
   .cfg-linha:first-of-type{border-top:0;padding-top:4px}
   .cfg-linha>span{width:170px;flex:none;font-size:13.5px;color:var(--suave);font-weight:600}
@@ -412,7 +414,7 @@
   .pr-dado span{font-size:12px;color:var(--suave)} .pr-dado b{font-size:14px;font-weight:500}
   .pr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
   .fr-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
-  .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(31,42,46,.04)}
+  .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 14px;box-shadow:0 1px 2px rgba(31,42,46,.04)}
   .bloco h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--verde);display:flex;align-items:center;font-weight:700}
   .bloco h4 span{flex:1}
   .bloco h4 button{padding:3px 9px;font-size:12px}
@@ -621,10 +623,10 @@
   .eq-codigo b{display:block;font-size:26px;letter-spacing:.22em;margin-top:2px;color:var(--azul)}
   .eq-cod-bt{display:flex;gap:8px}
   .eq-tit{margin:20px 0 8px;font-size:14px}
-  .eq-item{margin-top:10px}
+  .eq-item{margin-top:7px}
   .eq-item.inativo{opacity:.6}
   .eq-pessoa{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .eq-mods{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+  .eq-mods{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
   .eq-mods .chk{margin:0;font-size:13.5px;color:var(--texto)}
   .eq-mods input{width:16px;height:16px;margin:0}
   .eq-todos{flex-basis:100%;padding-top:8px;border-top:1px dashed var(--borda)}
