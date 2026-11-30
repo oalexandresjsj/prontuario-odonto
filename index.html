@@ -798,6 +798,52 @@
   .escolhido{background:var(--salvia);border:1px solid var(--azul);border-radius:8px;padding:10px;margin-top:8px;
              display:flex;justify-content:space-between;align-items:center;gap:8px}
   .botoes-status{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+
+  /* ---------- AGENDA NO CELULAR (até 700px): um dia por vez ---------- */
+  .ag-titulo,.ag-faixa{display:none}
+  @media (max-width:700px){
+    main:has(#abaAgenda:not(.oculto)){padding:8px!important}
+    #abaAgenda{padding:10px 8px 6px;border-radius:14px}
+    #abaAgenda .ag-barra{gap:8px;margin-bottom:8px}
+    #abaAgenda .ag-titulo{display:flex;flex-direction:column;align-items:flex-start;gap:0;order:0;flex:1 1 auto;min-width:0}
+    #abaAgenda .ag-titulo h2{margin:0;font-size:22px;color:var(--grafite);letter-spacing:-.02em}
+    #abaAgenda .ag-titulo small{font-size:12px;line-height:1.2;color:var(--suave);white-space:nowrap}
+    #abaAgenda .ag-barra button{height:40px}
+    #abaAgenda .ag-barra button.redondo{width:40px;font-size:18px}
+    #abaAgenda .ag-ant{order:1} #abaAgenda .hojeb{order:2;padding:0 16px} #abaAgenda .ag-prox{order:3}
+    #abaAgenda .ag-faixa{display:flex;order:4;flex:0 0 100%;gap:6px}
+    #abaAgenda .ag-dia{flex:1 1 0;min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+      border:1px solid var(--borda);border-radius:14px;background:var(--cartao);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+    #abaAgenda .ag-dia small{font-size:10.5px;font-weight:600;color:var(--suave);letter-spacing:.03em;line-height:1}
+    #abaAgenda .ag-dia b{font-size:19px;font-weight:700;color:var(--texto);line-height:1}
+    #abaAgenda .ag-dia i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fundo);color:var(--suave);
+      font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    #abaAgenda .ag-dia i:empty{visibility:hidden}
+    #abaAgenda .ag-dia.hoje b{color:var(--terracota)}
+    #abaAgenda .ag-dia.on{background:var(--azul);border-color:var(--azul)}
+    #abaAgenda .ag-dia.on small,#abaAgenda .ag-dia.on b{color:#fff}
+    #abaAgenda .ag-dia.on i{background:rgba(255,255,255,.25);color:#fff}
+    #abaAgenda .ag-busca{order:5;flex:0 0 100%;min-width:0;max-width:none}
+    #abaAgenda .ag-busca input{height:44px;font-size:16px}
+    #abaAgenda .ag-prof{order:6;flex:1 1 0;min-width:0;max-width:none;height:44px;font-size:15px}
+    #abaAgenda .ag-esp{order:6;flex:0 0 0!important;margin-left:auto}
+    #abaAgenda .ag-barra .icone{order:7;width:44px;height:44px}
+    #abaAgenda .ag-legenda{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:14px;margin:0 0 8px;font-size:12px;scrollbar-width:none}
+    #abaAgenda .ag-legenda span{flex:none}
+    /* a lista de horários do dia */
+    #gradeAgenda.semana{height:auto;overflow:hidden;grid-template-rows:0px;grid-auto-rows:54px;grid-template-columns:60px minmax(0,1fr)!important;
+      border:1px solid var(--borda);border-radius:14px}
+    #gradeAgenda .cab{display:none}
+    #gradeAgenda .hr{position:static;font-size:13px;font-weight:700;color:var(--suave)}
+    #gradeAgenda .cel{padding:3px 4px}
+    #gradeAgenda .cel:not(.tem)::after{content:"+";position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;
+      border:1.5px dashed var(--cel-b);border-radius:12px;color:var(--suave);font-size:20px;pointer-events:none}
+    body.bloq-fora #gradeAgenda .cel.fechado:not(.tem)::after{display:none}
+    #gradeAgenda .cel .chora{display:none!important}
+    #gradeAgenda .cmais{flex:0 0 44px;border-radius:10px;font-size:20px}
+    #gradeAgenda .cag{font-size:13.5px;border-radius:10px;padding:0 10px}
+    #gradeAgenda .cag.longo small{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -939,17 +985,19 @@
     <!-- ========== AGENDA ========== -->
     <section id="abaAgenda" class="aba oculto">
       <div class="ag-barra">
-        <button class="sec redondo" onclick="mudarDia(-1)" title="Semana anterior">‹</button>
+        <div class="ag-titulo"><h2>Agenda</h2><small id="agMes"></small></div>
+        <button class="sec redondo ag-ant" onclick="mudarDia(-1)" title="Semana anterior">‹</button>
         <button class="hojeb" onclick="irHoje()">Hoje</button>
-        <button class="sec redondo" onclick="mudarDia(1)" title="Próxima semana">›</button>
+        <button class="sec redondo ag-prox" onclick="mudarDia(1)" title="Próxima semana">›</button>
         <input id="diaAgenda" type="hidden">
+        <div id="agFaixa" class="ag-faixa"></div>
         <div class="ag-busca">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="buscaAg" placeholder="Buscar paciente na agenda..." autocomplete="off">
           <div id="buscaAgRes" class="ag-res oculto"></div>
         </div>
         <select id="profAgenda" class="ag-prof" onchange="carregarAgenda()"></select>
-        <span style="flex:1"></span>
+        <span class="ag-esp" style="flex:1"></span>
         <button class="sec icone" onclick="exportarAgenda()" title="Exportar a semana (planilha)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button>
         <button class="sec icone" onclick="imprimirAgenda()" title="Imprimir a semana"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg></button>
         <button class="sec icone" onclick="atalhoAgendaCfg()" title="Configurações da agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -1434,8 +1482,9 @@
     return e.dias[dow].some((on, i) => on && m >= minDe(e.turnos[i].ini) && m < minDe(e.turnos[i].fim));
   }
 
-  function mudarDia(n){ $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * 7); mcMes = null; carregarAgenda(); }   // anda de semana em semana
-  function irHoje(){ $("diaAgenda").value = hojeISO(); mcMes = null; carregarAgenda(); }
+  const ehCelular = () => matchMedia("(max-width:700px)").matches;
+  function mudarDia(n){ const cel = ehCelular(); $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * (cel ? 1 : 7)); mcMes = null; carregarAgenda(cel); }   // computador: de semana em semana; celular: de dia em dia
+  function irHoje(){ $("diaAgenda").value = hojeISO(); mcMes = null; carregarAgenda(ehCelular()); }
   function irParaDia(d){ $("diaAgenda").value = d;
     if ($("abaAgenda").classList.contains("oculto")) abrirAba("agenda"); else carregarAgenda(); }
 
@@ -1471,8 +1520,8 @@
   }
 
   let agQuemOk = true;   // a tabela já tem "quem agendou" (modulo21)?
-  let agendaDoDia = [], agAmanha = [], agCarregando = false, agDias = [];   // agendaDoDia = consultas da semana na tela
-  async function carregarAgenda(){
+  let agendaDoDia = [], agAmanha = [], agCarregando = false, agDias = [], agCache = null;   // agendaDoDia = consultas da semana na tela
+  async function carregarAgenda(soTrocarDia){   // soTrocarDia (celular): se a semana já está na tela, não lê o banco de novo
     const prof = $("profAgenda").value;
     $("profAgenda").classList.toggle("oculto", !usuario.agendaToda || $("profAgenda").options.length < 2);
     $("agLegenda").innerHTML = LEGENDA_AG.map(st => `<span class="${classeStatus(st)}"><i></i>${rotuloAg(st)}</span>`).join("");
@@ -1486,19 +1535,30 @@
       const ini = inicioSemana($("diaAgenda").value), fim = somaDias(ini, 6), hoje = hojeISO(), amanha = somaDias(hoje, 1);
       const lerSemana = () => sb.from("agendamentos").select("id, data, hora, duracao_min, tipo, status, observacao, profissional_id, cidadao_id, cidadaos(nome, nome_social, data_nascimento, telefone)"
           + (agQuemOk ? ", criado_por, criado_em" : "")).eq("unidade_id", unidade.id).eq("profissional_id", prof).gte("data", ini).lte("data", fim).order("hora");
-      let [ag, fi] = await Promise.all([
-        lerSemana(),
-        sb.from("fila_atendimento").select("id", { count: "exact", head: true }).eq("unidade_id", unidade.id).in("status", ["Aguardando", "Em atendimento"])
-      ]);
-      if (ag.error && agQuemOk && /criado_/.test(ag.error.message)){ agQuemOk = false; ag = await lerSemana(); }   // modulo21 ainda não rodado
-      if (ag.error){ $("gradeAgenda").innerHTML = `<div class="vazio" style="grid-column:1/-1">Erro: ${esc(ag.error.message)}</div>`; return; }
-      agendaDoDia = ag.data;
-      if ($("agEsperaN")) $("agEsperaN").textContent = fi.count || "";
+      if (!(soTrocarDia === true && agCache && agCache.ini === ini && agCache.prof === prof)){
+        let [ag, fi] = await Promise.all([
+          lerSemana(),
+          sb.from("fila_atendimento").select("id", { count: "exact", head: true }).eq("unidade_id", unidade.id).in("status", ["Aguardando", "Em atendimento"])
+        ]);
+        if (ag.error && agQuemOk && /criado_/.test(ag.error.message)){ agQuemOk = false; ag = await lerSemana(); }   // modulo21 ainda não rodado
+        if (ag.error){ $("gradeAgenda").innerHTML = `<div class="vazio" style="grid-column:1/-1">Erro: ${esc(ag.error.message)}</div>`; return; }
+        agendaDoDia = ag.data; agCache = { ini, prof };
+        if ($("agEsperaN")) $("agEsperaN").textContent = fi.count || "";
+      }
 
       // dias: a semana inteira, ou só os dias com atendimento (e os que têm consulta)
       agDias = [...Array(7)].map((_, i) => somaDias(ini, i))
         .filter(d => !aparUni.esconderDias || temAtendimento(diaSemana(d)) || agendaDoDia.some(a => a.data === d));
       if (!agDias.length) agDias = [...Array(7)].map((_, i) => somaDias(ini, i));
+      // celular: a faixa mostra a semana, mas a lista de horários mostra só o dia escolhido
+      const cel = ehCelular(), diaSel = $("diaAgenda").value;
+      if (cel){
+        const faixa = agDias.includes(diaSel) ? agDias : [...agDias, diaSel].sort();
+        $("agFaixa").innerHTML = faixa.map(d => { const n = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado").length;
+          return `<div class="ag-dia${d === diaSel ? " on" : ""}${d === hoje ? " hoje" : ""}" data-d="${d}"><small>${DIAS_CURTO[diaSemana(d)]}</small><b>${+d.slice(8)}</b><i>${n || ""}</i></div>`; }).join("");
+        { const m = new Date(diaSel + "T12:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(" de ", " "); $("agMes").textContent = m.charAt(0).toUpperCase() + m.slice(1); }
+        agDias = [diaSel];
+      }
       // linhas: do 1º ao último horário dos turnos usados (e qualquer consulta fora deles)
       const e = escala(); let mi = 24*60, mf = 0;
       e.turnos.forEach((t, i) => { if (e.dias.some(d => d[i])){ mi = Math.min(mi, minDe(t.ini)); mf = Math.max(mf, minDe(t.fim)); } });
@@ -1578,10 +1638,20 @@
         carregarAgenda._rolou = true;
         const agora = new Date().getHours() * 60 - 60, alvo = hDe(Math.max(mi, agora - ((agora % PASSO) + PASSO) % PASSO));
         const el = $("gradeAgenda").querySelector(`.cel[data-h="${alvo}"]`);
-        if (el) $("gradeAgenda").scrollTop = el.offsetTop - 50;
+        if (el && cel) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 });
+        else if (el) $("gradeAgenda").scrollTop = el.offsetTop - 50;
       }
     } finally { agCarregando = false; }
   }
+
+  // ---- celular: tocar no dia da faixa, deslizar para trocar de dia, voltar ao desktop redesenha ----
+  $("agFaixa").addEventListener("click", e => { const c = e.target.closest(".ag-dia"); if (!c) return;
+    $("diaAgenda").value = c.dataset.d; mcMes = null; carregarAgenda(true); });
+  (() => { let x0 = 0, y0 = 0; const g = $("gradeAgenda");
+    g.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    g.addEventListener("touchend", e => { if (!ehCelular()) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarDia(dx < 0 ? 1 : -1); }, { passive: true }); })();
+  matchMedia("(max-width:700px)").addEventListener("change", () => { if (!$("abaAgenda").classList.contains("oculto")) carregarAgenda(); });
 
   // ---- busca de paciente na agenda ----
   let timerBuscaAg;
