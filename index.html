@@ -238,50 +238,44 @@
   }
 
 
-  /* ---------- CELULAR (até 700px): topo fino + barra de abas embaixo + menu ---------- */
+  /* ---------- CELULAR (até 700px): aba lateral vira gaveta, aberta pelo botão de 3 linhas ---------- */
   .lat-menu{display:contents}
   .lat-perfil{order:1}
-  .lat-menubtn,.lat-fundo{display:none}
+  .lat-fundo,.menu-celular,.ag-titulo,.ag-faixa{display:none}
   @media (max-width:700px){
-    #telaSistema#telaSistema:not(.oculto){display:block;grid-template-columns:none;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
-    #telaSistema#telaSistema .lateral{display:contents}
-    #telaSistema#telaSistema .lat-topo,#telaSistema#telaSistema .lat-rec{display:none}
-    /* topo fino */
-    #telaSistema#telaSistema .lat-dev{position:sticky;top:0;z-index:46;height:54px;margin:0;padding:0 10px;gap:8px;background:var(--lat);color:#fff;
-      display:flex;align-items:center;box-shadow:0 1px 0 rgba(255,255,255,.12)}
-    #telaSistema#telaSistema .lat-dev-avatar{display:flex;width:38px;height:38px}
-    #telaSistema#telaSistema .lat-dev-txt{display:block;flex:1;min-width:0}
-    #telaSistema#telaSistema .lat-dev-txt small{font-size:10px}
-    #telaSistema#telaSistema .lat-dev-txt b{font-size:13.5px}
-    #telaSistema#telaSistema .lat-eng{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
-    #telaSistema#telaSistema .lat-menubtn{display:flex}
-    #telaSistema#telaSistema .lat-eng .badge{top:3px;right:3px}
-    /* menu (calendário + lembretes + perfil) */
-    #telaSistema#telaSistema .lat-menu{display:none;position:fixed;left:0;right:0;top:54px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:45;
-      background:var(--lat);color:#fff;overflow-y:auto;padding:14px 16px 18px;flex-direction:column;gap:12px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-    #telaSistema#telaSistema.menu-aberto .lat-menu{display:flex}
+    #telaSistema#telaSistema:not(.oculto){display:block;grid-template-columns:none;position:relative}
+    #telaSistema#telaSistema .lateral{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(84vw,320px);z-index:60;
+      flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+      overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
+    #telaSistema#telaSistema.menu-aberto .lateral{transform:none;box-shadow:0 0 34px rgba(0,0,0,.4)}
     #telaSistema#telaSistema .lat-fundo{display:none}
-    #telaSistema#telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35)}
-    #telaSistema#telaSistema .minical{display:block;margin:0}
+    #telaSistema#telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4)}
+    #telaSistema#telaSistema .lat-topo,#telaSistema#telaSistema .lat-rec{display:none}
+    #telaSistema#telaSistema .lat-dev{display:flex;margin:0 0 2px}
+    #telaSistema#telaSistema .lat-dev-avatar{display:flex}
+    #telaSistema#telaSistema .lat-dev-txt{display:block}
+    #telaSistema#telaSistema .lat-eng{width:44px;height:44px}
+    #telaSistema#telaSistema .minical{display:block}
     #telaSistema#telaSistema .mc-dia{height:34px}
     #telaSistema#telaSistema .mc-dia span{width:32px;height:32px;font-size:13px}
     #telaSistema#telaSistema .mc-topo button,#telaSistema#telaSistema .lem-topo button{width:40px;height:40px}
     #telaSistema#telaSistema .lem-lista{max-height:none}
     #telaSistema#telaSistema .lem-item{padding:10px 12px}
-    #telaSistema#telaSistema .lat-perfil{display:flex;flex-direction:row;margin-top:0;padding:12px 2px 0;border-top:1px solid rgba(255,255,255,.16)}
+    #telaSistema#telaSistema nav.abas{flex-direction:column;flex-basis:auto;overflow:visible;gap:2px}
+    #telaSistema#telaSistema nav.abas a{padding:13px 12px;font-size:15px}
+    #telaSistema#telaSistema nav.abas a span{display:inline}
+    #telaSistema#telaSistema .lat-perfil{display:flex;flex-direction:row;margin-top:auto;padding:12px 2px 0}
     #telaSistema#telaSistema .lat-perfil .avatar{width:44px;height:44px;font-size:17px}
     #telaSistema#telaSistema .lat-perfil .lat-txt{display:block}
-    /* barra de abas fixa embaixo */
-    #telaSistema#telaSistema nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:46;flex-direction:row;flex-basis:auto;overflow:visible;gap:0;
-      padding:0 4px env(safe-area-inset-bottom);height:calc(62px + env(safe-area-inset-bottom));background:var(--lat);border-top:1px solid rgba(255,255,255,.16)}
-    #telaSistema#telaSistema nav.abas a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:6px 2px;
-      border-radius:10px;font-size:10.5px;line-height:1.1;text-align:center}
-    #telaSistema#telaSistema nav.abas a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #telaSistema#telaSistema nav.abas svg{width:22px;height:22px}
-    main{padding:12px!important}
+    /* botão das 3 linhas, no canto de cima de toda tela */
+    #telaSistema#telaSistema .menu-celular{display:flex;position:absolute;top:12px;left:8px;z-index:30;width:42px;height:42px;padding:0;
+      align-items:center;justify-content:center;border-radius:12px;background:var(--cartao);color:var(--texto);border:1px solid var(--borda)}
+    #telaSistema#telaSistema .menu-celular:hover{background:var(--cartao)}
+    .menu-celular svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .menu-celular .badge{top:-5px;right:-5px;box-shadow:0 0 0 2px var(--fundo)}
+    main{padding:62px 12px 16px!important}
     .barra h2{font-size:18px!important}
   }
-
   .badge{display:none;position:absolute;top:-6px;right:-6px;background:#D9534F;color:#fff;border-radius:20px;min-width:20px;height:20px;
     font-size:11px;font-weight:800;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--lat)}
   .badge.on{display:inline-block}
@@ -799,49 +793,41 @@
              display:flex;justify-content:space-between;align-items:center;gap:8px}
   .botoes-status{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 
-  /* ---------- AGENDA NO CELULAR (até 700px): um dia por vez ---------- */
-  .ag-titulo,.ag-faixa{display:none}
+  /* ---------- AGENDA NO CELULAR (até 700px): igual à tela de referência ---------- */
   @media (max-width:700px){
-    main:has(#abaAgenda:not(.oculto)){padding:8px!important}
-    #abaAgenda{padding:10px 8px 6px;border-radius:14px}
-    #abaAgenda .ag-barra{gap:8px;margin-bottom:8px}
-    #abaAgenda .ag-titulo{display:flex;flex-direction:column;align-items:flex-start;gap:0;order:0;flex:1 1 auto;min-width:0}
-    #abaAgenda .ag-titulo h2{margin:0;font-size:22px;color:var(--grafite);letter-spacing:-.02em}
-    #abaAgenda .ag-titulo small{font-size:12px;line-height:1.2;color:var(--suave);white-space:nowrap}
-    #abaAgenda .ag-barra button{height:40px}
-    #abaAgenda .ag-barra button.redondo{width:40px;font-size:18px}
-    #abaAgenda .ag-ant{order:1} #abaAgenda .hojeb{order:2;padding:0 16px} #abaAgenda .ag-prox{order:3}
-    #abaAgenda .ag-faixa{display:flex;order:4;flex:0 0 100%;gap:6px}
-    #abaAgenda .ag-dia{flex:1 1 0;min-width:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-      border:1px solid var(--borda);border-radius:14px;background:var(--cartao);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+    main:has(#abaAgenda:not(.oculto)){padding:12px 8px 16px!important}
+    main:has(#abaAgenda:not(.oculto)) .ag-titulo{display:flex;align-items:center;height:42px;padding-left:52px;margin-bottom:12px}
+    .ag-titulo h2{margin:0;font-size:26px;font-weight:700;color:var(--azul-esc);letter-spacing:-.02em}
+    #abaAgenda{padding:10px 8px 6px;border-radius:16px}
+    #abaAgenda .ag-barra{margin:0 0 10px}
+    #abaAgenda .ag-barra>:not(.ag-faixa){display:none!important}
+    #abaAgenda .ag-legenda{display:none}
+    #abaAgenda .ag-faixa{display:flex;flex:0 0 100%;gap:6px}
+    #abaAgenda .ag-dia{flex:1 1 0;min-width:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+      border:1px solid var(--borda);border-radius:14px;background:var(--fundo);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
     #abaAgenda .ag-dia small{font-size:10.5px;font-weight:600;color:var(--suave);letter-spacing:.03em;line-height:1}
     #abaAgenda .ag-dia b{font-size:19px;font-weight:700;color:var(--texto);line-height:1}
-    #abaAgenda .ag-dia i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fundo);color:var(--suave);
+    #abaAgenda .ag-dia i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--borda);color:var(--suave);
       font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-    #abaAgenda .ag-dia i:empty{visibility:hidden}
+    #abaAgenda .ag-dia i:empty{display:none}
     #abaAgenda .ag-dia.hoje b{color:var(--terracota)}
     #abaAgenda .ag-dia.on{background:var(--azul);border-color:var(--azul)}
     #abaAgenda .ag-dia.on small,#abaAgenda .ag-dia.on b{color:#fff}
     #abaAgenda .ag-dia.on i{background:rgba(255,255,255,.25);color:#fff}
-    #abaAgenda .ag-busca{order:5;flex:0 0 100%;min-width:0;max-width:none}
-    #abaAgenda .ag-busca input{height:44px;font-size:16px}
-    #abaAgenda .ag-prof{order:6;flex:1 1 0;min-width:0;max-width:none;height:44px;font-size:15px}
-    #abaAgenda .ag-esp{order:6;flex:0 0 0!important;margin-left:auto}
-    #abaAgenda .ag-barra .icone{order:7;width:44px;height:44px}
-    #abaAgenda .ag-legenda{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:14px;margin:0 0 8px;font-size:12px;scrollbar-width:none}
-    #abaAgenda .ag-legenda span{flex:none}
     /* a lista de horários do dia */
-    #gradeAgenda.semana{height:auto;overflow:hidden;grid-template-rows:0px;grid-auto-rows:54px;grid-template-columns:60px minmax(0,1fr)!important;
-      border:1px solid var(--borda);border-radius:14px}
+    #gradeAgenda.semana{height:auto;overflow:visible;grid-template-rows:0px;grid-auto-rows:46px;grid-template-columns:56px minmax(0,1fr)!important;
+      border:0;border-radius:0;background:transparent;margin-top:6px}
     #gradeAgenda .cab{display:none}
-    #gradeAgenda .hr{position:static;font-size:13px;font-weight:700;color:var(--suave)}
-    #gradeAgenda .cel{padding:3px 4px}
-    #gradeAgenda .cel:not(.tem)::after{content:"+";position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;
+    #gradeAgenda .hr{position:static;font-size:13px;font-weight:700;color:var(--suave);background:transparent;border-right:0}
+    #gradeAgenda .cel,#gradeAgenda .cel.hoje{padding:3px 0 3px 2px;border-left:0;background:transparent}
+    #gradeAgenda .cel.fechado{background:repeating-linear-gradient(135deg,var(--cel-fl) 0 6px,var(--cel-fd) 6px 12px)}
+    #gradeAgenda .cel:not(.tem)::after{content:"+";position:absolute;inset:4px 0 4px 2px;display:flex;align-items:center;justify-content:center;
       border:1.5px dashed var(--cel-b);border-radius:12px;color:var(--suave);font-size:20px;pointer-events:none}
     body.bloq-fora #gradeAgenda .cel.fechado:not(.tem)::after{display:none}
     #gradeAgenda .cel .chora{display:none!important}
-    #gradeAgenda .cmais{flex:0 0 44px;border-radius:10px;font-size:20px}
-    #gradeAgenda .cag{font-size:13.5px;border-radius:10px;padding:0 10px}
+    #gradeAgenda .cmais{flex:0 0 38%;border-radius:12px;font-size:20px}
+    #gradeAgenda .cag{font-size:14px;font-weight:700;text-transform:uppercase;border:1px solid var(--cel-bh);border-left:5px solid var(--c,var(--cinza));
+      border-radius:12px;padding:0 10px;box-shadow:none}
     #gradeAgenda .cag.longo small{font-size:12px}
   }
 </style>
@@ -929,6 +915,8 @@
 
 <!-- =============== SISTEMA =============== -->
 <div id="telaSistema" class="oculto">
+  <button class="menu-celular" onclick="alternarMenu()" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="badge" id="menuBadge"></span></button>
+  <div class="lat-fundo" onclick="alternarMenu()"></div>
   <aside class="lateral">
     <div class="lat-topo">
       <span id="topoUnidade" class="oculto"></span><div id="latLogo" class="oculto"></div>
@@ -941,7 +929,6 @@
         <b>Alexandre</b>
       </div>
       <button class="lat-eng" id="linkConfig" onclick="abrirAba('config')" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="badgePedidos" class="badge"></span></button>
-      <button class="lat-eng lat-menubtn" onclick="alternarMenu()" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="badge" id="menuBadge"></span></button>
     </div>
     <div class="lat-menu">
     <div id="miniCal" class="minical"></div>
@@ -957,7 +944,6 @@
       <div class="lat-txt"><span>Olá,</span><b id="latNome"></b><span id="topoUsuario" class="oculto"></span></div>
     </div>
     </div>
-    <div class="lat-fundo" onclick="alternarMenu()"></div>
     <nav class="abas">
       <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
       <a data-aba="fila" class="so-sus" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Sala de espera</span></a>
@@ -983,9 +969,9 @@
     </section>
 
     <!-- ========== AGENDA ========== -->
+    <div class="ag-titulo"><h2>Agenda</h2></div>
     <section id="abaAgenda" class="aba oculto">
       <div class="ag-barra">
-        <div class="ag-titulo"><h2>Agenda</h2><small id="agMes"></small></div>
         <button class="sec redondo ag-ant" onclick="mudarDia(-1)" title="Semana anterior">‹</button>
         <button class="hojeb" onclick="irHoje()">Hoje</button>
         <button class="sec redondo ag-prox" onclick="mudarDia(1)" title="Próxima semana">›</button>
@@ -1556,7 +1542,6 @@
         const faixa = agDias.includes(diaSel) ? agDias : [...agDias, diaSel].sort();
         $("agFaixa").innerHTML = faixa.map(d => { const n = agendaDoDia.filter(a => a.data === d && a.status !== "Cancelado").length;
           return `<div class="ag-dia${d === diaSel ? " on" : ""}${d === hoje ? " hoje" : ""}" data-d="${d}"><small>${DIAS_CURTO[diaSemana(d)]}</small><b>${+d.slice(8)}</b><i>${n || ""}</i></div>`; }).join("");
-        { const m = new Date(diaSel + "T12:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(" de ", " "); $("agMes").textContent = m.charAt(0).toUpperCase() + m.slice(1); }
         agDias = [diaSel];
       }
       // linhas: do 1º ao último horário dos turnos usados (e qualquer consulta fora deles)
@@ -1638,8 +1623,7 @@
         carregarAgenda._rolou = true;
         const agora = new Date().getHours() * 60 - 60, alvo = hDe(Math.max(mi, agora - ((agora % PASSO) + PASSO) % PASSO));
         const el = $("gradeAgenda").querySelector(`.cel[data-h="${alvo}"]`);
-        if (el && cel) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 });
-        else if (el) $("gradeAgenda").scrollTop = el.offsetTop - 50;
+        if (el && !cel) $("gradeAgenda").scrollTop = el.offsetTop - 50;
       }
     } finally { agCarregando = false; }
   }
@@ -1651,6 +1635,15 @@
     g.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     g.addEventListener("touchend", e => { if (!ehCelular()) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarDia(dx < 0 ? 1 : -1); }, { passive: true }); })();
+  // deslizar o dedo na faixa da semana: semana anterior / próxima
+  (() => { let x0 = 0, y0 = 0; const f = $("agFaixa");
+    f.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    f.addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarDia(dx < 0 ? 7 : -7); }, { passive: true }); })();
+  // deslizar o dedo para o lado fecha a gaveta do menu
+  (() => { let x0 = 0; const l = document.querySelector(".lateral");
+    l.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+    l.addEventListener("touchend", e => { if (e.changedTouches[0].clientX - x0 < -60) alternarMenu(false); }, { passive: true }); })();
   matchMedia("(max-width:700px)").addEventListener("change", () => { if (!$("abaAgenda").classList.contains("oculto")) carregarAgenda(); });
 
   // ---- busca de paciente na agenda ----
