@@ -3067,8 +3067,8 @@
           </div>
           <div class="grade" style="margin-top:10px">
             <div><label>Data</label><input type="date" id="avul_data" value="${hojeISO()}"></div>
-            <div class="avul-so-comp"><label>Das</label><input type="time" id="avul_h1" value="${hm(agora)}"></div>
-            <div class="avul-so-comp"><label>Às</label><input type="time" id="avul_h2" value="${hm(agora)}"></div>
+            <div class="avul-so-comp"><label>Das</label><input type="text" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" id="avul_h1" value="${hm(agora)}"></div>
+            <div class="avul-so-comp"><label>Às</label><input type="text" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" id="avul_h2" value="${hm(agora)}"></div>
             <div class="avul-so-afast" style="display:none"><label class="obrig">Dias de afastamento</label><input type="number" id="avul_dias" min="1" max="30" value="1"></div>
           </div>
           <div class="avul-so-acomp" style="display:none"><label class="obrig">Nome do acompanhante</label><input id="avul_acomp"></div>
@@ -3076,6 +3076,7 @@
           <div id="avul_cidbox" style="display:${c.autoriza_cid ? "" : "none"}"><label>CID</label><input id="avul_cid" placeholder="Ex.: K04.7" value="${esc(c.cid_principal || "")}"></div>
           <label style="margin-top:8px">Prévia do texto</label>
           <div id="avul_prev" class="bloco" style="background:#F6F9F9;font-size:14px;line-height:1.6"></div>`;
+        ligarHora30($("avul_h1")); ligarHora30($("avul_h2"));
         let modelo = "Comparecimento";
         const doc = () => [c.cpf ? "CPF " + fmtCPF(c.cpf) : "", c.cns ? "CNS " + c.cns : ""].filter(Boolean).join(", ");
         const texto = () => {
@@ -6628,8 +6629,8 @@
         <button data-m="Comparecimento" class="on">Comparecimento</button><button data-m="Afastamento">Afastamento</button><button data-m="Acompanhante">Acompanhante</button></div>
       <div class="grade">
         <div><label>Data</label><input type="date" id="ate_data" value="${hojeISO()}"></div>
-        <div class="so-comp"><label>Das</label><input type="time" id="ate_h1" value="${hm(ini)}"></div>
-        <div class="so-comp"><label>Às</label><input type="time" id="ate_h2" value="${hm(agora)}"></div>
+        <div class="so-comp"><label>Das</label><input type="text" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" id="ate_h1" value="${hm(ini)}"></div>
+        <div class="so-comp"><label>Às</label><input type="text" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" id="ate_h2" value="${hm(agora)}"></div>
         <div class="so-afast" style="display:none"><label class="obrig">Dias de afastamento</label><input type="number" id="ate_dias" min="1" max="30" value="1"></div>
       </div>
       <div class="so-acomp" style="display:none"><label class="obrig">Nome do acompanhante</label><input id="ate_acomp"></div>
@@ -6638,6 +6639,7 @@
       <label>Prévia do texto</label><div id="ate_prev" class="bloco" style="background:#F6F9F9;font-size:14px;line-height:1.6"></div>
       <div id="ate_msg" class="msg"></div>
       <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button class="verde" id="ate_ok">Emitir atestado</button></div>`, true);
+    ligarHora30($("ate_h1")); ligarHora30($("ate_h2"));
     let modelo = "Comparecimento";
     const doc = () => [cidadao.cpf ? "CPF " + fmtCPF(cidadao.cpf) : "", cidadao.cns ? "CNS " + cidadao.cns : ""].filter(Boolean).join(", ");
     const texto = () => {
