@@ -39,6 +39,22 @@
   .logo h1{font-size:18px;margin:0}
   .logo small{display:block;color:var(--suave);font-size:12px;font-weight:400}
 
+  /* ---------- LOGIN: visual limpo (só a tela "Entrar") ---------- */
+  #telaLogin .cartao{max-width:440px;border-radius:28px;padding:36px 34px 32px;box-shadow:0 18px 50px rgba(31,42,46,.09)}
+  #formLogin .lg-tit{font-size:28px;font-weight:800;margin:6px 0 8px;color:var(--texto);letter-spacing:-.01em}
+  #formLogin .lg-sub{font-size:15px;color:var(--suave);margin:0 0 22px;line-height:1.45}
+  #formLogin label{font-size:13px;font-weight:700;color:var(--texto);margin:18px 0 8px}
+  #formLogin input{height:54px;padding:0 18px;border-radius:14px;background:#F9FAFB;font-size:16px}
+  #formLogin input:focus{background:#fff}
+  #formLogin .lg-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+  #formLogin .lg-linha a{font-size:13px;font-weight:600;color:var(--suave);text-decoration:none}
+  #formLogin .lg-linha a:hover{color:var(--azul)}
+  #formLogin #btnEntrar{height:54px;border-radius:14px;font-size:16px;font-weight:700;margin-top:44px}
+  #formLogin .lg-rodape{text-align:center;margin-top:20px;font-size:14px}
+  #formLogin .lg-rodape a{color:var(--azul-esc);font-weight:700;text-decoration:none}
+  #formLogin .lg-rodape a:hover{text-decoration:underline}
+  @media (max-width:480px){#telaLogin .cartao{padding:28px 22px 26px}}
+
   label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
   input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:8px;
         font-size:15px;outline:none;background:#fff;font-family:inherit;color:inherit}
@@ -1307,15 +1323,16 @@
     <div class="logo"><div class="marca"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>
       <h1>Omni<small>Odontologia</small></h1></div>
     <form id="formLogin">
+      <h2 class="lg-tit">Entrar</h2>
+      <p class="lg-sub">Acesso restrito à equipe autorizada.</p>
       <label for="email">E-mail</label>
       <input id="email" type="email" autocomplete="username" required>
       <label for="senha">Senha</label>
       <input id="senha" type="password" autocomplete="current-password" required>
+      <div class="lg-linha"><a href="#" id="verSenha">Mostrar senha</a><a href="#" id="linkEsqueci">Esqueci minha senha</a></div>
       <button id="btnEntrar" class="largo" type="submit">Entrar</button>
       <div id="msgLogin" class="msg"></div>
-      <div style="text-align:center;margin-top:2px;font-size:14px"><a href="#" id="linkEsqueci" style="color:var(--suave);font-weight:600">Esqueci minha senha</a></div>
-      <div style="text-align:center;margin-top:10px;font-size:14px;color:var(--suave)">Não tem conta?
-        <a href="#" id="linkSolicitar" style="color:var(--azul);font-weight:600">Criar conta</a></div>
+      <div class="lg-rodape"><a href="#" id="linkSolicitar">Não tenho conta · criar conta</a></div>
     </form>
 
     <!-- ESQUECI A SENHA -->
@@ -7003,6 +7020,7 @@
 
   // ================= CADASTRO DE USUÁRIOS =================
   $("linkSolicitar").onclick = e => { e.preventDefault(); mostrarForm("formSolicitar"); };
+  $("verSenha").onclick = e => { e.preventDefault(); const c = $("senha"), ver = c.type === "password"; c.type = ver ? "text" : "password"; e.target.textContent = ver ? "Ocultar senha" : "Mostrar senha"; };
   $("linkVoltarLogin").onclick = e => { e.preventDefault(); mostrarForm("formLogin"); };
 
   // criar consultório ou entrar num consultório com o código
