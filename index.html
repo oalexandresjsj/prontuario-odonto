@@ -397,6 +397,7 @@
   .linha .x{background:none;color:var(--suave);padding:2px 7px;font-size:16px}
   .linha .x:hover{color:var(--erro);background:#fdecea}
   .doc-linha:hover,.ex-linha:hover{background:var(--hover);border-radius:8px;margin:0 -8px;padding-left:8px;padding-right:8px}
+  .pdf-anexo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
   .doc-rem{color:var(--suave)!important;border-color:transparent!important;background:transparent!important}
   .doc-rem:hover{color:var(--erro)!important;background:#fdecea!important}
   .vitais{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -2653,7 +2654,8 @@
   // ---- Aba Exames ----
   async function prExames(c){
     const { data, error } = await sb.from("exames_clinicos")
-      .select("*").eq("cidadao_id", c.id).neq("oculto", true)
+      .select("id, titulo, tipo, realizada_em, criado_em, profissional_id, resultado, descricao, arquivo_url, arquivo_nome, arquivo_path, arquivo_pdf_legado:arquivo_pdf")
+      .eq("cidadao_id", c.id).neq("oculto", true)
       .order("realizada_em", { ascending: false }).limit(100);
     if (prontuarioId !== c.id) return;
     if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
@@ -2661,7 +2663,7 @@
         <button id="btn_add_ex">+ Adicionar exame</button></div>
       <div class="bloco">${data.length ? data.map((x, i) => `<div class="linha ex-linha" data-ex="${i}" style="cursor:pointer">
           <div class="grow">
-            <b>${esc(x.titulo || x.tipo || "Exame")}</b>
+            <b>${esc(x.titulo || x.tipo || "Exame")}${x.arquivo_nome ? ' <span class="tag">PDF</span>' : ""}</b>
             <small>${new Date(x.realizada_em || x.criado_em).toLocaleDateString("pt-BR")}
               ${nomeColega(x.profissional_id) ? " · " + esc(nomeColega(x.profissional_id)) : ""}
               ${x.tipo ? " · " + esc(x.tipo) : ""}
@@ -2695,11 +2697,56 @@
       ${x.descricao ? `<div style="margin-top:8px"><b>Descrição / solicitação:</b><br>${esc(x.descricao)}</div>` : ""}
       ${x.resultado ? `<div style="margin-top:8px"><b>Resultado / laudo:</b><br><pre style="white-space:pre-wrap;font-family:inherit;margin:4px 0">${esc(x.resultado)}</pre></div>` : ""}
       ${x.arquivo_url ? `<div style="margin-top:12px"><a href="${esc(x.arquivo_url)}" target="_blank" class="sec" style="padding:8px 14px;border-radius:10px;border:1px solid var(--borda);color:var(--azul);text-decoration:none;display:inline-block">Abrir arquivo</a></div>` : ""}
-      <div class="acoes"><button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+      <div class="acoes">${x.arquivo_nome ? `<button class="sec" id="ex_abrir_pdf">Abrir PDF</button>` : ""}<button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+    if ($("ex_abrir_pdf")) $("ex_abrir_pdf").onclick = () => abrirPdfExame(x);
+  }
+
+  // Lê o texto das primeiras páginas de um PDF (biblioteca pdf.js, carregada só na primeira vez)
+  let pdfjsPronto = null;
+  function carregarPdfJs(){
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfjsPronto) pdfjsPronto = new Promise((ok, falha) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; ok(window.pdfjsLib); };
+      s.onerror = falha; document.head.appendChild(s);
+    });
+    return pdfjsPronto;
+  }
+  async function lerTextoPdf(arq){
+    const lib = await carregarPdfJs();
+    const pdf = await lib.getDocument({ data: await arq.arrayBuffer() }).promise;
+    let texto = "";
+    for (let p = 1; p <= Math.min(pdf.numPages, 5); p++){
+      const pag = await pdf.getPage(p);
+      const itens = (await pag.getTextContent()).items.map(i => i.str);
+      texto += itens.join(" ").replace(/\s+/g, " ").trim() + "\n";
+    }
+    return texto.trim();
+  }
+  // Abre o PDF guardado no banco (base64) numa nova aba
+  // A aba é aberta antes da espera (evita bloqueio de pop-up) e recebe o link temporário do arquivo
+  async function abrirPdfExame(x){
+    const aba = window.open("", "_blank");
+    let url = null;
+    if (x.arquivo_path){
+      const { data, error } = await sb.storage.from("exames").createSignedUrl(x.arquivo_path, 300);
+      if (!error) url = data.signedUrl;
+    } else if (x.arquivo_pdf_legado){   // registros antigos, guardados no banco
+      const bytes = Uint8Array.from(atob(x.arquivo_pdf_legado), ch => ch.charCodeAt(0));
+      url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    }
+    if (!url){ if (aba) aba.close(); return aviso("Não consegui abrir o PDF."); }
+    if (aba) aba.location = url; else window.open(url, "_blank");
   }
 
   function adicionarExameAvulso(c){
     abrirModal(`<h3>Adicionar exame</h3><div class="sub">${esc(nomeCid(c))}</div>
+      <div class="pdf-anexo" id="ex_pdf_box">
+        <button type="button" class="sec" id="ex_pdf_btn">Anexar PDF do exame</button>
+        <input type="file" id="ex_pdf" accept="application/pdf" style="display:none">
+        <span id="ex_pdf_nome" class="nada"></span>
+      </div>
       <label class="obrig">Título / nome do exame</label>
       <input id="ex_titulo" placeholder="Ex.: Radiografia periapical 36, Hemograma completo">
       <label>Tipo</label>
@@ -2722,25 +2769,58 @@
         <button class="sec" onclick="fecharModal()">Cancelar</button>
         <button class="verde" id="ex_ok">Salvar</button>
       </div>`, true);
-    let tipoEx = "Radiografia";
+    let tipoEx = "Radiografia", pdfArq = null;
     $("ex_tipo_seg").querySelectorAll("button").forEach(b => b.onclick = () => {
       tipoEx = b.dataset.tp;
       $("ex_tipo_seg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     });
+
+    // Anexar PDF: guarda o arquivo e tenta ler o texto para preencher os campos vazios
+    $("ex_pdf_btn").onclick = () => $("ex_pdf").click();
+    $("ex_pdf").onchange = async e => {
+      const arq = e.target.files[0]; e.target.value = "";
+      if (!arq) return;
+      const m = t => { $("ex_msg").className = "msg erro"; $("ex_msg").textContent = t; };
+      if (arq.size > 4 * 1024 * 1024) return m("PDF muito grande (limite de 4 MB).");
+      $("ex_msg").textContent = ""; $("ex_pdf_nome").textContent = "Lendo o PDF...";
+      pdfArq = arq;
+      const nomeSemExt = arq.name.replace(/\.pdf$/i, "");
+      if (!$("ex_titulo").value.trim()) $("ex_titulo").value = nomeSemExt;
+      const texto = await lerTextoPdf(arq).catch(() => "");
+      if (texto && !$("ex_resultado").value.trim()) $("ex_resultado").value = texto.slice(0, 4000);
+      $("ex_pdf_nome").innerHTML = `${esc(arq.name)} · <a href="#" id="ex_pdf_rem" style="color:var(--erro)">remover</a>`;
+      $("ex_pdf_rem").onclick = ev => { ev.preventDefault(); pdfArq = null; $("ex_pdf_nome").textContent = ""; };
+    };
+
     $("ex_ok").onclick = async () => {
       const titulo = $("ex_titulo").value.trim();
       const m = t => { $("ex_msg").className = "msg erro"; $("ex_msg").textContent = t; };
-      if (!titulo) return m("Informe o título ou nome do exame.");
+      if (!titulo && !pdfArq) return m("Informe o título ou anexe um PDF.");
       $("ex_ok").disabled = true;
+      // 1) envia o PDF ao Storage (pasta = unidade / paciente)
+      let caminho = null;
+      if (pdfArq){
+        caminho = `${unidade.id}/${c.id}/${crypto.randomUUID()}.pdf`;
+        const { error: eUp } = await sb.storage.from("exames").upload(caminho, pdfArq, { contentType: "application/pdf" });
+        if (eUp){ $("ex_msg").className = "msg erro"; $("ex_msg").textContent = "Erro ao enviar o PDF: " + eUp.message; $("ex_ok").disabled = false; return; }
+      }
+      // 2) grava o registro com o caminho do arquivo
       const { error } = await sb.from("exames_clinicos").insert({
         unidade_id: unidade.id, cidadao_id: c.id, profissional_id: usuario.id,
-        titulo, tipo: tipoEx,
+        titulo: titulo || pdfArq?.name.replace(/\.pdf$/i, "") || "Exame",
+        tipo: tipoEx,
         realizada_em: $("ex_data").value || null,
         descricao: $("ex_desc").value.trim() || null,
         resultado: $("ex_resultado").value.trim() || null,
-        arquivo_url: $("ex_url").value.trim() || null
+        arquivo_url: $("ex_url").value.trim() || null,
+        arquivo_nome: pdfArq?.name || null,
+        arquivo_path: caminho
       });
-      if (error){ $("ex_msg").className = "msg erro"; $("ex_msg").textContent = "Erro: " + error.message; $("ex_ok").disabled = false; return; }
+      if (error){
+        // se a gravação falhou, apaga o PDF que acabou de ser enviado
+        if (caminho) await sb.storage.from("exames").remove([caminho]);
+        $("ex_msg").className = "msg erro"; $("ex_msg").textContent = "Erro: " + error.message; $("ex_ok").disabled = false; return;
+      }
       fecharModal();
       if (prontuarioId === c.id && prontuarioAba === "exames") prExames(c);
     };
