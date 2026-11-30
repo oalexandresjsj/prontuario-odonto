@@ -326,6 +326,7 @@
   .cel.meio .chora{inset:2px;font-size:11px;gap:3px}
   .cel.meio .chora svg{width:11px;height:11px}
   .cel.fechado{background:repeating-linear-gradient(135deg,var(--cel-fl) 0 6px,var(--cel-fd) 6px 12px)}
+  body.bloq-fora .cel.fechado{cursor:not-allowed;pointer-events:auto}
   .cel.hoje{background:var(--hoje-cel)}
   .cel.fechado.hoje{background:repeating-linear-gradient(135deg,var(--hoje-fl) 0 6px,var(--hoje-fd) 6px 12px)}
   .cel .chora{display:none;position:absolute;inset:2px 4px;align-items:center;justify-content:center;gap:5px;border-radius:6px;
@@ -1061,6 +1062,7 @@
     Object.entries(v).forEach(([k, x]) => st.setProperty(k, x));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", v["--lat"]);
   }
+  function aplicarBloqFora(){ document.body.classList.toggle("bloq-fora", !!aparUni.bloquearForaExpediente); }
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => prefs.tema === "Automático" && aplicarAparencia());
   aplicarAparencia();   // já aplica o que ficou salvo neste computador (antes do login)
 
@@ -1501,6 +1503,7 @@
       $("gradeAgenda").onclick = ev => {
         const c = ev.target.closest(".cag"); if (c) return abrirAgendamento(c.dataset.id);
         const el = ev.target.closest(".cel"); if (!el) return;
+        if (aparUni.bloquearForaExpediente && el.classList.contains("fechado") && !ev.target.closest(".cmais")) return;
         if (!el.classList.contains("tem") || ev.target.closest(".cmais")) novoAgendamento(el.dataset.h, el.dataset.d);
       };
       marcarBuscaAg();
@@ -4630,7 +4633,7 @@
       escalaColuna = !!data && "agenda_escala" in data;
       const e = data?.agenda_escala;
       escalaAgenda = e && Array.isArray(e.dias) && e.dias.length === 7 && Array.isArray(e.turnos) ? e : null;
-      aparUni = data?.aparencia || {}; gravarLocal("po_apar", aparUni);
+      aparUni = data?.aparencia || {}; gravarLocal("po_apar", aparUni); aplicarBloqFora();
       PASSO = 30;
       logoUni = data?.logo || null; tipoUni = "Consultório";
       document.body.classList.toggle("modo-sus", tipoUni === "Unidade de saúde");
@@ -4745,7 +4748,7 @@
     $("co_end_ok").onclick = async () => {   // vai na mensagem de WhatsApp da consulta
       const apar = { ...aparUni, endereco: $("co_end").value.trim().replace(/\s+/g, " ") };
       if (!(await salvar({ aparencia: apar }))) return;
-      aparUni = apar; gravarLocal("po_apar", aparUni); msgCfg("co_msg", "Endereço salvo.", true);
+      aparUni = apar; gravarLocal("po_apar", aparUni); aplicarBloqFora(); msgCfg("co_msg", "Endereço salvo.", true);
     };
     $("cfg_corpo").querySelectorAll("[data-tipo]").forEach(b => b.onclick = async () => {
       if (!(await salvar({ tipo: b.dataset.tipo }))) return;
@@ -4770,6 +4773,7 @@
       <div class="bloco">
         <div class="cfg-linha"><span>Semana começa</span><div>${opcoes([[0, "Domingo"], [1, "Segunda"]], primeiroDia(), "data-ini")}</div></div>
         <div class="cfg-linha"><span>Dias sem atendimento</span><div>${opcoes([[0, "Mostrar"], [1, "Esconder"]], aparUni.esconderDias ? 1 : 0, "data-esc")}</div></div>
+        <div class="cfg-linha"><span>Fora do expediente</span><div>${opcoes([[0, "Avisar, mas permite agendar"], [1, "Bloquear agendamento"]], aparUni.bloquearForaExpediente ? 1 : 0, "data-bloq")}</div></div>
       </div>
       <div id="ea_msg" class="msg"></div>
       <div class="acoes"><button class="sec" id="ea_padrao">Restaurar padrão</button><button id="ea_ok">Salvar</button></div>`;
@@ -4778,10 +4782,10 @@
       $("cfg_corpo").querySelectorAll("[data-ti]").forEach(c => e.turnos[+c.dataset.ti].ini = c.value);
       $("cfg_corpo").querySelectorAll("[data-tf]").forEach(c => e.turnos[+c.dataset.tf].fim = c.value);
     };
-    const op = { inicioSemana: primeiroDia(), esconderDias: !!aparUni.esconderDias };
+    const op = { inicioSemana: primeiroDia(), esconderDias: !!aparUni.esconderDias, bloquearForaExpediente: !!aparUni.bloquearForaExpediente };
     const marcar = (attr, k, conv) => $("cfg_corpo").querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => {
       op[k] = conv(b.getAttribute(attr)); $("cfg_corpo").querySelectorAll(`[${attr}]`).forEach(x => x.classList.toggle("on", x === b)); });
-    marcar("data-ini", "inicioSemana", Number); marcar("data-esc", "esconderDias", v => v === "1");
+    marcar("data-ini", "inicioSemana", Number); marcar("data-esc", "esconderDias", v => v === "1"); marcar("data-bloq", "bloquearForaExpediente", v => v === "1");
     $("ea_padrao").onclick = () => cfgAgenda(JSON.parse(JSON.stringify(ESCALA_PADRAO)));
     $("ea_ok").onclick = async () => {
       ler();
@@ -4792,7 +4796,7 @@
       const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, agenda_escala: e, aparencia: apar });
       $("ea_ok").disabled = false;
       if (error) return msgCfg("ea_msg", /agenda_escala|aparencia/.test(error.message) ? "Rode o modulo20_personalizacao.sql no Supabase." : "Erro: " + error.message);
-      escalaAgenda = e; aparUni = apar; gravarLocal("po_apar", aparUni);
+      escalaAgenda = e; aparUni = apar; gravarLocal("po_apar", aparUni); aplicarBloqFora();
       msgCfg("ea_msg", "Salvo.", true);
     };
   }
