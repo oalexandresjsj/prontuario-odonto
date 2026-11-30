@@ -93,6 +93,32 @@
   .mc-dia.nasem{background:rgba(255,255,255,.14)}
   .mc-dia.nasem.ini{border-radius:14px 0 0 14px} .mc-dia.nasem.fim{border-radius:0 14px 14px 0}
   .mc-dia.hoje span{box-shadow:inset 0 0 0 2px var(--terracota);font-weight:800}
+
+  /* ---------- LEMBRETES LATERAL ---------- */
+  .lem-painel{padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.16);user-select:none}
+  .lem-topo{display:flex;align-items:center;justify-content:space-between;padding:0 0 6px}
+  .lem-topo b{font-size:13.5px;font-weight:800;color:#fff}
+  .lem-topo button{background:transparent;color:rgba(255,255,255,.75);width:26px;height:26px;padding:0;
+    justify-content:center;border-radius:50%;font-size:18px;line-height:1}
+  .lem-topo button:hover{background:rgba(255,255,255,.14);color:#fff}
+  .lem-lista{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+  .lem-item{background:rgba(255,255,255,.10);border-radius:9px;padding:7px 9px;cursor:pointer;transition:background .15s;position:relative}
+  .lem-item:hover{background:rgba(255,255,255,.18)}
+  .lem-item.venc{background:rgba(220,80,60,.22);border-left:3px solid #e06050}
+  .lem-item.hoje{background:rgba(255,200,80,.18);border-left:3px solid #e0a100}
+  .lem-item b{display:block;font-size:12.5px;color:#fff;font-weight:600;line-height:1.3;padding-right:18px}
+  .lem-item small{display:block;font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+  .lem-item .lem-x{position:absolute;top:5px;right:6px;background:transparent;color:rgba(255,255,255,.5);
+    width:18px;height:18px;padding:0;justify-content:center;font-size:14px;border-radius:4px;min-width:0;line-height:1}
+  .lem-item .lem-x:hover{background:rgba(255,255,255,.18);color:#fff}
+  .lem-vazio{font-size:12px;color:rgba(255,255,255,.45);text-align:center;padding:6px 0 2px}
+
+  /* ---------- MODAL LEMBRETE ---------- */
+  .lem-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:900;display:flex;align-items:center;justify-content:center;padding:16px}
+  .lem-modal{background:var(--cartao);border-radius:16px;padding:22px 20px;width:100%;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+  .lem-modal h3{margin:0 0 14px;font-size:16px}
+  .lem-modal .acoes{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+
   nav.abas{display:flex;flex-direction:column;gap:2px}
   nav.abas a{display:flex;align-items:center;gap:13px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.8);font-weight:500;
     font-size:13.5px;text-decoration:none;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
@@ -602,6 +628,17 @@
   .eq-mods .chk{margin:0;font-size:13.5px;color:var(--texto)}
   .eq-mods input{width:16px;height:16px;margin:0}
   .eq-todos{flex-basis:100%;padding-top:8px;border-top:1px dashed var(--borda)}
+  /* ---- Perfis padrão por função ---- */
+  .pf-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+  .pf-card{background:var(--cartao);border:1.5px solid var(--borda);border-radius:14px;padding:16px;cursor:default;transition:border-color .15s}
+  .pf-card:has(input:checked){border-color:var(--azul);background:var(--salvia)}
+  .pf-card-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .pf-icone{width:40px;height:40px;border-radius:10px;background:var(--salvia);color:var(--azul);display:grid;place-items:center;flex:none}
+  .pf-icone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pf-card b{display:block;font-size:14px;margin-bottom:4px}
+  .pf-card p{font-size:12px;color:var(--suave);margin:0 0 10px;line-height:1.5}
+  .pf-mods{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--borda)}
+  .pf-mods .chk{font-size:12.5px}
   .sl-tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .sl-tipo button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:11px 8px;border-radius:12px;
     background:var(--cartao);color:var(--texto);border:1px solid var(--borda);font-weight:600;line-height:1.2}
@@ -796,6 +833,13 @@
       <button class="lat-rec" onclick="recolherLateral()" title="Recolher ou abrir o menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
     </div>
     <div id="miniCal" class="minical"></div>
+    <div id="lemPainel" class="lem-painel oculto">
+      <div class="lem-topo">
+        <b>Lembretes</b>
+        <button onclick="abrirModalLembrete()" title="Novo lembrete">+</button>
+      </div>
+      <div id="lemLista" class="lem-lista"></div>
+    </div>
     <nav class="abas">
       <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
       <a data-aba="fila" class="so-sus" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Sala de espera</span></a>
@@ -1145,6 +1189,9 @@
       if (!$("abaAgenda").classList.contains("oculto") && $("fundoModal").classList.contains("oculto") && !agCarregando) carregarAgenda();
     }, 60000);
     await configPronto;
+    carregarLembretes();
+    clearInterval(window._timerLembretes);
+    window._timerLembretes = setInterval(carregarLembretes, 300000); // atualiza a cada 5 min
     abrirAba(["agenda", "cidadaos", "planos"].find(podeAba) || "config");
   }
   function recolherLateral(){ const r = !$("telaSistema").classList.contains("recolhido");
@@ -2391,7 +2438,8 @@
       <button class="x" title="Remover" data-tipo="${tipo}" data-id="${idItem}">×</button></div>`;
     const end = [[c.logradouro, c.numero].filter(Boolean).join(", "), c.bairro, [c.municipio, c.uf].filter(Boolean).join("/")].filter(Boolean).join(" · ");
     const dado = (r, t) => t ? `<div class="pr-dado"><span>${r}</span><b>${esc(t)}</b></div>` : "";
-    prCorpo(`<div class="fr-grade">
+    const _elGeral = prCorpo(`<div class="fr-grade">
+        <div id="pr_lembretes"></div>
         <div class="bloco"><h4><span>Próximas consultas</span></h4>
           ${(prox.data || []).length ? prox.data.map(a => `<div class="linha"><div class="grow"><b>${dataBR(a.data)} · ${horaHM(a.hora)}</b>
             <small>${esc([a.tipo, nomeColega(a.profissional_id)].filter(Boolean).join(" · "))}</small></div>
@@ -2416,7 +2464,9 @@
             ${v("Temp.", ult.temperatura != null ? String(ult.temperatura).replace(".", ",") : null, "°C")}${v("Saturação", ult.saturacao, "%")}
             ${v("Glicemia", ult.glicemia, "mg/dL")}${v("IMC", imc)}</div>
           <div class="nada" style="margin-top:6px">Aferido em ${quando(ult.realizada_em)}</div></div>` : ""}
-      </div>`)?.querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
+      </div>`);
+    _elGeral?.querySelectorAll(".x").forEach(b => b.onclick = () => removerItem(b.dataset.tipo, b.dataset.id));
+    renderLembretesPront(c.id);
   }
 
   // Odontograma (só para ver; edita no atendimento ou no plano)
@@ -6344,6 +6394,150 @@
     } else m("Conta criada! Confirme o e-mail que chegou na sua caixa de entrada e depois entre com seu e-mail e senha.", true);
   });
 
+  // ============================================================
+  // LEMBRETES
+  // ============================================================
+  let _lembretes = [];
+
+  async function carregarLembretes(){
+    const { data, error } = await sb.from("lembretes")
+      .select("id, titulo, notas, data_lembrete, cumprido, cidadao_id, cidadaos(nome, nome_social)")
+      .eq("unidade_id", unidade.id).eq("cumprido", false)
+      .order("data_lembrete");
+    if (error){ console.warn("Lembretes:", error.message); return; }
+    _lembretes = data || [];
+    renderizarLembretes();
+  }
+
+  function renderizarLembretes(){
+    const painel = $("lemPainel"), lista = $("lemLista");
+    if (!painel || !lista) return;
+    const hoje = hojeISO();
+    const ativos = _lembretes.filter(l => !l.cumprido);
+    painel.classList.toggle("oculto", false);
+    if (!ativos.length){
+      lista.innerHTML = '<div class="lem-vazio">Sem lembretes pendentes</div>';
+      return;
+    }
+    lista.innerHTML = ativos.map(l => {
+      const venc = l.data_lembrete < hoje, ehHj = l.data_lembrete === hoje;
+      const nomePac = l.cidadaos ? esc(nomeCid(l.cidadaos)) : "";
+      const dataFmt = dataBR(l.data_lembrete);
+      const cls = venc ? "venc" : ehHj ? "hoje" : "";
+      return `<div class="lem-item ${cls}" data-lem="${l.id}">
+        <b>${esc(l.titulo)}</b>
+        <small>${dataFmt}${nomePac ? " · " + nomePac : ""}${l.notas ? " · " + esc(l.notas) : ""}</small>
+        <button class="lem-x" data-lemx="${l.id}" title="Marcar como feito">✓</button>
+      </div>`;
+    }).join("");
+    lista.querySelectorAll("[data-lem]").forEach(el => {
+      el.onclick = e => { if (e.target.closest("[data-lemx]")) return; const l = _lembretes.find(x => String(x.id) === el.dataset.lem); if (l) abrirModalLembrete(l); };
+    });
+    lista.querySelectorAll("[data-lemx]").forEach(btn => btn.onclick = async () => {
+      const { error } = await sb.from("lembretes").update({ cumprido: true }).eq("id", btn.dataset.lemx);
+      if (!error){ _lembretes = _lembretes.filter(x => String(x.id) !== btn.dataset.lemx); renderizarLembretes(); }
+    });
+  }
+
+  function abrirModalLembrete(lem, cidadaoId, nomePaciente){
+    // lem pode ser objeto existente (edição) ou null (novo)
+    const editar = lem && lem.id;
+    const bg = document.createElement("div");
+    bg.className = "lem-modal-bg";
+    const hoje = hojeISO();
+    bg.innerHTML = `<div class="lem-modal">
+      <h3>${editar ? "Editar lembrete" : "Novo lembrete"}</h3>
+      <label>Data do lembrete</label>
+      <input type="date" id="lm_data" value="${lem?.data_lembrete || hoje}">
+      <label>Título</label>
+      <input type="text" id="lm_titulo" placeholder="Ex: Pós-operatório, Retorno, Ligar para confirmar" value="${esc(lem?.titulo || '')}">
+      <label>Paciente (opcional)</label>
+      <input type="text" id="lm_pac_nome" placeholder="Nome do paciente" value="${lem?.cidadaos ? esc(nomeCid(lem.cidadaos)) : (nomePaciente || '')}" autocomplete="off">
+      <div id="lm_pac_res" style="position:relative"></div>
+      <input type="hidden" id="lm_pac_id" value="${lem?.cidadao_id || cidadaoId || ''}">
+      <label>Notas (opcional)</label>
+      <textarea id="lm_notas" rows="2" placeholder="Observações...">${esc(lem?.notas || '')}</textarea>
+      <div class="acoes">
+        ${editar ? `<button class="sec mini vermelho" id="lm_del">Excluir</button><span style="flex:1"></span>` : ""}
+        <button class="sec mini" id="lm_cancel">Cancelar</button>
+        <button class="mini" id="lm_salvar">Salvar</button>
+      </div>
+    </div>`;
+    document.body.appendChild(bg);
+    bg.onclick = e => { if (e.target === bg) bg.remove(); };
+    $("lm_cancel").onclick = () => bg.remove();
+
+    // busca de paciente inline
+    let _pacTimer;
+    $("lm_pac_nome").oninput = () => {
+      clearTimeout(_pacTimer);
+      const q = $("lm_pac_nome").value.trim();
+      if (q.length < 2){ $("lm_pac_id").value = ""; $("lm_pac_res").innerHTML = ""; return; }
+      _pacTimer = setTimeout(async () => {
+        const { data } = await sb.from("cidadaos").select("id, nome, nome_social, data_nascimento")
+          .eq("unidade_id", unidade.id).ilike("nome", `%${q}%`).limit(5);
+        const res = $("lm_pac_res");
+        if (!res) return;
+        if (!data?.length){ res.innerHTML = ""; return; }
+        res.innerHTML = `<div style="background:#fff;border:1px solid var(--borda);border-radius:8px;position:absolute;z-index:200;width:100%;box-shadow:0 4px 12px rgba(0,0,0,.12)">
+          ${data.map(p => `<div style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--borda)" data-pid="${p.id}" data-pnome="${esc(nomeCid(p))}">
+            <b>${esc(nomeCid(p))}</b> <small style="color:var(--suave)">${idade(p.data_nascimento) || ""}</small></div>`).join("")}</div>`;
+        res.querySelectorAll("[data-pid]").forEach(el => el.onclick = () => {
+          $("lm_pac_id").value = el.dataset.pid;
+          $("lm_pac_nome").value = el.dataset.pnome;
+          res.innerHTML = "";
+        });
+      }, 300);
+    };
+
+    if (editar && $("lm_del")) $("lm_del").onclick = async () => {
+      if (!confirm("Excluir este lembrete?")) return;
+      await sb.from("lembretes").delete().eq("id", lem.id);
+      _lembretes = _lembretes.filter(x => x.id !== lem.id);
+      renderizarLembretes(); bg.remove();
+    };
+
+    $("lm_salvar").onclick = async () => {
+      const titulo = $("lm_titulo").value.trim(), data_lembrete = $("lm_data").value;
+      if (!titulo) return alert("Informe o título do lembrete.");
+      if (!data_lembrete) return alert("Informe a data.");
+      const payload = { titulo, data_lembrete, notas: $("lm_notas").value.trim() || null,
+        cidadao_id: $("lm_pac_id").value || null };
+      let error;
+      if (editar){
+        ({ error } = await sb.from("lembretes").update(payload).eq("id", lem.id));
+        if (!error){ const idx = _lembretes.findIndex(x => x.id === lem.id);
+          if (idx >= 0) _lembretes[idx] = { ..._lembretes[idx], ...payload }; }
+      } else {
+        const r = await sb.from("lembretes").insert({ ...payload, unidade_id: unidade.id,
+          profissional_id: usuario.id, cumprido: false }).select("id, titulo, notas, data_lembrete, cumprido, cidadao_id, cidadaos(nome, nome_social)").single();
+        error = r.error;
+        if (!error) _lembretes.push(r.data);
+      }
+      if (error) return alert("Erro: " + error.message);
+      renderizarLembretes(); bg.remove();
+      // se prontuário aberto e é do mesmo paciente, recarrega seção
+      if (prontuarioId && $("lm_pac_id").value === String(prontuarioId)) renderLembretesPront(prontuarioId);
+    };
+  }
+
+  // lembretes no prontuário: renderiza seção
+  async function renderLembretesPront(cidadaoId){
+    const el = $("pr_lembretes"); if (!el) return;
+    const { data } = await sb.from("lembretes").select("id, titulo, notas, data_lembrete, cumprido")
+      .eq("unidade_id", unidade.id).eq("cidadao_id", cidadaoId).eq("cumprido", false).order("data_lembrete");
+    const hoje = hojeISO();
+    el.innerHTML = `<div class="bloco"><h4><span>Lembretes</span><button onclick="abrirModalLembrete(null,'${cidadaoId}', document.querySelector('#secProntuario .quem b')?.textContent)">+ Adicionar</button></h4>
+      ${(data||[]).length ? (data||[]).map(l => {
+        const venc = l.data_lembrete < hoje, ehHj = l.data_lembrete === hoje;
+        const cor = venc ? "var(--erro)" : ehHj ? "var(--amarelo)" : "var(--azul)";
+        return `<div class="linha"><div class="grow"><b style="color:${cor}">${esc(l.titulo)}</b>
+          <small>${dataBR(l.data_lembrete)}${l.notas ? " · " + esc(l.notas) : ""}</small></div>
+          <button class="sec mini" onclick="(async()=>{await sb.from('lembretes').update({cumprido:true}).eq('id',${l.id});_lembretes=_lembretes.filter(x=>x.id!==${l.id});renderizarLembretes();renderLembretesPront('${cidadaoId}')})()">✓ Feito</button></div>`;
+      }).join("") : '<div class="nada">Nenhum lembrete.</div>'}
+    </div>`;
+  }
+
   // pedidos esperando: os de criar consultório (você) e os de entrar na equipe (o chefe)
   let pedidosAdmin = 0, pedidosEquipe = 0;
   async function contarPedidos(){
@@ -6390,13 +6584,40 @@
       <h4 class="eq-tit">Equipe</h4>
       ${equipe.map(l => `<div class="bloco eq-item${l.ativo ? "" : " inativo"}" data-lot="${l.id}">
           <div class="eq-pessoa"><div><b>${esc(l.profissionais.nome)}</b><div class="nada">${esc(l.cbo_descricao || l.perfil || "")}${l.profissionais.email ? " · " + esc(l.profissionais.email) : ""}</div></div>
-            ${l.admin ? `<span class="tag">Chefe</span>` : l.profissional_id === usuario.id ? "" : `<button class="sec mini eq_at" data-v="${l.ativo ? 0 : 1}">${l.ativo ? "Tirar da equipe" : "Colocar de volta"}</button>`}</div>
+            ${l.admin ? `<span class="tag">Chefe</span>` : l.profissional_id === usuario.id ? "" : `
+            <button class="sec mini eq_at" data-v="${l.ativo ? 0 : 1}">${l.ativo ? "Tirar da equipe" : "Colocar de volta"}</button>
+            ${!l.ativo ? `<button class="sec mini vermelho eq_del" title="Excluir lotação — a pessoa pode se cadastrar de volta">Excluir</button>` : ""}
+          `}</div>
           ${l.admin ? `<div class="eq-mods"><label class="chk eq-todos"><input type="checkbox" data-todos ${l.agenda_todos ? "checked" : ""}>Vê a agenda de todos</label></div>`
             : l.ativo ? caixas(l.acessos?.length ? l.acessos : plano, l.agenda_todos) : ""}
         </div>`).join("")}
+      <h4 class="eq-tit" style="margin-top:28px">Acesso padrão por função</h4>
+      <p class="nada" style="margin:0 0 4px;font-size:12.5px">Quando você aprovar alguém, os módulos abaixo já vêm marcados automaticamente de acordo com a função escolhida. Você pode ajustar caso a caso.</p>
+      <div class="pf-grade" id="eq_perfis_grade">
+        ${[
+          ["recepcao","Recepção","Agenda e pacientes; acesso operacional do dia a dia.",`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`],
+          ["asb","Auxiliar (ASB)","Apoia os atendimentos e registra informações no prontuário.",`<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 1 0 10A5 5 0 0 1 12 2z"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`],
+          ["tsb","Técnico (TSB)","Realiza procedimentos e acompanha o prontuário clínico.",`<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 1 0 10A5 5 0 0 1 12 2z"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`],
+          ["dentista","Dentista","Atendimento clínico completo: agenda, pacientes e prontuário.",`<svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>`],
+          ["gestor","Gestor","Visão completa: todos os módulos ativos no consultório.",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/></svg>`]
+        ].map(([chave, titulo, desc, icone]) => {
+          const sel = ACESSO_PADRAO[chave] || ["agenda","pacientes"];
+          return `<div class="pf-card" data-pf="${chave}">
+            <div class="pf-card-topo"><div class="pf-icone">${icone}</div></div>
+            <b>${titulo}</b><p>${desc}</p>
+            <div class="pf-mods">${mods.map(([k,t]) => `<label class="chk"><input type="checkbox" data-pmod="${k}" data-pfkey="${chave}" ${sel.includes(k)?"checked":""}>${t}</label>`).join("")}</div>
+          </div>`;
+        }).join("")}
+      </div>
       <div id="eq_msg" class="msg"></div>`;
     const msg = (t, ok) => msgCfg("eq_msg", t, ok);
     $("eq_copiar").onclick = async () => aviso(await copiarTexto($("eq_cod").textContent) ? "Código copiado." : "Não consegui copiar.");
+    // perfis padrão: atualiza ACESSO_PADRAO em memória ao mudar checkbox
+    raiz.querySelectorAll("[data-pmod]").forEach(c => c.onchange = () => {
+      const chave = c.dataset.pfkey;
+      ACESSO_PADRAO[chave] = [...raiz.querySelectorAll(`[data-pfkey="${chave}"][data-pmod]:checked`)].map(x => x.dataset.pmod);
+      if (!ACESSO_PADRAO[chave].length){ c.checked = true; ACESSO_PADRAO[chave] = [c.dataset.pmod]; msg("Deixe ao menos um módulo marcado para esta função."); }
+    });
     $("eq_novo").onclick = async () => {
       if (!confirm("Gerar outro código? O código atual para de funcionar para quem ainda não criou a conta.")) return;
       const { data, error } = await sb.rpc("novo_codigo_consultorio", { u: unidade.id });
@@ -6441,6 +6662,13 @@
         const voltar = at.dataset.v === "1";
         if (!voltar && !confirm(`Tirar ${l.profissionais.nome} da equipe? Ela deixa de entrar neste consultório, mas tudo o que registrou continua.`)) return;
         if (await salvar({ ativo: voltar })) cfgEquipe();
+      };
+      const del = box.querySelector(".eq_del");
+      if (del) del.onclick = async () => {
+        if (!confirm(`Excluir ${l.profissionais.nome} completamente desta equipe?\n\nTudo o que ela registrou continua no sistema. O e-mail dela fica liberado para criar uma nova conta se precisar entrar novamente.`)) return;
+        const { error } = await sb.rpc("excluir_membro_equipe", { p_lotacao_id: Number(id) });
+        if (error) return msg("Erro ao excluir: " + error.message);
+        aviso("Excluído. O e-mail foi liberado — a pessoa pode se cadastrar de novo."); cfgEquipe();
       };
     });
   }
