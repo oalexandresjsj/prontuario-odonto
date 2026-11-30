@@ -6586,7 +6586,7 @@
           <div class="eq-pessoa"><div><b>${esc(l.profissionais.nome)}</b><div class="nada">${esc(l.cbo_descricao || l.perfil || "")}${l.profissionais.email ? " · " + esc(l.profissionais.email) : ""}</div></div>
             ${l.admin ? `<span class="tag">Chefe</span>` : l.profissional_id === usuario.id ? "" : `
             <button class="sec mini eq_at" data-v="${l.ativo ? 0 : 1}">${l.ativo ? "Tirar da equipe" : "Colocar de volta"}</button>
-            ${!l.ativo ? `<button class="sec mini vermelho eq_del" title="Excluir lotação — a pessoa pode se cadastrar de volta">Excluir</button>` : ""}
+            <button class="sec mini vermelho eq_del" title="Excluir de vez e liberar o e-mail">Excluir</button>
           `}</div>
           ${l.admin ? `<div class="eq-mods"><label class="chk eq-todos"><input type="checkbox" data-todos ${l.agenda_todos ? "checked" : ""}>Vê a agenda de todos</label></div>`
             : l.ativo ? caixas(l.acessos?.length ? l.acessos : plano, l.agenda_todos) : ""}
@@ -6666,9 +6666,18 @@
       const del = box.querySelector(".eq_del");
       if (del) del.onclick = async () => {
         if (!confirm(`Excluir ${l.profissionais.nome} completamente desta equipe?\n\nTudo o que ela registrou continua no sistema. O e-mail dela fica liberado para criar uma nova conta se precisar entrar novamente.`)) return;
-        const { error } = await sb.rpc("excluir_membro_equipe", { p_lotacao_id: Number(id) });
-        if (error) return msg("Erro ao excluir: " + error.message);
-        aviso("Excluído. O e-mail foi liberado — a pessoa pode se cadastrar de novo."); cfgEquipe();
+        del.disabled = true; del.textContent = "Excluindo...";
+        const { data, error } = await sb.rpc("excluir_membro_equipe", { p_lotacao_id: String(id) });
+        del.disabled = false; del.textContent = "Excluir";
+        if (error){
+          alert(/Could not find the function|does not exist|PGRST202/i.test(error.message)
+            ? "A função de exclusão ainda não existe no banco. Rode o excluir_membro.sql no Supabase e tente de novo."
+            : "Não deu para excluir: " + error.message);
+          return;
+        }
+        if (typeof data === "string" && data.startsWith("ERRO:")){ alert(data.replace("ERRO: ", "")); return; }
+        aviso(data || "Excluído. O e-mail foi liberado.");
+        contarPedidos(); cfgEquipe();
       };
     });
   }
