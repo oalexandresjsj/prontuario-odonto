@@ -396,6 +396,9 @@
   .linha small{color:var(--suave);display:block;font-size:12px}
   .linha .x{background:none;color:var(--suave);padding:2px 7px;font-size:16px}
   .linha .x:hover{color:var(--erro);background:#fdecea}
+  .doc-linha:hover,.ex-linha:hover{background:var(--hover);border-radius:8px;margin:0 -8px;padding-left:8px;padding-right:8px}
+  .doc-rem{color:var(--suave)!important;border-color:transparent!important;background:transparent!important}
+  .doc-rem:hover{color:var(--erro)!important;background:#fdecea!important}
   .vitais{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .vitais div{background:#F1F5F5;border-radius:8px;padding:7px 8px;font-size:12px;color:var(--suave)}
   .vitais b{display:block;font-size:17px;color:var(--texto)}
@@ -2315,6 +2318,7 @@
     ["odonto", "Odontograma", () => pode("prontuario")],
     ["atend", "Atendimentos", () => pode("prontuario")],
     ["docs", "Documentos", () => pode("prontuario")],
+    ["exames", "Exames", () => pode("prontuario")],
     ["fotos", "Fotos", () => pode("prontuario")],
     ["orc", "Orçamentos", () => pode("financeiro")],
     ["pag", "Pagamentos", () => pode("financeiro")],
@@ -2356,12 +2360,17 @@
           <span>${[idade(c.data_nascimento), dataBR(c.data_nascimento), c.sexo].filter(Boolean).map(esc).join(" · ")}</span>
           ${htmlPagamentoPaciente(c)}</div>
       </div>
-      ${alertaAlergia}${alertaAtencao}
+      <div id="pr_alertas" class="${prontuarioAba !== "geral" ? "oculto" : ""}">${alertaAlergia}${alertaAtencao}</div>
       <nav class="pr-abas">${abas.map(([k, t]) => `<button data-pra="${k}" class="${k === prontuarioAba ? "on" : ""}">${t}</button>`).join("")}</nav>
       <div id="pr_corpo"><div class="vazio">Carregando...</div></div>`;
-    $("secProntuario").querySelectorAll("[data-pra]").forEach(b => b.onclick = () => abrirProntuario(id, b.dataset.pra));
+    $("secProntuario").querySelectorAll("[data-pra]").forEach(b => b.onclick = () => {
+      const novaAba = b.dataset.pra;
+      const alertas = $("pr_alertas");
+      if (alertas) alertas.classList.toggle("oculto", novaAba !== "geral");
+      abrirProntuario(id, novaAba);
+    });
     if ($("fr_agendar")) $("fr_agendar").onclick = () => agendarPaciente(c);
-    await ({ geral: prGeral, odonto: prOdonto, atend: prAtendimentos, docs: prDocumentos, fotos: prFotos, orc: prOrcamentos, pag: prPagamentos, ag: prAgendamentos })[prontuarioAba](c, saude);
+    await ({ geral: prGeral, odonto: prOdonto, atend: prAtendimentos, docs: prDocumentos, fotos: prFotos, orc: prOrcamentos, pag: prPagamentos, ag: prAgendamentos, exames: prExames })[prontuarioAba]?.(c, saude);
   }
   const prCorpo = html => { const el = $("pr_corpo"); if (el) el.innerHTML = html; return el; };
   const nomeColega = pid => colegas.find(x => x.id === pid)?.nome || "";
@@ -2437,11 +2446,11 @@
       : '<div class="nada">Nenhum atendimento ainda.</div>'}</div>`);
   }
 
-  // Receitas, atestados, exames e encaminhamentos (reimprimir)
+  // Receitas, atestados, exames e encaminhamentos (reimprimir / remover)
   async function prDocumentos(c){
     const [rx, dc] = await Promise.all([
       sb.from("prescricoes").select("*").eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(50),
-      sb.from("documentos_clinicos").select("*").eq("cidadao_id", c.id).order("criado_em", { ascending: false }).limit(50)
+      sb.from("documentos_clinicos").select("*").eq("cidadao_id", c.id).neq("oculto", true).order("criado_em", { ascending: false }).limit(50)
     ]);
     if (prontuarioId !== c.id) return;
     const erro = rx.error || dc.error; if (erro) return prCorpo(`<div class="vazio">Erro: ${esc(erro.message)}</div>`);
@@ -2452,10 +2461,28 @@
                    ...dc.data.map(d => ({ k: "doc", d, t: d.criado_em, tit: d.tipo, sub: resumo(d) }))].sort((x, y) => y.t.localeCompare(x.t));
     const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin-bottom:10px">
         <button id="btn_add_doc">+ Adicionar documento</button></div>
-      <div class="bloco">${lista.length ? lista.map((x, i) => `<div class="linha"><div class="grow"><b>${esc(x.tit)}</b>
+      <div class="bloco">${lista.length ? lista.map((x, i) => `<div class="linha doc-linha" data-pdoc="${i}" style="cursor:pointer"><div class="grow"><b>${esc(x.tit)}</b>
         <small>${new Date(x.t).toLocaleDateString("pt-BR")}${nomeColega(x.d.profissional_id) ? " · " + esc(nomeColega(x.d.profissional_id)) : ""}${x.sub ? " · " + esc(x.sub) : ""}</small></div>
-        <button class="sec mini" data-pdoc="${i}">Imprimir</button></div>`).join("") : '<div class="nada">Nenhum documento emitido.</div>'}</div>`);
-    el?.querySelectorAll("[data-pdoc]").forEach(b => b.onclick = () => { const x = lista[+b.dataset.pdoc]; x.k === "rx" ? imprimirReceita(x.d) : imprimirDocumento(x.d); });
+        ${x.k === "doc" ? `<button class="sec mini doc-rem" data-rem="${i}" title="Remover documento">×</button>` : ""}
+        <button class="sec mini doc-print" data-pdoc="${i}">Imprimir</button></div>`).join("") : '<div class="nada">Nenhum documento emitido.</div>'}</div>`);
+    // clicar na linha ou no botão Imprimir → reimprimir
+    const abrirDoc = i => { const x = lista[i]; x.k === "rx" ? imprimirReceita(x.d) : imprimirDocumento(x.d); };
+    el?.querySelectorAll(".doc-linha").forEach(row => row.onclick = e => {
+      if (e.target.closest(".doc-rem")) return;
+      abrirDoc(+row.dataset.pdoc);
+    });
+    el?.querySelectorAll(".doc-print").forEach(b => b.onclick = e => { e.stopPropagation(); abrirDoc(+b.dataset.pdoc); });
+    // remover documento (soft-delete: oculto = true)
+    el?.querySelectorAll(".doc-rem").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      const x = lista[+b.dataset.rem];
+      if (x.k !== "doc") return;
+      if (!confirm("Remover este documento? Ele ficará oculto mas guardado no sistema.")) return;
+      b.disabled = true;
+      const { error } = await sb.from("documentos_clinicos").update({ oculto: true }).eq("id", x.d.id);
+      if (error){ b.disabled = false; return aviso("Erro ao remover: " + error.message); }
+      if (prontuarioId === c.id && prontuarioAba === "docs") prDocumentos(c);
+    });
     $("btn_add_doc")?.addEventListener("click", () => adicionarDocumentoAvulso(c));
   }
 
@@ -2499,8 +2526,8 @@
             <div class="avul-so-afast" style="display:none"><label class="obrig">Dias de afastamento</label><input type="number" id="avul_dias" min="1" max="30" value="1"></div>
           </div>
           <div class="avul-so-acomp" style="display:none"><label class="obrig">Nome do acompanhante</label><input id="avul_acomp"></div>
-          <label class="chk" style="margin-top:8px"><input type="checkbox" id="avul_cidok"> Incluir diagnóstico (CID) no atestado</label>
-          <div id="avul_cidbox" style="display:none"><label>CID</label><input id="avul_cid" placeholder="Ex.: K04.7"></div>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" id="avul_cidok"${c.autoriza_cid ? " checked" : ""}> Incluir diagnóstico (CID) no atestado</label>
+          <div id="avul_cidbox" style="display:${c.autoriza_cid ? "" : "none"}"><label>CID</label><input id="avul_cid" placeholder="Ex.: K04.7" value="${esc(c.cid_principal || "")}"></div>
           <label style="margin-top:8px">Prévia do texto</label>
           <div id="avul_prev" class="bloco" style="background:#F6F9F9;font-size:14px;line-height:1.6"></div>`;
         let modelo = "Comparecimento";
@@ -2621,6 +2648,102 @@
     imprimirDocumento(data);
     if (prontuarioId === c.id && prontuarioAba === "docs") prDocumentos(c);
     return true;
+  }
+
+  // ---- Aba Exames ----
+  async function prExames(c){
+    const { data, error } = await sb.from("exames_clinicos")
+      .select("*").eq("cidadao_id", c.id).neq("oculto", true)
+      .order("realizada_em", { ascending: false }).limit(100);
+    if (prontuarioId !== c.id) return;
+    if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
+    const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button id="btn_add_ex">+ Adicionar exame</button></div>
+      <div class="bloco">${data.length ? data.map((x, i) => `<div class="linha ex-linha" data-ex="${i}" style="cursor:pointer">
+          <div class="grow">
+            <b>${esc(x.titulo || x.tipo || "Exame")}</b>
+            <small>${new Date(x.realizada_em || x.criado_em).toLocaleDateString("pt-BR")}
+              ${nomeColega(x.profissional_id) ? " · " + esc(nomeColega(x.profissional_id)) : ""}
+              ${x.tipo ? " · " + esc(x.tipo) : ""}
+              ${x.resultado ? " · " + esc(x.resultado.slice(0, 60)) + (x.resultado.length > 60 ? "…" : "") : ""}
+            </small></div>
+          <button class="sec mini ex-rem" data-rem="${i}" title="Remover exame">×</button>
+          ${x.arquivo_url ? `<a class="sec mini" style="padding:6px 10px;font-size:12px;border-radius:10px;border:1px solid var(--borda);color:var(--azul);text-decoration:none" href="${esc(x.arquivo_url)}" target="_blank" onclick="event.stopPropagation()">Abrir</a>` : ""}
+        </div>`).join("") : '<div class="nada">Nenhum exame registrado.</div>'}</div>`);
+
+    el?.querySelectorAll(".ex-linha").forEach(row => row.onclick = e => {
+      if (e.target.closest(".ex-rem") || e.target.tagName === "A") return;
+      abrirExame(data[+row.dataset.ex], c);
+    });
+    el?.querySelectorAll(".ex-rem").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      const x = data[+b.dataset.rem];
+      if (!confirm("Remover este exame? Ele ficará oculto mas guardado no sistema.")) return;
+      b.disabled = true;
+      const { error: er } = await sb.from("exames_clinicos").update({ oculto: true }).eq("id", x.id);
+      if (er){ b.disabled = false; return aviso("Erro ao remover: " + er.message); }
+      if (prontuarioId === c.id && prontuarioAba === "exames") prExames(c);
+    });
+    $("btn_add_ex")?.addEventListener("click", () => adicionarExameAvulso(c));
+  }
+
+  function abrirExame(x, c){
+    abrirModal(`<h3>${esc(x.titulo || x.tipo || "Exame")}</h3>
+      <div class="sub">${new Date(x.realizada_em || x.criado_em).toLocaleDateString("pt-BR")}
+        ${nomeColega(x.profissional_id) ? " · " + esc(nomeColega(x.profissional_id)) : ""}</div>
+      ${x.tipo ? `<div style="margin-top:8px"><b>Tipo:</b> ${esc(x.tipo)}</div>` : ""}
+      ${x.descricao ? `<div style="margin-top:8px"><b>Descrição / solicitação:</b><br>${esc(x.descricao)}</div>` : ""}
+      ${x.resultado ? `<div style="margin-top:8px"><b>Resultado / laudo:</b><br><pre style="white-space:pre-wrap;font-family:inherit;margin:4px 0">${esc(x.resultado)}</pre></div>` : ""}
+      ${x.arquivo_url ? `<div style="margin-top:12px"><a href="${esc(x.arquivo_url)}" target="_blank" class="sec" style="padding:8px 14px;border-radius:10px;border:1px solid var(--borda);color:var(--azul);text-decoration:none;display:inline-block">Abrir arquivo</a></div>` : ""}
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+  }
+
+  function adicionarExameAvulso(c){
+    abrirModal(`<h3>Adicionar exame</h3><div class="sub">${esc(nomeCid(c))}</div>
+      <label class="obrig">Título / nome do exame</label>
+      <input id="ex_titulo" placeholder="Ex.: Radiografia periapical 36, Hemograma completo">
+      <label>Tipo</label>
+      <div class="seg" id="ex_tipo_seg">
+        <button data-tp="Radiografia" class="on">Radiografia</button>
+        <button data-tp="Laboratório">Laboratório</button>
+        <button data-tp="Imagem">Imagem</button>
+        <button data-tp="Outro">Outro</button>
+      </div>
+      <label>Data de realização</label>
+      <input type="date" id="ex_data" value="${hojeISO()}">
+      <label>Descrição / solicitação</label>
+      <textarea id="ex_desc" rows="2" placeholder="Ex.: Radiografia da região periapical dos dentes 35 e 36"></textarea>
+      <label>Resultado / laudo</label>
+      <textarea id="ex_resultado" rows="3" placeholder="Cole aqui o laudo ou o resultado (opcional)"></textarea>
+      <label>Link do arquivo (opcional)</label>
+      <input id="ex_url" type="url" placeholder="https://...">
+      <div id="ex_msg" class="msg"></div>
+      <div class="acoes">
+        <button class="sec" onclick="fecharModal()">Cancelar</button>
+        <button class="verde" id="ex_ok">Salvar</button>
+      </div>`, true);
+    let tipoEx = "Radiografia";
+    $("ex_tipo_seg").querySelectorAll("button").forEach(b => b.onclick = () => {
+      tipoEx = b.dataset.tp;
+      $("ex_tipo_seg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    });
+    $("ex_ok").onclick = async () => {
+      const titulo = $("ex_titulo").value.trim();
+      const m = t => { $("ex_msg").className = "msg erro"; $("ex_msg").textContent = t; };
+      if (!titulo) return m("Informe o título ou nome do exame.");
+      $("ex_ok").disabled = true;
+      const { error } = await sb.from("exames_clinicos").insert({
+        unidade_id: unidade.id, cidadao_id: c.id, profissional_id: usuario.id,
+        titulo, tipo: tipoEx,
+        realizada_em: $("ex_data").value || null,
+        descricao: $("ex_desc").value.trim() || null,
+        resultado: $("ex_resultado").value.trim() || null,
+        arquivo_url: $("ex_url").value.trim() || null
+      });
+      if (error){ $("ex_msg").className = "msg erro"; $("ex_msg").textContent = "Erro: " + error.message; $("ex_ok").disabled = false; return; }
+      fecharModal();
+      if (prontuarioId === c.id && prontuarioAba === "exames") prExames(c);
+    };
   }
 
   // Fotos do paciente (registros guardados no banco). A lista carrega só as miniaturas;
