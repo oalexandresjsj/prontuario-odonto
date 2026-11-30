@@ -885,9 +885,9 @@
         </div>
         <select id="profAgenda" class="ag-prof" onchange="carregarAgenda()"></select>
         <span style="flex:1"></span>
-        <button id="agEspera" class="sec" onclick="abrirAba('fila')">Sala de espera <span id="agEsperaN" class="cont"></span></button>
         <button class="sec icone" onclick="exportarAgenda()" title="Exportar a semana (planilha)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button>
         <button class="sec icone" onclick="imprimirAgenda()" title="Imprimir a semana"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg></button>
+        <button class="sec icone" onclick="atalhoAgendaCfg()" title="Configurações da agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
       <div id="agPendente" class="ag-pend oculto"></div>
       <div id="agLegenda" class="ag-legenda"></div>
@@ -4660,6 +4660,7 @@
 
   // ================= CONFIGURAÇÕES (engrenagem) =================
   let cfgAba = "aparencia";
+  function atalhoAgendaCfg(){ cfgAba = "agenda"; abrirAba("config"); }
   async function abrirConfig(){
     const abas = [["aparencia", "Aparência"]];
     if (usuario.adminUni) abas.push(["agenda", "Agenda"], ["consultorio", "Consultório"], ["precos", "Procedimentos e preços"], ["odonto", "Odontograma"]);
