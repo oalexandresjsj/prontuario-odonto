@@ -966,6 +966,9 @@
     .tab-turnos th,.tab-turnos td{padding:10px 6px}
     .tab-turnos input[type=checkbox]{width:22px;height:22px}
 
+    /* Container da escala: padding inferior para não ficar atrás dos botões fixos */
+    #cfg_corpo{padding-bottom:80px}
+
     /* Linha de horário do turno: empilha em 2 colunas */
     .turno-hr{
       grid-template-columns:1fr 1fr;
@@ -994,6 +997,28 @@
     /* Botões de ação (Salvar, Cancelar) */
     .acoes{flex-wrap:wrap;gap:10px}
     .acoes button{flex:1 1 auto;min-height:44px;font-size:15px}
+
+    /* ----- Botões da escala de horário: fixos no rodapé -----
+       Garante que Restaurar padrão e Salvar fiquem sempre
+       visíveis mesmo com o seletor de hora do celular aberto  */
+    #ea_msg{
+      margin-bottom:68px; /* espaço para a barra fixa */
+    }
+    .acoes-escala{
+      position:fixed;
+      bottom:0;left:0;right:0;
+      background:var(--cartao);
+      border-top:1px solid var(--borda);
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      margin:0;
+      z-index:50;
+      box-shadow:0 -2px 10px rgba(0,0,0,.08);
+      justify-content:stretch;
+    }
+    .acoes-escala button{
+      flex:1;
+      min-height:46px;
+    }
   }
 
   /* ============================================================
@@ -5241,7 +5266,7 @@
         <div class="cfg-linha"><span>Fora do expediente</span><div>${opcoes([[0, "Avisar, mas permite agendar"], [1, "Bloquear agendamento"]], aparUni.bloquearForaExpediente ? 1 : 0, "data-bloq")}</div></div>
       </div>
       <div id="ea_msg" class="msg"></div>
-      <div class="acoes"><button class="sec" id="ea_padrao">Restaurar padrão</button><button id="ea_ok">Salvar</button></div>`;
+      <div class="acoes acoes-escala"><button class="sec" id="ea_padrao">Restaurar padrão</button><button id="ea_ok">Salvar</button></div>`;
     const ler = () => {
       $("cfg_corpo").querySelectorAll("[data-d]").forEach(c => e.dias[+c.dataset.d][+c.dataset.t] = c.checked ? 1 : 0);
       $("cfg_corpo").querySelectorAll("[data-ti]").forEach(c => e.turnos[+c.dataset.ti].ini = c.value);
