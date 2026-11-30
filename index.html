@@ -190,7 +190,7 @@
   .tab-turnos td{padding:8px;border-top:1px solid var(--borda);text-align:center}
   .tab-turnos input[type=checkbox]{width:18px;height:18px;margin:0;vertical-align:middle;accent-color:var(--azul)}
   .turno-hr{display:grid;grid-template-columns:70px 130px 22px 130px;align-items:center;gap:8px;padding:6px 0;font-size:14px;color:var(--suave)}
-  .turno-hr input{margin:0;height:38px}
+  .turno-hr input{margin:0;height:38px;text-align:center;letter-spacing:.05em;font-variant-numeric:tabular-nums}
   .ag-pend{display:flex;align-items:center;gap:10px;background:var(--pessego);color:var(--texto);border-radius:12px;padding:8px 10px 8px 14px;margin-bottom:10px;font-size:14px}
   .ag-pend b{color:var(--terracota)}
   .ag-pend button{margin-left:auto}
@@ -981,7 +981,7 @@
       font-weight:600;
       color:var(--texto);
     }
-    .turno-hr input{height:44px;font-size:16px}
+    .turno-hr input{height:44px;font-size:16px;text-align:center;letter-spacing:.05em}
 
     /* Preview de foto/logo */
     .foto-prev{width:72px;height:72px;font-size:24px}
@@ -5258,7 +5258,7 @@
         <table class="tab-turnos"><tr><th>Dia</th>${TURNOS.map(t => `<th>${t}</th>`).join("")}</tr>
           ${ordem.map(d => `<tr><td>${DIAS_NOME[d]}</td>${TURNOS.map((_, i) => `<td><input type="checkbox" data-d="${d}" data-t="${i}" ${e.dias[d][i] ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</table>
         <label style="margin-top:16px">Horário de cada turno</label>
-        ${TURNOS.map((t, i) => `<div class="turno-hr"><span>${t}</span><input type="time" data-ti="${i}" value="${e.turnos[i].ini}"><span style="text-align:center">às</span><input type="time" data-tf="${i}" value="${e.turnos[i].fim}"></div>`).join("")}
+        ${TURNOS.map((t, i) => `<div class="turno-hr"><span>${t}</span><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" data-ti="${i}" value="${e.turnos[i].ini}"><span style="text-align:center">às</span><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" data-tf="${i}" value="${e.turnos[i].fim}"></div>`).join("")}
       </div>
       <div class="bloco">
         <div class="cfg-linha"><span>Semana começa</span><div>${opcoes([[0, "Domingo"], [1, "Segunda"]], primeiroDia(), "data-ini")}</div></div>
@@ -5267,6 +5267,23 @@
       </div>
       <div id="ea_msg" class="msg"></div>
       <div class="acoes acoes-escala"><button class="sec" id="ea_padrao">Restaurar padrão</button><button id="ea_ok">Salvar</button></div>`;
+    // Máscara de digitação HH:MM nos campos de texto de horário
+    const aplicarMascaraHora = inp => {
+      inp.addEventListener("input", ev => {
+        let v = inp.value.replace(/\D/g, "").slice(0, 4);
+        if (v.length >= 3) v = v.slice(0,2) + ":" + v.slice(2);
+        inp.value = v;
+      });
+      inp.addEventListener("blur", () => {
+        const m = inp.value.match(/^(\d{1,2}):(\d{2})$/);
+        if (m) {
+          const h = Math.min(23, +m[1]), mn = Math.min(59, +m[2]);
+          inp.value = String(h).padStart(2,"0") + ":" + String(mn).padStart(2,"0");
+        }
+      });
+    };
+    $("cfg_corpo").querySelectorAll("[data-ti],[data-tf]").forEach(aplicarMascaraHora);
+
     const ler = () => {
       $("cfg_corpo").querySelectorAll("[data-d]").forEach(c => e.dias[+c.dataset.d][+c.dataset.t] = c.checked ? 1 : 0);
       $("cfg_corpo").querySelectorAll("[data-ti]").forEach(c => e.turnos[+c.dataset.ti].ini = c.value);
