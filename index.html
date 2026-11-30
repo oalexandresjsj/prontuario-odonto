@@ -830,6 +830,107 @@
       border-radius:12px;padding:0 10px;box-shadow:none}
     #gradeAgenda .cag.longo small{font-size:12px}
   }
+
+  /* ---------- CONFIGURAÇÕES – CELULAR (até 700px) ---------- */
+  @media (max-width:700px){
+    /* Abas de navegação: scroll horizontal, botões maiores para toque */
+    .cfg-abas{
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      gap:0;
+      border-bottom:1px solid var(--borda);
+      margin-bottom:14px;
+      padding-bottom:0;
+    }
+    .cfg-abas::-webkit-scrollbar{display:none}
+    .cfg-abas button{
+      flex:0 0 auto;
+      white-space:nowrap;
+      font-size:13px;
+      padding:12px 16px;
+      border-radius:0;
+      min-height:46px;
+    }
+
+    /* Cada linha de configuração: label em cima, controles embaixo */
+    .cfg-linha{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:8px;
+      padding:14px 0;
+    }
+    .cfg-linha>span{
+      width:auto;
+      font-size:12px;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      color:var(--suave);
+    }
+    .cfg-linha>div{
+      width:100%;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    /* Botões de opção (Claro/Escuro/Paleta/etc.): maiores e mais espaçados */
+    .opc{
+      padding:10px 16px;
+      font-size:13px;
+      border-radius:12px;
+    }
+    .opc-fonte{
+      min-width:0;
+      flex:1 1 calc(50% - 4px);
+      font-size:14px;
+      text-align:center;
+    }
+
+    /* Inputs e selects dentro de cfg: largura total */
+    .cfg-linha input[type=text],
+    .cfg-linha input[type=number],
+    .cfg-linha input[type=time],
+    .cfg-linha select{
+      flex:1 1 100%;
+      font-size:16px; /* evita zoom automático no iOS */
+      min-height:44px;
+    }
+
+    /* Tabela de turnos: scroll horizontal para não esmagar */
+    .tab-turnos{font-size:13px}
+    .tab-turnos th,.tab-turnos td{padding:10px 6px}
+    .tab-turnos input[type=checkbox]{width:22px;height:22px}
+
+    /* Linha de horário do turno: empilha em 2 colunas */
+    .turno-hr{
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:auto auto;
+      gap:6px 10px;
+    }
+    .turno-hr>span:first-child{
+      grid-column:1/-1;
+      font-size:13px;
+      font-weight:600;
+      color:var(--texto);
+    }
+    .turno-hr input{height:44px;font-size:16px}
+
+    /* Preview de foto/logo */
+    .foto-prev{width:72px;height:72px;font-size:24px}
+    .logo-prev{width:72px;height:72px}
+
+    /* Grade de fotos: 2 colunas no celular */
+    .fotos-grade{grid-template-columns:repeat(2,1fr);gap:10px}
+
+    /* Bloco geral */
+    .cfg-sec{max-width:100%}
+    .bloco{padding:0}
+
+    /* Botões de ação (Salvar, Cancelar) */
+    .acoes{flex-wrap:wrap;gap:10px}
+    .acoes button{flex:1 1 auto;min-height:44px;font-size:15px}
+  }
 </style>
 </head>
 <body>
