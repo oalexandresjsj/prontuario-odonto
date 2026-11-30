@@ -545,7 +545,7 @@
   .alerta .rot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none;padding-top:3px}
   .alerta .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{background:#fff;border-radius:20px;padding:4px 11px;font-size:14px;border:1px solid currentColor}
-  .pr-caixas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+  .pr-caixas{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
   .pr-caixas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
     background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:14px;padding:18px 8px;min-height:96px;
     font-size:14px;font-weight:600;text-align:center;line-height:1.2}
@@ -1074,8 +1074,9 @@
     .fr-topo .quem b{font-size:16px}
     .fr-topo .quem span{font-size:12px}
 
-    /* ----- Caixinhas do prontuário: 3 por linha ----- */
-    .pr-caixas{gap:8px;margin:12px 0 4px}
+    /* ----- Caixinhas do prontuário: 3 por linha (só no celular) ----- */
+    .pr-caixas{display:grid;gap:8px;margin:12px 0 4px}
+    .pr-abas{display:none}
     .pr-caixas button{padding:14px 4px;min-height:84px;font-size:12px;gap:6px;border-radius:12px}
     .pr-caixas .ic{font-size:21px}
 
@@ -3175,8 +3176,10 @@
   ];
   async function abrirProntuario(id, aba){
     if (id !== prontuarioId) subPilhaPront = [];          // ficha de outro paciente: recomeça o histórico das abas
-    if (aba) prontuarioAba = aba; else if (id !== prontuarioId) prontuarioAba = "menu";
-    if (prontuarioAba !== "menu" && !ABAS_PRONT.find(x => x[0] === prontuarioAba)?.[2]()) prontuarioAba = "menu";
+    const abaInicial = () => ehCelular() ? "menu" : "geral";
+    if (aba) prontuarioAba = aba; else if (id !== prontuarioId) prontuarioAba = abaInicial();
+    if (prontuarioAba === "menu" && !ehCelular()) prontuarioAba = "geral";   // no computador as abas ficam lado a lado
+    if (prontuarioAba !== "menu" && !ABAS_PRONT.find(x => x[0] === prontuarioAba)?.[2]()) prontuarioAba = abaInicial();
     prontuarioId = id;
     await financasPronto;
     secaoCid("secProntuario");
@@ -3210,6 +3213,7 @@
           ${htmlPagamentoPaciente(c)}</div>
       </div>
       <div id="pr_alertas" class="${prontuarioAba === "menu" || prontuarioAba === "geral" ? "" : "oculto"}">${alertaAlergia}${alertaAtencao}</div>
+      <nav class="pr-abas">${abas.map(([k, t]) => `<button data-pra="${k}" class="${k === prontuarioAba ? "on" : ""}">${t}</button>`).join("")}</nav>
       <div id="pr_menu" class="pr-caixas ${prontuarioAba === "menu" ? "" : "oculto"}">${abas.map(([k, t, , ic]) => `<button data-pra="${k}"><span class="ic">${ic}</span><span class="rot">${t}</span></button>`).join("")}</div>
       <div id="pr_corpo" class="${prontuarioAba === "menu" ? "oculto" : ""}"><div class="vazio">Carregando...</div></div>`;
     $("secProntuario").querySelectorAll("[data-pra]").forEach(b => b.onclick = () => {
@@ -3221,6 +3225,12 @@
     if (prontuarioAba === "menu"){ window.scrollTo(0, 0); return; }
     await ({ geral: prGeral, odonto: prOdonto, atend: prAtendimentos, docs: prDocumentos, fotos: prFotos, orc: prOrcamentos, pag: prPagamentos, ag: prAgendamentos, exames: prExames })[prontuarioAba]?.(c, saude);
   }
+  // girou o celular / redimensionou a janela: troca entre caixinhas e abas lado a lado
+  matchMedia("(max-width:700px)").addEventListener?.("change", () => {
+    if (!prontuarioId || $("secProntuario").classList.contains("oculto")) return;
+    if (!ehCelular() && prontuarioAba === "menu") abrirProntuario(prontuarioId, "geral");
+    else abrirProntuario(prontuarioId, prontuarioAba);
+  });
   const prCorpo = html => { const el = $("pr_corpo"); if (el) el.innerHTML = html; return el; };
   const nomeColega = pid => colegas.find(x => x.id === pid)?.nome || "";
 
@@ -3311,7 +3321,7 @@
       : [d.dados?.destino, d.dados?.prioridade].filter(Boolean).join(" · ");
     const lista = [...rx.data.map(r => ({ k: "rx", d: r, t: r.criado_em, tit: "Receita", sub: r.itens.map(i => i.nome).join(" · ") })),
                    ...dc.data.map(d => ({ k: "doc", d, t: d.criado_em, tit: d.tipo, sub: resumo(d) }))].sort((x, y) => y.t.localeCompare(x.t));
-    const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+    const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin:14px 0">
         <button id="btn_add_doc">+ Adicionar documento</button></div>
       <div class="bloco">${lista.length ? lista.map((x, i) => `<div class="linha doc-linha" data-pdoc="${i}" style="cursor:pointer"><div class="grow"><b>${esc(x.tit)}</b>
         <small>${new Date(x.t).toLocaleDateString("pt-BR")}${nomeColega(x.d.profissional_id) ? " · " + esc(nomeColega(x.d.profissional_id)) : ""}${x.sub ? " · " + esc(x.sub) : ""}</small></div>
@@ -3331,8 +3341,9 @@
       if (x.k !== "doc") return;
       if (!confirm("Remover este documento? A ação não pode ser desfeita.")) return;
       b.disabled = true;
-      const { error } = await sb.from("documentos_clinicos").delete().eq("id", x.d.id);
+      const { data: apagados, error } = await sb.from("documentos_clinicos").delete().eq("id", x.d.id).select("id");
       if (error){ b.disabled = false; return aviso("Erro ao remover: " + error.message); }
+      if (!apagados || !apagados.length){ b.disabled = false; return aviso("Não foi possível remover: sem permissão. Rode o modulo24_apagar_documentos.sql no Supabase."); }
       if (prontuarioId === c.id && prontuarioAba === "docs") prDocumentos(c);
     });
     $("btn_add_doc")?.addEventListener("click", () => adicionarDocumentoAvulso(c));
@@ -3511,7 +3522,7 @@
       .order("realizada_em", { ascending: false }).limit(100);
     if (prontuarioId !== c.id) return;
     if (error) return prCorpo(`<div class="vazio">Erro: ${esc(error.message)}</div>`);
-    const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+    const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin:14px 0">
         <button id="btn_add_ex">+ Adicionar exame</button></div>
       <div class="bloco">${data.length ? data.map((x, i) => `<div class="linha ex-linha" data-ex="${i}" style="cursor:pointer">
           <div class="grow">
@@ -3534,8 +3545,9 @@
       const x = data[+b.dataset.rem];
       if (!confirm("Remover este exame? A ação não pode ser desfeita.")) return;
       b.disabled = true;
-      const { error: er } = await sb.from("exames_clinicos").delete().eq("id", x.id);
+      const { data: apagados, error: er } = await sb.from("exames_clinicos").delete().eq("id", x.id).select("id");
       if (er){ b.disabled = false; return aviso("Erro ao remover: " + er.message); }
+      if (!apagados || !apagados.length){ b.disabled = false; return aviso("Não foi possível remover: sem permissão. Rode o modulo24_apagar_documentos.sql no Supabase."); }
       if (prontuarioId === c.id && prontuarioAba === "exames") prExames(c);
     });
     $("btn_add_ex")?.addEventListener("click", () => adicionarExameAvulso(c));
