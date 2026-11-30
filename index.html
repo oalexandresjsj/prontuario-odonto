@@ -931,6 +931,161 @@
     .acoes{flex-wrap:wrap;gap:10px}
     .acoes button{flex:1 1 auto;min-height:44px;font-size:15px}
   }
+
+  /* ============================================================
+     MOBILE GLOBAL (até 700px) — Prontuário, Odontograma, Plano
+     ============================================================ */
+  @media (max-width:700px){
+
+    /* ----- Cabeçalho geral das seções ----- */
+    .barra{flex-wrap:wrap;gap:6px}
+    .barra h2{font-size:20px}
+    .barra button{font-size:13px;padding:7px 12px;min-height:40px}
+
+    /* ----- Card do paciente (.fr-topo) ----- */
+    .fr-topo{padding:12px;gap:10px}
+    .fr-topo .avatar{width:44px;height:44px;font-size:16px;flex:none}
+    .fr-topo .quem b{font-size:16px}
+    .fr-topo .quem span{font-size:12px}
+
+    /* ----- Abas do prontuário (.pr-abas) ----- */
+    .pr-abas{margin:10px 0 8px;gap:0}
+    .pr-abas button{font-size:13px;padding:10px 12px}
+
+    /* ----- Odontograma: controles centralizados ----- */
+    .odo-topo{
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    /* segmentado Permanente/Mista/Decídua */
+    .seg button{font-size:12px;padding:7px 12px;min-height:40px}
+    /* botão + Procedimento */
+    .odo-topo .sec.mini{font-size:12px;padding:7px 12px;min-height:40px}
+    /* checkboxes Prótese / Aparelho / Contenção */
+    .odo-topo .chk{font-size:13px}
+    /* segundo odo-topo (próteses/aparelho) */
+    div.odo-topo[style*="gap:16px"]{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:12px 20px;
+      padding:6px 0;
+    }
+
+    /* ----- Linhas do plano de tratamento ----- */
+    /* Cada .linha dentro de .proc-lista vira bloco vertical */
+    .proc-lista .linha{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:6px;
+      padding:10px 0;
+    }
+    .proc-lista .linha .grow{width:100%}
+    .proc-lista .linha .grow b{font-size:14px;line-height:1.3;word-break:break-word}
+    .proc-lista .linha .grow small{font-size:12px;line-height:1.4;white-space:normal}
+    /* preço, pagador, etapa e status ficam numa faixa horizontal */
+    .proc-lista .linha .preco-proc,
+    .proc-lista .linha .pag-chip,
+    .proc-lista .linha .sel-pag,
+    .proc-lista .linha .tag-proc,
+    .proc-lista .linha .orc-st,
+    .proc-lista .linha button.mini,
+    .proc-lista .linha button.x{
+      flex:none;
+    }
+    /* agrupa controles em row com wrap */
+    .proc-lista .linha::after{
+      content:none; /* limpa pseudo-elemento se houver */
+    }
+    /* cria faixa de controles abaixo do nome */
+    .proc-lista .linha>:not(.grow){
+      order:2;
+    }
+    .proc-lista .linha>.grow{
+      order:1;
+    }
+    /* select de etapa: largura automática */
+    .proc-lista .linha .sel-pag{
+      font-size:13px;
+      padding:5px 8px;
+      max-width:100%;
+      width:auto;
+    }
+    .proc-lista .linha .tag-proc{
+      font-size:12px;
+      padding:3px 10px;
+    }
+
+    /* ----- Totais do plano ----- */
+    .totais-plano{flex-direction:column;gap:8px;padding:10px}
+    .totais-plano .principal b{font-size:18px}
+
+    /* ----- Título do plano: sticky no topo ----- */
+    .odo-tit{
+      position:sticky;
+      top:0;
+      z-index:4;
+      background:var(--fundo);
+      padding:8px 0 6px;
+      margin:0 0 2px;
+    }
+
+    /* ----- Bloco genérico (.bloco) no prontuário ----- */
+    .bloco{padding:10px 12px}
+    .fr-grade{grid-template-columns:1fr;gap:10px}
+
+    /* ----- Vitais: 2 colunas no mobile ----- */
+    .vitais{grid-template-columns:1fr 1fr;gap:6px}
+    .vitais b{font-size:15px}
+
+    /* ----- KPIs do painel ----- */
+    .kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .kpi b{font-size:22px}
+    .kpi span{font-size:11px}
+
+    /* ----- Fila de espera ----- */
+    .resumo div{padding:6px 10px;font-size:12px}
+    .resumo b{font-size:16px}
+
+    /* ----- Alertas do paciente ----- */
+    .alerta{padding:10px 12px;gap:8px}
+    .alerta .chips{gap:5px}
+    .chip{font-size:13px;padding:3px 9px}
+
+    /* ----- Pr-dado (campos do prontuário) ----- */
+    .pr-dado b{font-size:13px}
+    .pr-dado span{font-size:11px}
+
+    /* ----- Linha genérica (.linha fora do proc-lista) ----- */
+    main .linha:not(.proc-lista .linha){font-size:13px}
+    main .linha:not(.proc-lista .linha) b{font-size:13px}
+
+    /* ----- Rodapé sticky do orçamento ----- */
+    .oc-rodape{flex-wrap:wrap;gap:8px;padding:10px 0}
+    .oc-total b{font-size:18px}
+    .oc-bts{flex-wrap:wrap;gap:6px}
+    .oc-bts button{flex:1 1 auto;min-height:44px;font-size:14px}
+
+    /* ----- Campos do orçamento ----- */
+    .oc-campos{grid-template-columns:1fr;gap:10px}
+    .oc-item{padding:8px 10px;gap:8px}
+    .oc-nome{font-size:13px}
+    .oc-val{width:90px;font-size:13px}
+    .oc-fixo{width:90px;font-size:13px}
+
+    /* ----- Dente grande (detalhe ao clicar) ----- */
+    .dg-campos3{grid-template-columns:1fr 1fr;gap:8px}
+    .dg-chips{grid-template-columns:repeat(3,1fr)}
+
+    /* ----- Modal no mobile: ocupa quase tela cheia ----- */
+    .fundo-modal{padding:20px 10px}
+    .modal{border-radius:12px;padding:16px 14px}
+
+    /* ----- Agenda: botões de ação ----- */
+    .ag-acoes .linha2{grid-auto-flow:row;grid-auto-columns:1fr}
+
+  }
 </style>
 </head>
 <body>
