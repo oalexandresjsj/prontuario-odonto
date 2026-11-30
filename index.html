@@ -530,6 +530,28 @@
   .opcoes-risco label:has(input:checked){border-color:var(--r);background:color-mix(in srgb,var(--r) 10%,#fff)}
   .grade.g3{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
   .imc{font-size:13px;color:var(--suave);margin-top:8px}
+  .imp-sub{margin-bottom:12px}
+  .imp-drop{border:2px dashed var(--borda);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--fundo);color:var(--suave);display:flex;flex-direction:column;gap:4px;outline:none}
+  .imp-drop b{color:var(--texto);font-size:15px}
+  .imp-drop span{font-size:13px}
+  .imp-drop:hover,.imp-drop:focus-visible,.imp-drop.on{border-color:var(--azul);background:var(--cartao)}
+  .imp-nome{font-size:13px;color:var(--suave);min-height:16px;margin-top:8px}
+  .imp-tab-wrap{overflow-x:auto;margin-top:12px}
+  .imp-tab{width:100%;border-collapse:collapse;font-size:13px}
+  .imp-tab th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);padding:8px 6px;white-space:nowrap;border-bottom:1px solid var(--borda)}
+  .imp-tab td{padding:4px;border-bottom:1px solid var(--borda);vertical-align:middle}
+  .imp-tab input{margin:0;height:34px;padding:0 8px;font-size:13px;min-width:0;width:100%}
+  .imp-tab td:nth-child(1) input{width:136px}
+  .imp-tab td:nth-child(2) input{width:76px}
+  .imp-tab tr.imp-erro input{border-color:#DC2626}
+  .imp-st{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .imp-ok{background:#E7F5EE;color:#1E7A4C}
+  .imp-novo{background:#EAF0FB;color:#3a6ea5}
+  .imp-rev{background:#FDF0E1;color:#B45309}
+  .imp-x{border:0;background:none;color:var(--suave);font-size:20px;line-height:1;padding:0 6px;cursor:pointer;width:auto;height:auto;margin:0}
+  .imp-txt{margin-top:12px;font-size:13px;color:var(--suave)}
+  .imp-txt summary{cursor:pointer;padding:6px 0}
+  .imp-txt textarea{margin-top:6px;font-size:13px;height:auto}
   .modal.largo-m{max-width:640px}
 
   /* ---------- FOLHA DE ROSTO ---------- */
@@ -1492,6 +1514,7 @@
           <div id="buscaAgRes" class="ag-res oculto"></div>
         </div>
         <select id="profAgenda" class="ag-prof" onchange="carregarAgenda()"></select>
+        <button class="sec" onclick="abrirImportarAgenda()" title="Importar a agenda de um PDF"><svg viewBox="0 0 24 24" style="width:16px;height:16px;margin-right:6px;vertical-align:-3px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>Importar PDF</button>
         <span class="ag-esp" style="flex:1"></span>
         <button class="sec icone" onclick="exportarAgenda()" title="Exportar a semana (planilha)"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button>
         <button class="sec icone" onclick="imprimirAgenda()" title="Imprimir a semana"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg></button>
@@ -2667,6 +2690,207 @@
   const linhasSemana = () => [...agendaDoDia].filter(a => a.status !== "Cancelado")
     .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
   const profAgendaNome = () => colegas.find(c => c.id === $("profAgenda").value)?.nome || "";
+  // ================= IMPORTAR AGENDA (PDF) =================
+  let impLinhas = [], impCids = [], impPasteOn = false;
+  const impNorm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+  // data aceita 2026-12-03, 03/12/2026, 03/12/26 ou 03/12 (ano atual)
+  function impDataIso(txt){
+    const t = String(txt ?? "").trim(); let y, mo, d, m;
+    if ((m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/))){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))){
+      d = +m[1]; mo = +m[2]; y = m[3] ? +m[3] : +hojeISO().slice(0, 4); if (y < 100) y += 2000;
+    } else return "";
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return "";
+    return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+
+  // horário aceita 8:30, 08h30 ou 0830
+  function impHora(txt){
+    const m = String(txt ?? "").trim().match(/^([01]?\d|2[0-3])\s*[:h]?\s*([0-5]\d)$/i);
+    return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+  }
+
+  const IMP_DATA = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/;
+  const IMP_HORA = /\b([01]?\d|2[0-3])[:h]([0-5]\d)\b/;
+  const IMP_TEL = /\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/;
+  const IMP_PROC = /consulta|retorno|urg[eê]ncia|procedimento|avalia[cç][aã]o|limpeza|restaura|canal|extra[cç][aã]o|pr[oó]tese|cirurgia/i;
+
+  // cada linha com data ou horário vira uma consulta: data, hora, paciente, telefone, procedimento e observação
+  function impParseTexto(texto){
+    const linhas = [];
+    for (const bruta of String(texto ?? "").split(/\r?\n/)){
+      let resto = bruta.trim();
+      const d = resto.match(IMP_DATA), h = resto.match(IMP_HORA), t = resto.match(IMP_TEL);
+      if (!h) continue;   // sem horário: cabeçalho, título ou texto solto
+      if (d) resto = resto.replace(d[0], " ");
+      if (h) resto = resto.replace(h[0], " ");
+      if (t) resto = resto.replace(t[0], " ");
+      const partes = resto.split(/\s{2,}|\s[-–|•;]\s|\|/).map(s => s.replace(/\s+/g, " ").replace(/^[-–|•;:\s]+|[-–|•;:\s]+$/g, "")).filter(Boolean);
+      const iN = partes.findIndex(s => /[A-Za-zÀ-ÿ]{2,}/.test(s));
+      const nome = iN >= 0 ? partes.splice(iN, 1)[0] : "";
+      const iP = partes.findIndex(s => IMP_PROC.test(s));
+      const proc = iP >= 0 ? partes.splice(iP, 1)[0] : "";
+      linhas.push({ data: d ? impDataIso(d[0]) : "", hora: h ? impHora(h[1] + ":" + h[2]) : "", nome,
+        tel: t ? t[0].trim() : "", proc, obs: partes.join(" · ") });
+    }
+    return linhas.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+  }
+
+  // confere o paciente na lista já carregada (sem nova leitura do banco)
+  function impCadastro(r){
+    const k = impNorm(r.nome);
+    if (!k) return { st: "rev", txt: "Sem nome", id: null };
+    const achou = impCids.find(c => impNorm(c.nome) === k || (c.nome_social && impNorm(c.nome_social) === k));
+    return achou ? { st: "ok", txt: "Encontrado", id: achou.id } : { st: "novo", txt: "Novo cadastro", id: null };
+  }
+
+  // procedimento vira um dos tipos da agenda; se não bater, vai para a observação
+  const impTipo = proc => { const p = impNorm(proc); return [...TIPOS].sort((a, b) => b.length - a.length).find(t => p && p.includes(impNorm(t))) || "Consulta"; };
+
+  // lê o texto do PDF mantendo as linhas e as colunas (espaço duplo = mudança de coluna)
+  async function impTextoPdf(arq){
+    const lib = await carregarPdfJs();
+    const pdf = await lib.getDocument({ data: await arq.arrayBuffer() }).promise;
+    const linhas = [];
+    for (let p = 1; p <= Math.min(pdf.numPages, 30); p++){
+      const itens = (await (await pdf.getPage(p)).getTextContent()).items.filter(i => i.str && i.str.trim());
+      const porY = new Map();
+      for (const it of itens){ const y = Math.round(it.transform[5]); if (!porY.has(y)) porY.set(y, []); porY.get(y).push(it); }
+      for (const y of [...porY.keys()].sort((a, b) => b - a)){
+        let s = "", fim = null;
+        for (const it of porY.get(y).sort((a, b) => a.transform[4] - b.transform[4])){
+          if (fim !== null) s += (it.transform[4] - fim) > 12 ? "  " : " ";
+          s += it.str.trim(); fim = it.transform[4] + it.width;
+        }
+        linhas.push(s);
+      }
+    }
+    return linhas.join("\n").trim();
+  }
+
+  function impDesenhar(){
+    $("impCorpo").innerHTML = impLinhas.map((r, i) => {
+      const c = impCadastro(r);
+      return `<tr class="${r.erro ? "imp-erro" : ""}">
+        <td><input type="date" data-i="${i}" data-k="data" value="${esc(r.data)}"></td>
+        <td><input data-i="${i}" data-k="hora" value="${esc(r.hora)}" placeholder="00:00" maxlength="5" inputmode="numeric"></td>
+        <td><input data-i="${i}" data-k="nome" value="${esc(r.nome)}" placeholder="Nome do paciente"></td>
+        <td><input data-i="${i}" data-k="tel" value="${esc(r.tel)}"></td>
+        <td><input data-i="${i}" data-k="proc" value="${esc(r.proc)}"></td>
+        <td><input data-i="${i}" data-k="obs" value="${esc(r.obs)}"></td>
+        <td><span class="imp-st imp-${c.st}">${c.txt}</span></td>
+        <td><button type="button" class="imp-x" data-i="${i}" title="Remover linha">×</button></td></tr>`;
+    }).join("") || `<tr><td colspan="8" class="nada">Nenhuma consulta ainda. Envie o PDF ou adicione uma linha.</td></tr>`;
+  }
+
+  async function impLerArquivo(arq){
+    const m = t => { $("impMsg").className = "msg erro"; $("impMsg").textContent = t; };
+    if (!arq) return;
+    if (!/pdf$/i.test(arq.type || "") && !/\.pdf$/i.test(arq.name || "")) return m("Escolha um arquivo PDF.");
+    if (arq.size > 8 * 1024 * 1024) return m("PDF muito grande (limite de 8 MB).");
+    $("impMsg").textContent = ""; $("impNome").textContent = "Lendo " + arq.name + "...";
+    const texto = await impTextoPdf(arq).catch(() => "");
+    if (!texto){ $("impNome").textContent = ""; return m("Não consegui ler texto deste PDF. Se for uma imagem digitalizada, cole o texto no campo abaixo."); }
+    $("impNome").innerHTML = `${esc(arq.name)} · <a href="#" id="impRem" style="color:var(--erro)">limpar</a>`;
+    $("impTxt").value = texto; $("impTxtBox").open = true;
+    impLinhas = impParseTexto(texto); impDesenhar();
+    if (!impLinhas.length) m("Não encontrei consultas com data ou horário. Confira o texto ou ajuste na tabela.");
+    $("impRem").onclick = ev => { ev.preventDefault(); impLinhas = []; $("impTxt").value = ""; $("impNome").textContent = ""; impDesenhar(); };
+  }
+
+  async function impImportar(){
+    const m = t => { $("impMsg").className = "msg erro"; $("impMsg").textContent = t; };
+    const linhas = impLinhas.filter(r => r.data || r.hora || r.nome || r.tel || r.proc || r.obs);
+    if (!linhas.length) return m("Não há consultas para importar.");
+    const profId = $("profAgenda").value;
+    if (!profId) return m("Escolha o profissional na agenda antes de importar.");
+    let erros = 0;
+    linhas.forEach(r => { r.erro = !impDataIso(r.data) || !impHora(r.hora) || !r.nome.trim(); if (r.erro) erros++; });
+    if (erros){ impDesenhar(); return m(`${erros} linha(s) sem data, horário ou paciente válidos. Corrija as linhas em vermelho.`); }
+    const bate = linhas.filter(r => conflito(impDataIso(r.data), impHora(r.hora), 30));
+    if (bate.length && !confirm(`${bate.length} horário(s) batem com consultas já marcadas. Importar mesmo assim?`)) return;
+
+    $("impOk").disabled = true; $("impMsg").className = "msg"; $("impMsg").textContent = "Importando...";
+    try {
+      const mapa = new Map();
+      linhas.forEach(r => { const c = impCadastro(r); if (c.id) mapa.set(impNorm(r.nome), c.id); });
+      const novos = new Map();
+      linhas.forEach(r => { const k = impNorm(r.nome); if (!mapa.has(k) && !novos.has(k)) novos.set(k, { nome: r.nome.trim(), telefone: r.tel.trim() || null }); });
+      if (novos.size){
+        const { data, error } = await sb.from("cidadaos").insert([...novos.values()].map(n => ({ unidade_id: unidade.id, nome: n.nome, telefone: n.telefone, ativo: true }))).select("id, nome");
+        if (error) throw new Error("Erro ao criar o cadastro dos novos pacientes: " + error.message);
+        (data || []).forEach(c => mapa.set(impNorm(c.nome), c.id));
+      }
+      const agenda = linhas.map(r => {
+        const extra = impNorm(r.proc) && !TIPOS.some(t => impNorm(r.proc).includes(impNorm(t))) ? r.proc : "";
+        return { unidade_id: unidade.id, profissional_id: profId, cidadao_id: mapa.get(impNorm(r.nome)),
+          data: impDataIso(r.data), hora: impHora(r.hora), duracao_min: 30, tipo: impTipo(r.proc),
+          observacao: [extra, r.obs].filter(Boolean).join(" · ") || null, status: "Agendado" };
+      });
+      const { error } = await sb.from("agendamentos").insert(agenda);
+      if (error) throw new Error("Erro ao gravar as consultas: " + error.message);
+      fecharModal();
+      $("diaAgenda").value = agenda.map(a => a.data).sort()[0];
+      aviso(`${agenda.length} consulta(s) importada(s).`);
+      carregarAgenda();
+    } catch (e){ $("impOk").disabled = false; m(e.message || "Erro ao importar."); }
+  }
+
+  async function abrirImportarAgenda(){
+    impLinhas = []; impCids = [];
+    abrirModal(`<h3>Importar agenda (PDF)</h3>
+      <div class="sub imp-sub">Envie o PDF gerado no sistema de agenda do consultório. O app lê os atendimentos e mostra uma prévia para você conferir e corrigir antes de importar.</div>
+      <div id="impDrop" class="imp-drop" tabindex="0">
+        <b>Arraste o PDF para cá</b>
+        <span>ou toque para escolher o arquivo (também dá para colar com Ctrl+V)</span>
+      </div>
+      <input type="file" id="impArq" accept="application/pdf" style="display:none">
+      <div id="impNome" class="imp-nome"></div>
+      <div class="imp-tab-wrap"><table class="imp-tab">
+        <thead><tr><th>Data</th><th>Hora</th><th>Paciente</th><th>Telefone</th><th>Procedimento</th><th>Observações</th><th>Cadastro</th><th></th></tr></thead>
+        <tbody id="impCorpo"></tbody></table></div>
+      <button type="button" class="sec mini" id="impAdd" style="margin-top:10px">+ Adicionar linha</button>
+      <details id="impTxtBox" class="imp-txt"><summary>Texto lido do PDF (ou cole aqui o texto da agenda)</summary>
+        <textarea id="impTxt" rows="6" placeholder="Uma consulta por linha: data, hora, paciente..."></textarea></details>
+      <div id="impMsg" class="msg"></div>
+      <div class="acoes"><button class="sec" onclick="fecharModal()">Cancelar</button><button id="impOk">Importar</button></div>`, true);
+
+    impDesenhar();
+    const dz = $("impDrop");
+    dz.onclick = () => $("impArq").click();
+    dz.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("impArq").click(); } };
+    dz.ondragover = e => { e.preventDefault(); dz.classList.add("on"); };
+    dz.ondragleave = () => dz.classList.remove("on");
+    dz.ondrop = e => { e.preventDefault(); dz.classList.remove("on"); impLerArquivo(e.dataTransfer.files[0]); };
+    $("impArq").onchange = e => { impLerArquivo(e.target.files[0]); e.target.value = ""; };
+    $("impAdd").onclick = () => { impLinhas.push({ data: "", hora: "", nome: "", tel: "", proc: "", obs: "" }); impDesenhar(); };
+    $("impTxt").onchange = () => { impLinhas = impParseTexto($("impTxt").value); impDesenhar(); };
+    $("impCorpo").oninput = e => {
+      const i = e.target.dataset.i; if (i === undefined) return;
+      const r = impLinhas[+i]; r[e.target.dataset.k] = e.target.value; r.erro = false;
+      const c = impCadastro(r), st = e.target.closest("tr").querySelector(".imp-st");
+      st.className = `imp-st imp-${c.st}`; st.textContent = c.txt;
+    };
+    $("impCorpo").onclick = e => { const b = e.target.closest(".imp-x"); if (!b) return; impLinhas.splice(+b.dataset.i, 1); impDesenhar(); };
+    $("impOk").onclick = impImportar;
+    if (!impPasteOn){
+      impPasteOn = true;
+      document.addEventListener("paste", e => {
+        if (!$("impDrop")) return;
+        const f = [...(e.clipboardData?.files || [])].find(x => /pdf$/i.test(x.type) || /\.pdf$/i.test(x.name));
+        if (f){ e.preventDefault(); impLerArquivo(f); }
+      });
+    }
+
+    // lista de pacientes da unidade: só id, nome e nome social
+    const { data, error } = await sb.from("cidadaos").select("id, nome, nome_social").eq("unidade_id", unidade.id).eq("ativo", true).limit(10000);
+    if (error){ $("impMsg").className = "msg erro"; return $("impMsg").textContent = "Não consegui carregar os pacientes: " + error.message; }
+    impCids = data || [];
+    impDesenhar();
+  }
+
   function exportarAgenda(){
     const cel = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const linhas = [["Dia","Data","Hora","Duração (min)","Paciente","Telefone","Tipo","Situação","Observação"].map(cel).join(";"),
