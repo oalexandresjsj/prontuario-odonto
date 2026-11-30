@@ -2450,10 +2450,177 @@
       : [d.dados?.destino, d.dados?.prioridade].filter(Boolean).join(" · ");
     const lista = [...rx.data.map(r => ({ k: "rx", d: r, t: r.criado_em, tit: "Receita", sub: r.itens.map(i => i.nome).join(" · ") })),
                    ...dc.data.map(d => ({ k: "doc", d, t: d.criado_em, tit: d.tipo, sub: resumo(d) }))].sort((x, y) => y.t.localeCompare(x.t));
-    const el = prCorpo(`<div class="bloco">${lista.length ? lista.map((x, i) => `<div class="linha"><div class="grow"><b>${esc(x.tit)}</b>
+    const el = prCorpo(`<div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button id="btn_add_doc">+ Adicionar documento</button></div>
+      <div class="bloco">${lista.length ? lista.map((x, i) => `<div class="linha"><div class="grow"><b>${esc(x.tit)}</b>
         <small>${new Date(x.t).toLocaleDateString("pt-BR")}${nomeColega(x.d.profissional_id) ? " · " + esc(nomeColega(x.d.profissional_id)) : ""}${x.sub ? " · " + esc(x.sub) : ""}</small></div>
         <button class="sec mini" data-pdoc="${i}">Imprimir</button></div>`).join("") : '<div class="nada">Nenhum documento emitido.</div>'}</div>`);
     el?.querySelectorAll("[data-pdoc]").forEach(b => b.onclick = () => { const x = lista[+b.dataset.pdoc]; x.k === "rx" ? imprimirReceita(x.d) : imprimirDocumento(x.d); });
+    $("btn_add_doc")?.addEventListener("click", () => adicionarDocumentoAvulso(c));
+  }
+
+  // ---- Adicionar documento avulso (sem atendimento ativo) ----
+  function adicionarDocumentoAvulso(c){
+    // Etapa 1: escolher o tipo
+    abrirModal(`<h3>Adicionar documento</h3><div class="sub">${esc(nomeCid(c))}</div>
+      <label>Tipo de documento</label>
+      <div class="seg" id="avul_tipo">
+        <button data-t="Atestado" class="on">Atestado</button>
+        <button data-t="Exame">Pedido de exame</button>
+        <button data-t="Encaminhamento">Encaminhamento</button>
+      </div>
+      <div id="avul_corpo" style="margin-top:14px"></div>
+      <div id="avul_msg" class="msg"></div>
+      <div class="acoes">
+        <button class="sec" onclick="fecharModal()">Cancelar</button>
+        <button class="verde" id="avul_ok">Emitir</button>
+      </div>`, true);
+
+    let tipoSel = "Atestado";
+    // Listas reutilizadas dos modais de atendimento
+    const examesGrupos = typeof EXAMES !== "undefined" ? EXAMES : {};
+    const destinosGrupos = typeof DESTINOS !== "undefined" ? DESTINOS : {};
+    const motivosEnc = typeof MOTIVOS_ENC !== "undefined" ? MOTIVOS_ENC : [];
+
+    function renderCampos(){
+      const corpo = $("avul_corpo");
+      if (tipoSel === "Atestado"){
+        const agora = new Date(), hm = d => d.toTimeString().slice(0,5);
+        corpo.innerHTML = `
+          <div class="seg" id="avul_at_mod">
+            <button data-m="Comparecimento" class="on">Comparecimento</button>
+            <button data-m="Afastamento">Afastamento</button>
+            <button data-m="Acompanhante">Acompanhante</button>
+          </div>
+          <div class="grade" style="margin-top:10px">
+            <div><label>Data</label><input type="date" id="avul_data" value="${hojeISO()}"></div>
+            <div class="avul-so-comp"><label>Das</label><input type="time" id="avul_h1" value="${hm(agora)}"></div>
+            <div class="avul-so-comp"><label>Às</label><input type="time" id="avul_h2" value="${hm(agora)}"></div>
+            <div class="avul-so-afast" style="display:none"><label class="obrig">Dias de afastamento</label><input type="number" id="avul_dias" min="1" max="30" value="1"></div>
+          </div>
+          <div class="avul-so-acomp" style="display:none"><label class="obrig">Nome do acompanhante</label><input id="avul_acomp"></div>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" id="avul_cidok"> Incluir diagnóstico (CID) no atestado</label>
+          <div id="avul_cidbox" style="display:none"><label>CID</label><input id="avul_cid" placeholder="Ex.: K04.7"></div>
+          <label style="margin-top:8px">Prévia do texto</label>
+          <div id="avul_prev" class="bloco" style="background:#F6F9F9;font-size:14px;line-height:1.6"></div>`;
+        let modelo = "Comparecimento";
+        const doc = () => [c.cpf ? "CPF " + fmtCPF(c.cpf) : "", c.cns ? "CNS " + c.cns : ""].filter(Boolean).join(", ");
+        const texto = () => {
+          const nome = nomeCid(c), d = dataBR($("avul_data").value), id = doc() ? `, ${doc()},` : "";
+          const cid = $("avul_cidok")?.checked && $("avul_cid")?.value.trim() ? ` CID: ${$("avul_cid").value.trim()}.` : "";
+          if (modelo === "Comparecimento") return `Atesto, para os devidos fins, que ${nome}${id} esteve sob atendimento odontológico nesta unidade no dia ${d}, no período das ${$("avul_h1").value} às ${$("avul_h2").value}.${cid}`;
+          if (modelo === "Afastamento"){ const n = +$("avul_dias")?.value || 1;
+            return `Atesto, para os devidos fins, que ${nome}${id} foi atendido(a) nesta unidade no dia ${d} e necessita de ${n} (${["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze"][n] || n}) dia${n > 1 ? "s" : ""} de afastamento de suas atividades a partir desta data, por motivo de tratamento odontológico.${cid}`; }
+          return `Atesto, para os devidos fins, que ${$("avul_acomp")?.value.trim() || "________"} esteve nesta unidade no dia ${d}, no período das ${$("avul_h1").value} às ${$("avul_h2").value}, acompanhando ${nome} em atendimento odontológico.`;
+        };
+        const atualiza = () => {
+          corpo.querySelectorAll(".avul-so-comp").forEach(e => e.style.display = modelo !== "Afastamento" ? "" : "none");
+          corpo.querySelector(".avul-so-afast").style.display = modelo === "Afastamento" ? "" : "none";
+          corpo.querySelector(".avul-so-acomp").style.display = modelo === "Acompanhante" ? "" : "none";
+          if ($("avul_cidbox")) $("avul_cidbox").style.display = $("avul_cidok")?.checked ? "" : "none";
+          if ($("avul_prev")) $("avul_prev").textContent = texto();
+        };
+        $("avul_at_mod").querySelectorAll("button").forEach(b => b.onclick = () => {
+          modelo = b.dataset.m;
+          $("avul_at_mod").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          atualiza();
+        });
+        corpo.querySelectorAll("input").forEach(i => i.addEventListener("input", atualiza));
+        $("avul_cidok").onchange = atualiza;
+        atualiza();
+        $("avul_ok").onclick = () => {
+          const m = t => { $("avul_msg").className = "msg erro"; $("avul_msg").textContent = t; };
+          if (modelo === "Acompanhante" && !$("avul_acomp")?.value.trim()) return m("Informe o nome do acompanhante.");
+          if (modelo === "Afastamento" && !(+$("avul_dias")?.value >= 1)) return m("Informe os dias de afastamento.");
+          $("avul_ok").disabled = true;
+          emitirDocumentoAvulso(c, "Atestado", { modelo, data: $("avul_data").value,
+            dias: modelo === "Afastamento" ? +$("avul_dias").value : null,
+            cid: $("avul_cidok")?.checked ? $("avul_cid")?.value.trim() || null : null,
+            texto: texto() }).then(ok => { if (!ok) $("avul_ok").disabled = false; });
+        };
+
+      } else if (tipoSel === "Exame"){
+        let sel = [];
+        corpo.innerHTML = `
+          ${Object.entries(examesGrupos).map(([g, l]) => `<label>${g}</label><div class="rapidos">${l.map(e => `<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join("")}</div>`).join("")}
+          <label>Outro exame</label>
+          <div style="display:flex;gap:6px"><input id="avul_ex_outro" placeholder="Digite e clique em Adicionar"><button type="button" class="sec" id="avul_ex_add">Adicionar</button></div>
+          <label>Dente(s) / região (para radiografias)</label><input id="avul_ex_dentes" placeholder="Ex.: 36 e 37">
+          <label class="obrig">Indicação clínica</label><textarea id="avul_ex_ind" rows="2" placeholder="Por que está pedindo o exame"></textarea>
+          <label class="chk"><input type="checkbox" id="avul_ex_urg"> Urgente</label>
+          <div id="avul_ex_sel" class="nada" style="margin-top:8px">Nenhum exame selecionado.</div>`;
+        const mostra = () => {
+          $("avul_ex_sel").innerHTML = sel.length ? "<b>Selecionados:</b> " + sel.map(esc).join(" · ") : "Nenhum exame selecionado.";
+          corpo.querySelectorAll("[data-ex]").forEach(b => b.classList.toggle("on", sel.includes(b.dataset.ex)));
+        };
+        corpo.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
+          sel = sel.includes(b.dataset.ex) ? sel.filter(x => x !== b.dataset.ex) : [...sel, b.dataset.ex]; mostra();
+        });
+        $("avul_ex_add").onclick = () => { const v = $("avul_ex_outro").value.trim(); if (v && !sel.includes(v)) sel.push(v); $("avul_ex_outro").value = ""; mostra(); };
+        $("avul_ok").onclick = () => {
+          const m = t => { $("avul_msg").className = "msg erro"; $("avul_msg").textContent = t; };
+          if (!sel.length) return m("Escolha pelo menos um exame.");
+          if (!$("avul_ex_ind").value.trim()) return m("Escreva a indicação clínica.");
+          $("avul_ok").disabled = true;
+          emitirDocumentoAvulso(c, "Exame", { itens: sel,
+            dentes: $("avul_ex_dentes").value.trim() || null,
+            indicacao: $("avul_ex_ind").value.trim(),
+            urgente: $("avul_ex_urg").checked }).then(ok => { if (!ok) $("avul_ok").disabled = false; });
+        };
+
+      } else { // Encaminhamento
+        corpo.innerHTML = `
+          <label class="obrig">Para onde</label>
+          <select id="avul_en_dest"><option value=""></option>${Object.entries(destinosGrupos).map(([g, l]) => `<optgroup label="${g}">${l.map(d => `<option>${d}</option>`).join("")}</optgroup>`).join("")}</select>
+          <label>Prioridade</label>
+          <div class="seg" id="avul_en_pri">
+            <button data-p="Eletivo" class="on">Eletivo</button>
+            <button data-p="Prioritário">Prioritário</button>
+            <button data-p="Urgência">Urgência</button>
+          </div>
+          <label class="obrig">Motivo</label>
+          <div class="rapidos">${motivosEnc.map(t => `<button type="button" data-mot="${esc(t)}">${esc(t.replace(/ — dente $/, ""))}</button>`).join("")}</div>
+          <textarea id="avul_en_mot" rows="2" style="margin-top:6px"></textarea>
+          <label>Resumo clínico</label>
+          <textarea id="avul_en_hist" rows="4"></textarea>`;
+        let prioridade = "Eletivo";
+        $("avul_en_pri").querySelectorAll("button").forEach(b => b.onclick = () => {
+          prioridade = b.dataset.p;
+          $("avul_en_pri").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        });
+        corpo.querySelectorAll("[data-mot]").forEach(b => b.onclick = () => {
+          const t = $("avul_en_mot"); t.value = t.value.trim() ? t.value.trim() + "; " + b.dataset.mot : b.dataset.mot; t.focus();
+        });
+        $("avul_ok").onclick = () => {
+          const m = t => { $("avul_msg").className = "msg erro"; $("avul_msg").textContent = t; };
+          if (!$("avul_en_dest").value) return m("Escolha para onde está encaminhando.");
+          if (!$("avul_en_mot").value.trim()) return m("Escreva o motivo do encaminhamento.");
+          $("avul_ok").disabled = true;
+          emitirDocumentoAvulso(c, "Encaminhamento", { destino: $("avul_en_dest").value, prioridade,
+            motivo: $("avul_en_mot").value.trim(),
+            resumo: $("avul_en_hist").value.trim() }).then(ok => { if (!ok) $("avul_ok").disabled = false; });
+        };
+      }
+    }
+
+    $("avul_tipo").querySelectorAll("button").forEach(b => b.onclick = () => {
+      tipoSel = b.dataset.t;
+      $("avul_tipo").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      renderCampos();
+    });
+    renderCampos();
+  }
+
+  async function emitirDocumentoAvulso(c, tipo, dados){
+    const msgEl = $("avul_msg");
+    const { data, error } = await sb.from("documentos_clinicos").insert({
+      unidade_id: unidade.id, cidadao_id: c.id, atendimento_id: null, tipo, dados
+    }).select().single();
+    if (error){ if (msgEl){ msgEl.className = "msg erro"; msgEl.textContent = "Erro: " + error.message; } return false; }
+    fecharModal();
+    imprimirDocumento(data);
+    if (prontuarioId === c.id && prontuarioAba === "docs") prDocumentos(c);
+    return true;
   }
 
   // Fotos do paciente (registros guardados no banco). A lista carrega só as miniaturas;
