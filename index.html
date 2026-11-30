@@ -237,6 +237,51 @@
     nav.abas a span{display:none}
   }
 
+
+  /* ---------- CELULAR (até 700px): topo fino + barra de abas embaixo + menu ---------- */
+  .lat-menu{display:contents}
+  .lat-perfil{order:1}
+  .lat-menubtn,.lat-fundo{display:none}
+  @media (max-width:700px){
+    #telaSistema#telaSistema:not(.oculto){display:block;grid-template-columns:none;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+    #telaSistema#telaSistema .lateral{display:contents}
+    #telaSistema#telaSistema .lat-topo,#telaSistema#telaSistema .lat-rec{display:none}
+    /* topo fino */
+    #telaSistema#telaSistema .lat-dev{position:sticky;top:0;z-index:46;height:54px;margin:0;padding:0 10px;gap:8px;background:var(--lat);color:#fff;
+      display:flex;align-items:center;box-shadow:0 1px 0 rgba(255,255,255,.12)}
+    #telaSistema#telaSistema .lat-dev-avatar{display:flex;width:38px;height:38px}
+    #telaSistema#telaSistema .lat-dev-txt{display:block;flex:1;min-width:0}
+    #telaSistema#telaSistema .lat-dev-txt small{font-size:10px}
+    #telaSistema#telaSistema .lat-dev-txt b{font-size:13.5px}
+    #telaSistema#telaSistema .lat-eng{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+    #telaSistema#telaSistema .lat-menubtn{display:flex}
+    #telaSistema#telaSistema .lat-eng .badge{top:3px;right:3px}
+    /* menu (calendário + lembretes + perfil) */
+    #telaSistema#telaSistema .lat-menu{display:none;position:fixed;left:0;right:0;top:54px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:45;
+      background:var(--lat);color:#fff;overflow-y:auto;padding:14px 16px 18px;flex-direction:column;gap:12px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    #telaSistema#telaSistema.menu-aberto .lat-menu{display:flex}
+    #telaSistema#telaSistema .lat-fundo{display:none}
+    #telaSistema#telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35)}
+    #telaSistema#telaSistema .minical{display:block;margin:0}
+    #telaSistema#telaSistema .mc-dia{height:34px}
+    #telaSistema#telaSistema .mc-dia span{width:32px;height:32px;font-size:13px}
+    #telaSistema#telaSistema .mc-topo button,#telaSistema#telaSistema .lem-topo button{width:40px;height:40px}
+    #telaSistema#telaSistema .lem-lista{max-height:none}
+    #telaSistema#telaSistema .lem-item{padding:10px 12px}
+    #telaSistema#telaSistema .lat-perfil{display:flex;flex-direction:row;margin-top:0;padding:12px 2px 0;border-top:1px solid rgba(255,255,255,.16)}
+    #telaSistema#telaSistema .lat-perfil .avatar{width:44px;height:44px;font-size:17px}
+    #telaSistema#telaSistema .lat-perfil .lat-txt{display:block}
+    /* barra de abas fixa embaixo */
+    #telaSistema#telaSistema nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:46;flex-direction:row;flex-basis:auto;overflow:visible;gap:0;
+      padding:0 4px env(safe-area-inset-bottom);height:calc(62px + env(safe-area-inset-bottom));background:var(--lat);border-top:1px solid rgba(255,255,255,.16)}
+    #telaSistema#telaSistema nav.abas a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:6px 2px;
+      border-radius:10px;font-size:10.5px;line-height:1.1;text-align:center}
+    #telaSistema#telaSistema nav.abas a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #telaSistema#telaSistema nav.abas svg{width:22px;height:22px}
+    main{padding:12px!important}
+    .barra h2{font-size:18px!important}
+  }
+
   .badge{display:none;position:absolute;top:-6px;right:-6px;background:#D9534F;color:#fff;border-radius:20px;min-width:20px;height:20px;
     font-size:11px;font-weight:800;line-height:20px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--lat)}
   .badge.on{display:inline-block}
@@ -850,7 +895,9 @@
         <b>Alexandre</b>
       </div>
       <button class="lat-eng" id="linkConfig" onclick="abrirAba('config')" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="badgePedidos" class="badge"></span></button>
+      <button class="lat-eng lat-menubtn" onclick="alternarMenu()" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="badge" id="menuBadge"></span></button>
     </div>
+    <div class="lat-menu">
     <div id="miniCal" class="minical"></div>
     <div id="lemPainel" class="lem-painel oculto">
       <div class="lem-topo">
@@ -859,6 +906,12 @@
       </div>
       <div id="lemLista" class="lem-lista"></div>
     </div>
+    <div class="lat-perfil">
+      <div class="avatar" id="latAvatar"></div>
+      <div class="lat-txt"><span>Olá,</span><b id="latNome"></b><span id="topoUsuario" class="oculto"></span></div>
+    </div>
+    </div>
+    <div class="lat-fundo" onclick="alternarMenu()"></div>
     <nav class="abas">
       <a data-aba="agenda" onclick="abrirAba('agenda')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg><span>Agenda</span></a>
       <a data-aba="fila" class="so-sus" onclick="abrirAba('fila')"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>Sala de espera</span></a>
@@ -866,10 +919,6 @@
       <a data-aba="planos" onclick="abrirAba('planos')"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Financeiro</span></a>
       <a data-aba="acomp" class="so-sus" onclick="abrirAba('acomp')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg><span>Acompanhamentos</span></a>
     </nav>
-    <div class="lat-perfil">
-      <div class="avatar" id="latAvatar"></div>
-      <div class="lat-txt"><span>Olá,</span><b id="latNome"></b><span id="topoUsuario" class="oculto"></span></div>
-    </div>
   </aside>
 
   <main>
@@ -1213,6 +1262,7 @@
     window._timerLembretes = setInterval(carregarLembretes, 300000); // atualiza a cada 5 min
     abrirAba(["agenda", "cidadaos", "planos"].find(podeAba) || "config");
   }
+  function alternarMenu(forcar){ const t = $("telaSistema"); t.classList.toggle("menu-aberto", typeof forcar === "boolean" ? forcar : !t.classList.contains("menu-aberto")); }
   function recolherLateral(){ const r = !$("telaSistema").classList.contains("recolhido");
     $("telaSistema").classList.toggle("recolhido", r); gravarLocal("po_recolhido", r); }
 
@@ -1252,6 +1302,7 @@
   // carregar=false só mostra a aba como estava (sem recarregar), usado pelo "Voltar"
   function abrirAba(nome, carregar = true){
     if (!podeAba(nome)) return;
+    alternarMenu(false);
     if (carregar) voltarPara = null;
     document.querySelectorAll("nav.abas a").forEach(a => a.classList.toggle("ativa", a.dataset.aba === (nome === "fila" && tipoUni !== "Unidade de saúde" ? "agenda" : nome)));
     $("linkConfig").classList.toggle("ativa", nome === "config");
@@ -6437,6 +6488,8 @@
     const hoje = hojeISO();
     const ativos = _lembretes.filter(l => !l.cumprido);
     painel.classList.toggle("oculto", false);
+    const nPend = ativos.filter(l => l.data_lembrete <= hoje).length, mb = $("menuBadge");
+    if (mb){ mb.textContent = nPend; mb.classList.toggle("on", nPend > 0); }
     if (!ativos.length){
       lista.innerHTML = '<div class="lem-vazio">Sem lembretes pendentes</div>';
       return;
