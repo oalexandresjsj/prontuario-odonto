@@ -3860,7 +3860,7 @@ td.cob{color:#1e8e4e;font-weight:700}
       return `<div class="dente ${ed ? "editavel" : ""} ${marcado ? "marcado" : ""}" data-d="${n}" title="${esc(dica)}">
         ${superior(n) ? "" : num}${htmlDente(n, reg)}${superior(n) ? num : ""}</div>`; };
     const linha = l => { const sup = superior(l[0][0]);
-      const vg = sprite?.base?.vagas, fr = vg ? [vg[1][0], vg[2][0] - vg[1][0], CV_H - vg[2][0]].map(x => x.toFixed(1) + "fr").join(" ") : null;
+      const vg = sprite?.base?.get(l[0][0])?.vagas, fr = vg ? [vg[1][0], vg[2][0] - vg[1][0], CV_H - vg[2][0]].map(x => x.toFixed(1) + "fr").join(" ") : null;
       const estilo = fr ? `style="grid-template-rows:${sup ? fr + " 24px" : "24px " + fr}"` : "";
       const rot = `<div class="odo-rot ${sup ? "sup" : "inf"}" ${estilo}>${sup ? "" : "<i></i>"}
         <span>${sup ? "Vestibular" : "Lingual"}</span><span>Oclusal</span><span>${sup ? "Palatina" : "Vestibular"}</span>${sup ? "<i></i>" : ""}</div>`;
@@ -4321,10 +4321,22 @@ td.cob{color:#1e8e4e;font-weight:700}
   // lado a lado e 3 vistas por dente: superior = vestibular / oclusal / palatina; inferior = lingual / oclusal / vestibular.
   const ORDEM_SUP = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
   const ORDEM_INF = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+  // decídua: mesmo formato, com 10 dentes por arcada (55 → 65 e 85 → 75)
+  const ORDEM_DEC_SUP = [55,54,53,52,51,61,62,63,64,65];
+  const ORDEM_DEC_INF = [85,84,83,82,81,71,72,73,74,75];
+  const ORDENS = { perm: [ORDEM_SUP, ORDEM_INF], dec: [ORDEM_DEC_SUP, ORDEM_DEC_INF] };
   const CV_W = 80, CV_H = 256;                         // tamanho de cada dente desenhado (2x de 40x128)
   const VAGAS = [[0, 100], [104, 152], [156, 256]];    // faixas verticais das 3 vistas no desenho
-  let sprite = null;              // { img, cortes, base: Map(dente -> {dados, classe, vista, regiao, rects}) }
+  let sprite = null;              // o que está valendo agora: { base: Map(dente -> {dados, classe, vista, regiao, caixaCoroa, vagas}) }
+  let spritePerm = null, spriteDec = null;   // imagens da unidade (permanente e decídua)
+  let visualUni = "personalizada";           // padrão da unidade: "personalizada" ou "desenho"
   let spritePronto = Promise.resolve(null);
+  // imagem ou desenho: vale a escolha do profissional; se ele não escolheu, vale o padrão da unidade
+  const visualOdo = () => prefs.odontograma_visual === "personalizada" || prefs.odontograma_visual === "desenho" ? prefs.odontograma_visual : visualUni;
+  function aplicarSprite(){
+    if (visualOdo() !== "personalizada" || (!spritePerm && !spriteDec)) return sprite = null;
+    return sprite = { base: new Map([...(spritePerm?.base || []), ...(spriteDec?.base || [])]) };
+  }
   const pendentes = new Map();
 
   function carregarImagem(src){
@@ -4332,7 +4344,7 @@ td.cob{color:#1e8e4e;font-weight:700}
   }
 
   // ---- 1) Detectar sozinho onde está cada dente e cada vista ----
-  function detectarCortes(img){
+  function detectarCortes(img, qtd = 16){
     const W = img.width, H = img.height, c = document.createElement("canvas");
     c.width = W; c.height = H;
     const ctx = c.getContext("2d", { willReadFrequently: true });
@@ -4377,8 +4389,8 @@ td.cob{color:#1e8e4e;font-weight:700}
     const res = {};
     [["sup", linhas[0]], ["inf", linhas[1]]].forEach(([nome, [y0, y1]]) => {
       let cols = trechos(projX(0, W-1, y0, y1), 1, Math.round(W * .004));
-      if (cols.length < 16) throw new Error(`Na arcada ${nome === "sup" ? "superior" : "inferior"} encontrei só ${cols.length} dentes (precisa de 16).`);
-      cols = reduzir(cols, 16);
+      if (cols.length < qtd) throw new Error(`Na arcada ${nome === "sup" ? "superior" : "inferior"} encontrei só ${cols.length} dentes (precisa de ${qtd}).`);
+      cols = reduzir(cols, qtd);
       res[nome] = cols.map(([x0, x1]) => {
         let vs = trechos(projY(x0, x1, y0, y1), 1, 2).map(([a, b]) => [a + y0, b + y0]);
         if (vs.length < 3) throw new Error("Algum dente não tem as 3 vistas separadas (vestibular, oclusal e palatina/lingual).");
@@ -4423,7 +4435,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     return c;
   }
 
-  function montarBase(img, cortes){
+  function montarBase(img, cortes, [ordemSup, ordemInf] = ORDENS.perm){
     const base = new Map();
     // UMA escala para as 3 vistas e as 2 arcadas → tudo fica na proporção real da imagem
     const todos = [...cortes.sup, ...cortes.inf];
@@ -4433,7 +4445,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const h0 = maxH[0]*s, h1 = maxH[1]*s, h2 = maxH[2]*s, sobra = (CV_H - 2*GAP - h0 - h1 - h2) / 2;
     const VG = [[0, h0 + sobra], [h0 + sobra + GAP, h0 + sobra + GAP + h1], [h0 + sobra + 2*GAP + h1, CV_H]];
     base.vagas = VG;
-    [["sup", ORDEM_SUP], ["inf", ORDEM_INF]].forEach(([arc, ordem]) => {
+    [["sup", ordemSup], ["inf", ordemInf]].forEach(([arc, ordem]) => {
       const esc = [s, s, s];
       ordem.forEach((n, i) => {
         const c = document.createElement("canvas"); c.width = CV_W; c.height = CV_H;
@@ -4462,16 +4474,17 @@ td.cob{color:#1e8e4e;font-weight:700}
             regiao[k] = (Math.abs(u) < .17 && Math.abs(t) < .17) ? 5 : Math.abs(u) > Math.abs(t) ? (u < 0 ? 3 : 4) : (t < 0 ? 1 : 2);
           }
         }
-        base.set(n, { dados, classe, vista, regiao, caixaCoroa });
+        base.set(n, { dados, classe, vista, regiao, caixaCoroa, vagas: VG });
       });
     });
     return base;
   }
 
-  async function prepararSprite(src, cortes){
-    const img = await carregarImagem(src);
-    if (!cortes) cortes = detectarCortes(img);
-    return { img, cortes, base: montarBase(img, cortes) };
+  // tipo: "perm" (16 dentes por arcada) ou "dec" (10 dentes por arcada)
+  async function prepararSprite(src, cortes, tipo = "perm"){
+    const img = await carregarImagem(src), ordens = ORDENS[tipo];
+    if (!cortes) cortes = detectarCortes(img, ordens[0].length);
+    return { img, cortes, base: montarBase(img, cortes, ordens) };
   }
 
   // ---- 3) Desenhar um dente usando a imagem ----
@@ -4520,7 +4533,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     if (v.extracao) X("#D9534F", 6);
     if (v.ausente) X(corAusente(v), 4.5);
     if (v.letras.length || v.proteseTotal){   // siglas sobre a coroa
-      const y = superior(n) ? sprite.base.vagas[0][1] - 10 : sprite.base.vagas[2][0] + 18;
+      const y = superior(n) ? b.vagas[0][1] - 10 : b.vagas[2][0] + 18;
       const txt = v.proteseTotal ? "PT" : v.letras.slice(0, 2).map(l => l[0]).join(" ") + (v.letras.length > 2 ? "+" : "");
       const cor = v.proteseTotal ? "#a0603a" : v.letras[0][1];
       ctx.font = "800 15px Arial"; const w = Math.max(26, ctx.measureText(txt).width + 12);
@@ -4548,7 +4561,7 @@ td.cob{color:#1e8e4e;font-weight:700}
   }
 
   async function carregarConfigUnidade(){
-    sprite = null;
+    sprite = spritePerm = spriteDec = null;
     const lida = Promise.resolve(sb.from("configuracoes_unidade").select("*").eq("unidade_id", unidade.id).maybeSingle());   // lê 1 vez só
     configPronto = lida.then(({ data }) => {
       escalaColuna = !!data && "agenda_escala" in data;
@@ -4563,10 +4576,15 @@ td.cob{color:#1e8e4e;font-weight:700}
     spritePronto = (async () => {
       const { data } = await lida;
       estiloOdo = data?.odontograma_estilo === "Acadêmico" ? "Acadêmico" : "PEC";
-      if (!data?.odontograma_imagem) return null;
-      try { sprite = await prepararSprite(data.odontograma_imagem, data.odontograma_cortes); }
-      catch(e){ console.warn("Imagem do odontograma inválida:", e); sprite = null; }
-      return sprite;
+      visualUni = data?.odontograma_padrao_visual === "desenho" ? "desenho" : "personalizada";
+      const ler = async (src, cortes, tipo) => {
+        if (!src) return null;
+        try { return await prepararSprite(src, cortes, tipo); }
+        catch(e){ console.warn("Imagem do odontograma inválida:", e); return null; }
+      };
+      [spritePerm, spriteDec] = await Promise.all([ler(data?.odontograma_imagem, data?.odontograma_cortes, "perm"),
+        ler(data?.odontograma_imagem_decidua, data?.odontograma_cortes_decidua, "dec")]);
+      return aplicarSprite();
     })();
     return spritePronto;
   }
@@ -4626,6 +4644,10 @@ td.cob{color:#1e8e4e;font-weight:700}
       <div class="cfg-linha"><span>Tamanho da letra</span><div>${opcoes([["Menor", "Menor"], ["Normal", "Normal"], ["Maior", "Maior"]], prefs.letra || "Normal", "data-letra")}</div></div>
       <div class="cfg-linha"><span>Pronome</span><div>${opcoes([["Ele", "Ele (Cirurgião-dentista)"], ["Ela", "Ela (Cirurgiã-dentista)"]], prefs.pronome || "", "data-pron")}
         <small style="display:block;width:100%;color:var(--suave);margin-top:4px">Aparece na emissão dos seus documentos, como o orçamento.</small></div></div>
+      <div class="cfg-linha"><span>Dentes do odontograma</span><div>${opcoes([["", "Padrão do consultório"], ["personalizada", "Imagem personalizada"], ["desenho", "Desenho padrão"]],
+        prefs.odontograma_visual || "", "data-odov")}
+        <small style="display:block;width:100%;color:var(--suave);margin-top:4px">Vale só para você, na dentição permanente e na decídua.
+          O padrão do consultório hoje é: ${visualUni === "desenho" ? "desenho padrão" : "imagem personalizada"}.</small></div></div>
       <div id="ap_msg" class="msg"></div></div>`;
     const salvar = async () => {
       gravarLocal("po_prefs", prefs); aplicarAparencia(); cfgAparencia();
@@ -4636,6 +4658,9 @@ td.cob{color:#1e8e4e;font-weight:700}
     $("cfg_corpo").querySelectorAll("[data-fonte]").forEach(b => b.onclick = () => { prefs.fonte = b.dataset.fonte; salvar(); });
     $("cfg_corpo").querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { prefs.letra = b.dataset.letra; salvar(); });
     $("cfg_corpo").querySelectorAll("[data-pron]").forEach(b => b.onclick = () => { prefs.pronome = b.dataset.pron; salvar(); });
+    $("cfg_corpo").querySelectorAll("[data-odov]").forEach(b => b.onclick = () => {
+      if (b.dataset.odov) prefs.odontograma_visual = b.dataset.odov; else delete prefs.odontograma_visual;
+      spritePronto = spritePronto.then(aplicarSprite); salvar(); });
     $("cfg_corpo").querySelectorAll("[data-pal]").forEach(b => b.onclick = () => { const p = PALETAS.find(x => x.nome === b.dataset.pal); prefs.cor = p.cor; prefs.destaque = p.destaque; salvar(); });
     $("ap_pers").onclick = () => $("ap_pers_box").classList.remove("oculto");
     $("ap_cor").onchange = $("ap_dest").onchange = () => { prefs.cor = $("ap_cor").value; prefs.destaque = $("ap_dest").value; salvar(); };
@@ -4774,7 +4799,22 @@ td.cob{color:#1e8e4e;font-weight:700}
   // ---- Odontograma ----
   async function cfgOdonto(){
     await spritePronto;
-    const tem = !!sprite;
+    // uma seção de imagem para cada dentição
+    const secImg = (tipo) => { const perm = tipo === "perm", tem = !!(perm ? spritePerm : spriteDec);
+      return `<h4 style="margin-top:18px"><span>${perm ? "Imagem dos dentes permanentes" : "Imagem dos dentes decíduos"}</span></h4>
+        <p style="font-size:13px;margin:4px 0 10px">Escolha uma imagem com os dentes ${perm ? "permanentes" : "decíduos"} para o odontograma de <b>${esc(unidade.nome)}</b>.
+          Hoje está usando: <b>${tem ? "imagem personalizada" : "desenho padrão do app"}</b>.</p>
+        <div class="nada" style="line-height:1.6">Como a imagem precisa estar:
+          fundo branco · arcada <b>superior em cima</b> e <b>inferior embaixo</b> · ${perm ? 16 : 10} dentes lado a lado em cada uma, na ordem
+          ${perm ? "18 → 28 e 48 → 38" : "55 → 65 e 85 → 75"} · 3 vistas por dente (superior: vestibular, oclusal, palatina; inferior: lingual, oclusal, vestibular) ·
+          dentes sem marcações coloridas e sem textos. Use só imagens que você criou ou tem licença para usar.</div>
+        <div class="acoes" style="justify-content:flex-start">
+          <label class="sec" style="display:inline-block;margin:0;padding:10px 14px;border:1px solid var(--borda);border-radius:8px;color:var(--azul);font-weight:600;font-size:13px;cursor:pointer">
+            Escolher imagem<input type="file" data-arq="${tipo}" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
+          ${tem ? `<button class="sec" data-padrao="${tipo}">Voltar ao desenho padrão</button>` : ""}
+        </div>
+        <div id="cfg_msg_${tipo}" class="msg"></div>
+        <div id="cfg_previa_${tipo}"></div>`; };
     $("cfg_corpo").innerHTML = `
       <div class="bloco">
         <h4><span>Odontograma</span></h4>
@@ -4787,28 +4827,33 @@ td.cob{color:#1e8e4e;font-weight:700}
           ? "Acadêmico: <b>azul pintado</b> = tratado/satisfatório · <b>vermelho só contorno</b> = a tratar · <b>preto só contorno</b> = insatisfatório e ausente."
           : "PEC: <b>vermelho</b> = a tratar · <b>azul</b> = tratado · <b>preto</b> = insatisfatório, tudo pintado."}</div>
         <div id="cfg_estilo_prev" class="odo-arcadas" style="display:flex;gap:6px;max-width:330px;margin-top:8px"></div>
-        <h4 style="margin-top:18px"><span>Imagem dos dentes</span></h4>
-        <p style="font-size:13px;margin:4px 0 10px">Escolha uma imagem com os dentes para o odontograma de <b>${esc(unidade.nome)}</b>.
-          Hoje está usando: <b>${tem ? "imagem personalizada" : "desenho padrão do app"}</b>.</p>
-        <div class="nada" style="line-height:1.6">Como a imagem precisa estar:
-          fundo branco · arcada <b>superior em cima</b> e <b>inferior embaixo</b> · 16 dentes lado a lado em cada uma, na ordem
-          18 → 28 e 48 → 38 · 3 vistas por dente (superior: vestibular, oclusal, palatina; inferior: lingual, oclusal, vestibular) ·
-          dentes sem marcações coloridas e sem textos. Use só imagens que você criou ou tem licença para usar.</div>
-        <div class="acoes" style="justify-content:flex-start">
-          <label class="sec" style="display:inline-block;margin:0;padding:10px 14px;border:1px solid var(--borda);border-radius:8px;color:var(--azul);font-weight:600;font-size:13px;cursor:pointer">
-            Escolher imagem<input type="file" id="cfg_arq" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
-          ${tem ? `<button class="sec" id="cfg_padrao">Voltar ao desenho padrão</button>` : ""}
-        </div>
-        <div id="cfg_msg" class="msg"></div>
-        <div id="cfg_previa"></div>
+        ${secImg("perm")}
+        ${secImg("dec")}
+        <h4 style="margin-top:18px"><span>Padrão para os profissionais</span></h4>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <div class="seg" id="cfg_visual">${[["personalizada","Imagem personalizada"],["desenho","Desenho padrão"]].map(([k, t]) =>
+            `<button data-visual="${k}" class="${visualUni === k ? "on" : ""}">${t}</button>`).join("")}</div>
+          <span id="cfg_visual_msg" class="msg" style="margin:0"></span></div>
+        <div class="nada" style="margin-top:6px">Vale para quem não escolheu nada. Cada profissional pode mudar só para si em Configurações → Aparência.</div>
       </div>`;
-    $("cfg_arq").onchange = e => e.target.files[0] && analisarArquivo(e.target.files[0]);
-    if (tem) $("cfg_padrao").onclick = async () => {
-      if (!await confirmar("Voltar ao desenho padrão dos dentes?")) return;
-      const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, odontograma_imagem: null, odontograma_cortes: null });
-      if (error) return cfgMsg("Erro: " + error.message);
-      sprite = null; spritePronto = Promise.resolve(null); abrirConfig();
-    };
+    $("cfg_corpo").querySelectorAll("[data-arq]").forEach(i => i.onchange = e => e.target.files[0] && analisarArquivo(e.target.files[0], i.dataset.arq));
+    $("cfg_corpo").querySelectorAll("[data-padrao]").forEach(b => b.onclick = async () => {
+      const perm = b.dataset.padrao === "perm";
+      if (!await confirmar(`Voltar ao desenho padrão dos dentes ${perm ? "permanentes" : "decíduos"}?`)) return;
+      const { error } = await sb.from("configuracoes_unidade").upsert(perm
+        ? { unidade_id: unidade.id, odontograma_imagem: null, odontograma_cortes: null }
+        : { unidade_id: unidade.id, odontograma_imagem_decidua: null, odontograma_cortes_decidua: null });
+      if (error) return cfgMsg(b.dataset.padrao, "Erro: " + error.message);
+      if (perm) spritePerm = null; else spriteDec = null;
+      spritePronto = Promise.resolve(aplicarSprite()); abrirConfig();
+    });
+    $("cfg_visual").querySelectorAll("[data-visual]").forEach(b => b.onclick = async () => {
+      const k = b.dataset.visual; if (k === visualUni) return;
+      const { error } = await sb.from("configuracoes_unidade").upsert({ unidade_id: unidade.id, odontograma_padrao_visual: k });
+      if (error){ $("cfg_visual_msg").className = "msg erro";
+        $("cfg_visual_msg").textContent = /odontograma_padrao_visual/.test(error.message) ? "Rode o modulo25_odontograma_decidua.sql no Supabase." : "Erro: " + error.message; return; }
+      visualUni = k; spritePronto = Promise.resolve(aplicarSprite()); abrirConfig();
+    });
     // prévia do estilo: a tratar · tratado · insatisfatório · canal insatisfatório · ausente
     const exemplo = [[16, { estados: [], faces: { O: "Não tratado", M: "Não tratado" } }], [26, { estados: [], faces: { O: "Tratado" } }],
       [36, { estados: [], faces: { O: "Insatisfatório" } }], [46, { estados: [], faces: {}, raiz: { tipo: "Endodontia", tratado: false, insatisfatorio: true } }],
@@ -4823,10 +4868,12 @@ td.cob{color:#1e8e4e;font-weight:700}
       estiloOdo = k; abrirConfig();
     });
   }
-  const cfgMsg = (t, ok) => { $("cfg_msg").className = "msg " + (ok ? "" : "erro"); $("cfg_msg").textContent = t; };
+  const cfgMsg = (tipo, t, ok) => { const el = $("cfg_msg_" + tipo); el.className = "msg " + (ok ? "" : "erro"); el.textContent = t; };
 
-  async function analisarArquivo(arq){
-    cfgMsg("Analisando a imagem...", true); $("cfg_previa").innerHTML = "";
+  async function analisarArquivo(arq, tipo = "perm"){
+    const perm = tipo === "perm", [oSup, oInf] = ORDENS[tipo], meio = oSup.length / 2, total = oSup.length + oInf.length;
+    const previa = $("cfg_previa_" + tipo);
+    cfgMsg(tipo, "Analisando a imagem...", true); previa.innerHTML = "";
     try {
       const orig = await carregarImagem(URL.createObjectURL(arq));
       // reduz para no máximo 2400 px de largura (fica leve para salvar e carregar)
@@ -4836,29 +4883,34 @@ td.cob{color:#1e8e4e;font-weight:700}
       ctx.drawImage(orig, 0, 0, c.width, c.height);
       previaURL = c.toDataURL("image/webp", .9);
       if (!previaURL.startsWith("data:image/webp")) previaURL = c.toDataURL("image/jpeg", .9);
-      previaSprite = await prepararSprite(previaURL);
-    } catch(e){ previaSprite = null; return cfgMsg(e.message || "Não consegui ler essa imagem."); }
+      previaSprite = await prepararSprite(previaURL, null, tipo);
+    } catch(e){ previaSprite = null; return cfgMsg(tipo, e.message || "Não consegui ler essa imagem."); }
 
-    // prévia: os 32 dentes recortados, já com um exemplo de cor em 2 dentes
-    const exemplo = { 16: { estados: [], faces: { O: "Cárie" } }, 11: { estados: [], faces: { V: "Restaurada" } } };
+    // prévia: os dentes recortados, já com um exemplo de cor em 2 dentes
+    const [dA, dB] = perm ? [16, 11] : [54, 51];
+    const exemplo = { [dA]: { estados: [], faces: { O: "Cárie" } }, [dB]: { estados: [], faces: { V: "Restaurada" } } };
     const salvo = sprite; sprite = previaSprite;
     const linha = ordem => `<div class="odo-linha" style="grid-template-columns:1fr 1fr">
-      <div class="odo-metade" style="border-right:1px dashed #b9bec7;justify-content:flex-end">${ordem.slice(0,8).map(n => celula(n)).join("")}</div>
-      <div class="odo-metade">${ordem.slice(8).map(n => celula(n)).join("")}</div></div>`;
+      <div class="odo-metade" style="border-right:1px dashed #b9bec7;justify-content:flex-end">${ordem.slice(0, meio).map(n => celula(n)).join("")}</div>
+      <div class="odo-metade">${ordem.slice(meio).map(n => celula(n)).join("")}</div></div>`;
     const celula = n => `<div class="dente"><span class="num" style="order:${superior(n) ? 2 : 0}">${n}</span>${htmlDente(n, exemplo[n])}</div>`;
-    $("cfg_previa").innerHTML = `<h4 style="margin:16px 0 6px;font-size:12px;color:var(--azul)">PRÉVIA — confira se cada dente ficou no número certo</h4>
-      <div class="odo-arcadas">${linha(ORDEM_SUP)}<div class="odo-sep" style="margin-left:0"></div>${linha(ORDEM_INF)}</div>
-      <div class="nada">No exemplo, o dente 16 aparece com cárie na oclusal e o 11 com restauração na vestibular.</div>
-      <div class="acoes"><button class="sec" onclick="abrirConfig()">Cancelar</button><button id="cfg_salvar">Usar esta imagem</button></div>`;
+    previa.innerHTML = `<h4 style="margin:16px 0 6px;font-size:12px;color:var(--azul)">PRÉVIA — confira se cada dente ficou no número certo</h4>
+      <div class="odo-arcadas">${linha(oSup)}<div class="odo-sep" style="margin-left:0"></div>${linha(oInf)}</div>
+      <div class="nada">No exemplo, o dente ${dA} aparece com cárie na oclusal e o ${dB} com restauração na vestibular.</div>
+      <div class="acoes"><button class="sec" onclick="abrirConfig()">Cancelar</button><button id="cfg_salvar_${tipo}">Usar esta imagem</button></div>`;
     pintarPendentes(); sprite = salvo;
-    cfgMsg("Imagem analisada: encontrei os 32 dentes.", true);
-    $("cfg_salvar").onclick = async () => {
-      $("cfg_salvar").disabled = true;
-      const { error } = await sb.from("configuracoes_unidade").upsert({
-        unidade_id: unidade.id, odontograma_imagem: previaURL, odontograma_cortes: previaSprite.cortes });
-      if (error){ $("cfg_salvar").disabled = false; return cfgMsg("Erro ao salvar: " + error.message); }
-      sprite = previaSprite; spritePronto = Promise.resolve(sprite);
-      alert("Pronto! O odontograma agora usa a sua imagem."); abrirConfig();
+    cfgMsg(tipo, `Imagem analisada: encontrei os ${total} dentes.`, true);
+    const btn = $("cfg_salvar_" + tipo);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const { error } = await sb.from("configuracoes_unidade").upsert(perm
+        ? { unidade_id: unidade.id, odontograma_imagem: previaURL, odontograma_cortes: previaSprite.cortes }
+        : { unidade_id: unidade.id, odontograma_imagem_decidua: previaURL, odontograma_cortes_decidua: previaSprite.cortes });
+      if (error){ btn.disabled = false;
+        return cfgMsg(tipo, /decidua/.test(error.message) ? "Rode o modulo25_odontograma_decidua.sql no Supabase." : "Erro ao salvar: " + error.message); }
+      if (perm) spritePerm = previaSprite; else spriteDec = previaSprite;
+      spritePronto = Promise.resolve(aplicarSprite());
+      alert(`Pronto! O odontograma agora usa a sua imagem dos dentes ${perm ? "permanentes" : "decíduos"}.`); abrirConfig();
     };
   }
 
