@@ -1062,6 +1062,16 @@ html[data-tema="escuro"] .st[class*="s-"]{background:rgba(255,255,255,.1)}
   main:has(#abaAgenda:not(.oculto)){padding:12px 8px 16px!important}
   main:has(#abaAgenda:not(.oculto)) .ag-titulo{display:flex;align-items:center;height:42px;padding-left:52px;margin-bottom:10px}
   .ag-titulo h2{margin:0;font-size:18.5px;font-weight:700;color:var(--azul-esc);letter-spacing:-.02em}
+  /* setas de semana anterior / próxima com "Hoje" no meio */
+  .ag-nav-sem{margin-left:auto;margin-right:4px;display:flex;align-items:center;height:34px;padding:2px;
+    border:1px solid var(--borda);border-radius:999px;background:var(--cartao)}
+  .ag-nav-sem button{height:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;
+    color:var(--azul-esc);display:flex;align-items:center;justify-content:center;box-shadow:none;-webkit-tap-highlight-color:transparent}
+  .ag-nav-sem button:not(.ag-nav-hoje){width:30px}
+  .ag-nav-sem button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .ag-nav-sem button:active{background:var(--fundo)}
+  .ag-nav-sem .ag-nav-hoje{padding:0 12px;font-size:12px;font-weight:700;color:#fff;background:var(--terracota)}
+  .ag-nav-sem .ag-nav-hoje:active{background:var(--terracota);filter:brightness(.92)}
   #abaAgenda{padding:10px 6px 6px;border-radius:16px}
   #abaAgenda .ag-barra{margin:0 0 10px}
   #abaAgenda .ag-barra>:not(.ag-faixa){display:none!important}
