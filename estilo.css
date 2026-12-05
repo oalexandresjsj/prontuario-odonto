@@ -1159,6 +1159,104 @@ body.ag-deit-gir #toast.on{transform:translate(-50%,-50%) rotate(90deg) translat
 .agd-c.s-Agendado{border-left-width:1px}
 .agd-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .agd-c.s-Faltou span{text-decoration:line-through;color:var(--suave)}
+/* botão de menu da semana deitada (abre a lateral por cima da semana) */
+.agd-menu{position:relative;flex:none;width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid var(--borda);
+  border-radius:10px;background:var(--cartao);color:var(--azul-esc);display:flex;align-items:center;justify-content:center;
+  box-shadow:none;-webkit-tap-highlight-color:transparent}
+.agd-menu:hover{background:var(--cartao);color:var(--azul-esc)}
+.agd-menu:active{background:var(--fundo)}
+.agd-menu .badge{top:-6px;right:-6px;min-width:16px;height:16px;line-height:16px;font-size:9px;padding:0 4px;box-shadow:0 0 0 2px var(--cartao)}
+
+/* ---- semana deitada: menu lateral em duas colunas, aproveitando a tela deitada ----
+   coluna 1: marca, abas e perfil · coluna 2: mini calendário e lembretes
+   --aw / --ah = largura e altura da tela como o usuário vê (o app ajusta ao abrir e ao girar) */
+body.ag-deit-on #telaSistema .lateral{position:fixed;top:0;left:0;right:auto;bottom:0;height:auto;z-index:60;
+  width:min(600px,calc(var(--aw,100vw) * .8));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  grid-template-rows:56px auto minmax(0,1fr) auto;grid-template-areas:"dev cal" "abas cal" "abas lem" "perfil lem";
+  gap:8px 20px;align-items:start;flex-wrap:nowrap;
+  padding:12px 18px calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
+body.ag-deit-on #telaSistema.menu-aberto .lateral{transform:none;box-shadow:0 0 34px rgba(0,0,0,.4)}
+body.ag-deit-on #telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4)}
+body.ag-deit-on #telaSistema .lat-topo,body.ag-deit-on #telaSistema .lat-rec{display:none}
+body.ag-deit-on #telaSistema .lat-dev{grid-area:dev;display:flex;align-self:center;margin:0}
+body.ag-deit-on #telaSistema .lat-dev-avatar{display:flex;width:42px;height:42px}
+body.ag-deit-on #telaSistema .lat-dev-txt{display:block}
+body.ag-deit-on #telaSistema .lat-eng{width:40px;height:40px}
+body.ag-deit-on #telaSistema nav.abas{grid-area:abas;display:flex;flex-direction:column;flex-basis:auto;overflow:visible;gap:2px}
+body.ag-deit-on #telaSistema nav.abas a{justify-content:flex-start;padding:9px 12px;font-size:13.5px}
+body.ag-deit-on #telaSistema nav.abas a span{display:inline}
+body.ag-deit-on #telaSistema .lat-perfil{grid-area:perfil;display:flex;flex-direction:row;align-items:center;margin:0;padding:10px 2px 0}
+body.ag-deit-on #telaSistema .lat-perfil .avatar{display:flex;width:38px;height:38px;font-size:13.5px}
+body.ag-deit-on #telaSistema .lat-perfil .lat-txt{display:block}
+body.ag-deit-on #telaSistema .lat-perfil .lat-txt b{font-size:13.5px}
+body.ag-deit-on #telaSistema .minical{grid-area:cal;display:block;margin:0;padding:0 0 8px;border-top:0}
+body.ag-deit-on #telaSistema .mc-dia{height:27px}
+body.ag-deit-on #telaSistema .mc-dia span{width:26px;height:26px;font-size:11.5px}
+body.ag-deit-on #telaSistema .mc-topo button{width:34px;height:34px}
+body.ag-deit-on #telaSistema .lem-painel:not(.oculto){grid-area:lem;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding:0;border-bottom:0}
+body.ag-deit-on #telaSistema .lem-topo button{width:34px;height:34px}
+body.ag-deit-on #telaSistema .lem-lista{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+body.ag-deit-on #telaSistema .lem-item{padding:8px 10px}
+/* semana girada (sem travar a tela deitada): o menu gira junto e entra pelo lado esquerdo de quem olha */
+body.ag-deit-gir #telaSistema .lateral{top:0;left:100%;bottom:auto;height:var(--gh);transform-origin:top left;
+  transform:rotate(90deg) translateX(-105%);padding-left:calc(16px + env(safe-area-inset-top));padding-bottom:10px}
+body.ag-deit-gir #telaSistema.menu-aberto .lateral{transform:rotate(90deg)}
+
+/* ---- semana deitada: janelas e perguntas cabem na altura da tela deitada ---- */
+body.ag-deit-on .fundo-modal{padding:10px 16px}
+body.ag-deit-on .fundo-modal .modal{margin:auto 0;max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto;overscroll-behavior:contain}
+body.ag-deit-on .fundo-modal .modal:not(.agm){padding:14px 20px 12px}
+body.ag-deit-on .modal .acoes{margin-top:12px}
+/* botões da janela sempre à vista no rodapé, mesmo quando o conteúdo precisa rolar */
+body.ag-deit-on .fundo-modal .modal > .acoes{position:sticky;bottom:-12px;z-index:2;margin:10px 0 -12px;padding:10px 0 12px;
+  background:var(--cartao);border-top:1px solid var(--borda)}
+/* nova consulta / editar consulta: dados à esquerda, horários do dia à direita */
+body.ag-deit-on .modal:has(> .hpainel){max-width:min(800px,calc(var(--aw,100vw) - 32px))!important;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
+body.ag-deit-on .modal:has(> .hpainel) > *{grid-column:1}
+body.ag-deit-on .modal:has(> .hpainel) > label:has(+ .hpainel){grid-column:2;grid-row:1;margin-top:2px!important}
+body.ag-deit-on .modal:has(> .hpainel) > .hpainel{grid-column:2;grid-row:2 / span 40;align-self:stretch;contain:size;
+  min-height:150px;margin:4px 0 0;overflow-y:auto}
+body.ag-deit-on .modal:has(> .hpainel) > .acoes{grid-column:1 / -1}
+body.ag-deit-on .modal:has(> .hpainel) .grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.ag-deit-on .modal:has(> .hpainel) label,body.ag-deit-on .lem-modal label{margin:8px 0 4px}
+/* detalhe da consulta: mais compacto na altura */
+body.ag-deit-on .modal.agm{max-width:560px}
+body.ag-deit-on .agm-cab{padding:10px 14px 10px 18px;gap:12px}
+body.ag-deit-on .agm-av{width:40px;height:40px;font-size:13.5px}
+body.ag-deit-on .agm-lin{padding:7px 18px}
+body.ag-deit-on .agm-quando{padding-top:8px;padding-bottom:8px}
+body.ag-deit-on .agm-ico,body.ag-deit-on .agm-ic button{width:34px;height:34px}
+body.ag-deit-on .agm-obs{margin:2px 18px 4px;padding:8px 10px}
+body.ag-deit-on .agm-atender{width:calc(100% - 36px);margin:6px 18px 2px}
+body.ag-deit-on .agm-rod{padding:8px 14px 8px 18px}
+/* perguntas (reagendar, excluir...) */
+body.ag-deit-on .fundo-conf{padding:10px 16px}
+body.ag-deit-on .conf{max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto}
+body.ag-deit-on .conf-reag{max-width:480px}
+body.ag-deit-on .conf-reag .conf-corpo{padding:14px 18px 2px}
+body.ag-deit-on .rg-topo{margin-bottom:10px}
+body.ag-deit-on .rg-bloco{padding:8px 12px}
+body.ag-deit-on .rg-nota{margin-top:8px;padding:8px 12px}
+body.ag-deit-on .conf-reag .acoes{padding:10px 18px 12px}
+/* lembrete aberto pelo menu: duas colunas e na altura da tela */
+body.ag-deit-on .lem-modal-bg{padding:10px 16px}
+body.ag-deit-on .lem-modal{max-width:620px;max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto;padding:14px 20px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start}
+body.ag-deit-on .lem-modal > *{grid-column:1}
+body.ag-deit-on .lem-modal > h3,body.ag-deit-on .lem-modal > .acoes{grid-column:1 / -1}
+body.ag-deit-on .lem-modal > label:has(+ #lm_data){grid-row:2}
+body.ag-deit-on .lem-modal > #lm_data{grid-row:3}
+body.ag-deit-on .lem-modal > label:has(+ #lm_titulo){grid-row:4}
+body.ag-deit-on .lem-modal > #lm_titulo{grid-row:5}
+body.ag-deit-on .lem-modal > label:has(+ #lm_pac_nome){grid-column:2;grid-row:2}
+body.ag-deit-on .lem-modal > #lm_pac_nome{grid-column:2;grid-row:3}
+body.ag-deit-on .lem-modal > #lm_pac_res{grid-column:2;grid-row:4;align-self:start;z-index:2}
+body.ag-deit-on .lem-modal > label:has(+ #lm_notas){grid-column:2;grid-row:4}
+body.ag-deit-on .lem-modal > #lm_notas{grid-column:2;grid-row:5}
+body.ag-deit-on .lem-modal > input{align-self:start}
+body.ag-deit-gir .lem-modal-bg{inset:auto;top:0;left:100%;width:var(--gw);height:var(--gh);transform:rotate(90deg);transform-origin:top left}
 /* ---- celular: segurar e arrastar a consulta (agenda normal e semana deitada) ---- */
 .agd-c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .agd-c.arrastando,#gradeAgenda .cag.arrastando{opacity:.4;outline:2px dashed var(--terracota);outline-offset:-2px}

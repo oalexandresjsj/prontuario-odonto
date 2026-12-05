@@ -374,6 +374,7 @@ td.cob{color:#1e8e4e;font-weight:700}
   matchMedia("(max-width:700px)").addEventListener("change", posicionarEngrenagem);
 
   async function sair(){
+    fecharSemanaDeitada();   // a semana deitada fica por cima de tudo: fecha antes de voltar ao login
     await sb.auth.signOut();
     usuario = unidade = null; $("senha").value = "";
     mostrar("telaLogin");
@@ -487,6 +488,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const lem = document.querySelector(".lem-modal-bg");
     if (lem){ lem.remove(); return true; }
     if (!$("fundoModal").classList.contains("oculto")){ fecharModal(); return true; }
+    if (agDeit && $("telaSistema").classList.contains("menu-aberto")){ alternarMenu(false); return true; }   // menu aberto sobre a semana: fecha só o menu
     if (agDeit){ fecharSemanaDeitada(); return true; }   // semana deitada aberta: "voltar" fecha ela
     if ($("telaSistema").classList.contains("oculto")) return false;
     if ($("telaSistema").classList.contains("menu-aberto")){ alternarMenu(false); return true; }
@@ -539,6 +541,8 @@ td.cob{color:#1e8e4e;font-weight:700}
   // carregar=false só mostra a aba como estava (sem recarregar), usado pelo "Voltar"
   function abrirAba(nome, carregar = true){
     if (!podeAba(nome)) return;
+    // semana deitada aberta: escolher a Agenda no menu só fecha o menu; outra aba fecha a semana e volta ao celular em pé
+    if (agDeit && nome !== "agenda") fecharSemanaDeitada();
     // lembra a aba anterior (usado pelo botão voltar do celular)
     if (abaAtual && abaAtual !== nome){
       if (abaPilha[abaPilha.length - 1] === nome) abaPilha.pop();
@@ -707,7 +711,7 @@ td.cob{color:#1e8e4e;font-weight:700}
   const ehCelular = () => matchMedia("(max-width:700px)").matches;
   function mudarDia(n){ const cel = ehCelular(); $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * (cel ? 1 : 7)); mcMes = null; carregarAgenda(cel); }   // computador: de semana em semana; celular: de dia em dia
   function irHoje(){ $("diaAgenda").value = hojeISO(); mcMes = null; carregarAgenda(ehCelular()); }
-  function irParaDia(d){ $("diaAgenda").value = d;
+  function irParaDia(d){ $("diaAgenda").value = d; if (agDeit) alternarMenu(false);
     if ($("abaAgenda").classList.contains("oculto")) abrirAba("agenda"); else carregarAgenda(); }
 
   // ---- mini calendário da lateral ----
@@ -934,6 +938,8 @@ td.cob{color:#1e8e4e;font-weight:700}
     // girada: janelas e perguntas também aparecem deitadas, sem sair da semana
     document.body.classList.toggle("ag-deit-gir", g);
     document.body.style.setProperty("--gw", innerHeight + "px"); document.body.style.setProperty("--gh", innerWidth + "px");
+    // largura e altura da tela como o usuário vê (deitada), usadas pelo menu e pelas janelas
+    document.body.style.setProperty("--aw", (g ? innerHeight : innerWidth) + "px"); document.body.style.setProperty("--ah", (g ? innerWidth : innerHeight) + "px");
   }
   function fecharSemanaDeitada(){
     if (!agDeit) return;
@@ -957,7 +963,9 @@ td.cob{color:#1e8e4e;font-weight:700}
     const { mi, mf } = faixaAgenda(), nR = (mf - mi) / PASSO, dm = d => `${d.slice(8,10)}/${d.slice(5,7)}`;
     const SETA = p => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 
+    const mb = $("menuBadge"), nLem = mb && mb.classList.contains("on") ? mb.textContent : "";
     let html = `<div class="agd-topo">
+      <button type="button" class="agd-menu" data-menu aria-label="Abrir o menu">${SETA("M4 7h16M4 12h16M4 17h16")}<span class="badge${nLem ? " on" : ""}">${nLem}</span></button>
       <div class="ag-nav-sem"><button type="button" data-nav="-7" aria-label="Semana anterior">${SETA("M15 6l-6 6 6 6")}</button>
         <button type="button" class="ag-nav-hoje" data-nav="0">Hoje</button>
         <button type="button" data-nav="7" aria-label="Próxima semana">${SETA("M9 6l6 6-6 6")}</button></div>
@@ -993,6 +1001,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     el.querySelector(".agd-corpo").scrollTop = rolou;
     el.onclick = ev => {
       if (ev.target.closest("[data-fechar]")) return fecharSemanaDeitada();
+      if (ev.target.closest("[data-menu]")) return alternarMenu(true);
       const nav = ev.target.closest("[data-nav]");
       if (nav){ $("diaAgenda").value = +nav.dataset.nav ? somaDias(ini, +nav.dataset.nav) : hojeISO(); mcMes = null; return carregarAgenda(); }
       const c = ev.target.closest(".agd-c"), s = !c && ev.target.closest(".agd-slot");
@@ -1100,10 +1109,12 @@ td.cob{color:#1e8e4e;font-weight:700}
     [$("gradeAgenda"), $("agDeitada")].forEach(box => {
       box.addEventListener("touchstart", e => {
         if (e.touches.length !== 1){ encerra(); return; }
+        if ($("telaSistema").classList.contains("menu-aberto")) return;   // menu aberto: a agenda não arrasta
         const c = cardDe(e.target); if (!c || (c.matches(".cag") && !ehCelular())) return;
         const ag = agendaDoDia.find(x => x.id === c.dataset.id); if (!ag || NAO_ARRASTA.includes(ag.status)) return;
         x0 = ux = e.touches[0].clientX; y0 = uy = e.touches[0].clientY; clearTimeout(timer);
-        timer = setTimeout(() => { timer = 0; card = c; a = ag; toqueArrastou = true;
+        timer = setTimeout(() => { timer = 0; if ($("telaSistema").classList.contains("menu-aberto")) return;
+          card = c; a = ag; toqueArrastou = true;
           c.classList.add("arrastando"); document.body.classList.add("toque-arrasta");
           try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
           rolador = achaRolador(); marca(); rolaLoop = requestAnimationFrame(passoRola); }, 450);
@@ -1137,9 +1148,12 @@ td.cob{color:#1e8e4e;font-weight:700}
     f.addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarDia(dx < 0 ? 7 : -7); }, { passive: true }); })();
   // deslizar o dedo para o lado fecha a gaveta do menu
-  (() => { let x0 = 0; const l = document.querySelector(".lateral");
-    l.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
-    l.addEventListener("touchend", e => { if (e.changedTouches[0].clientX - x0 < -60) alternarMenu(false); }, { passive: true }); })();
+  // (na semana girada, o "lado esquerdo" de quem olha fica no alto da tela: o deslize é para cima)
+  (() => { let x0 = 0, y0 = 0; const l = document.querySelector(".lateral");
+    l.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    l.addEventListener("touchend", e => { const t = e.changedTouches[0];
+      const d = document.body.classList.contains("ag-deit-gir") ? t.clientY - y0 : t.clientX - x0;
+      if (d < -60) alternarMenu(false); }, { passive: true }); })();
   matchMedia("(max-width:700px)").addEventListener("change", () => { if (!$("abaAgenda").classList.contains("oculto")) carregarAgenda(); });
 
   // ---- busca de paciente na agenda ----
@@ -6692,6 +6706,8 @@ td.cob{color:#1e8e4e;font-weight:700}
     painel.classList.toggle("oculto", false);
     const nPend = ativos.filter(l => l.data_lembrete <= hoje).length, mb = $("menuBadge");
     if (mb){ mb.textContent = nPend; mb.classList.toggle("on", nPend > 0); }
+    const wb = document.querySelector("#agDeitada .agd-menu .badge");   // mesmo número no botão de menu da semana deitada
+    if (wb){ wb.textContent = nPend; wb.classList.toggle("on", nPend > 0); }
     if (!ativos.length){
       lista.innerHTML = '<div class="lem-vazio">Sem lembretes pendentes</div>';
       return;
