@@ -779,14 +779,7 @@ td.cob{color:#1e8e4e;font-weight:700}
           return `<div class="ag-dia${d === diaSel ? " on" : ""}${d === hoje ? " hoje" : ""}" data-d="${d}"><small>${DIAS_CURTO[diaSemana(d)]}</small><b>${+d.slice(8)}</b><i>${n || ""}</i></div>`; }).join("");
         agDias = [diaSel];
       }
-      // linhas: do 1º ao último horário dos turnos usados (e qualquer consulta fora deles)
-      const e = escala(); let mi = 24*60, mf = 0;
-      e.turnos.forEach((t, i) => { if (e.dias.some(d => d[i])){ mi = Math.min(mi, minDe(t.ini)); mf = Math.max(mf, minDe(t.fim)); } });
-      if (mi >= mf){ mi = 8*60; mf = 18*60; }
-      const slotM = a => { const m = minDe(horaHM(a.hora)); return m - m % PASSO; };
-      agendaDoDia.filter(a => a.status !== "Cancelado").forEach(a => { const m = minDe(horaHM(a.hora)); mi = Math.min(mi, m - m % PASSO);
-        mf = Math.max(mf, m + (a.duracao_min || PASSO)); });
-      mi -= mi % PASSO; if (mf % PASSO) mf += PASSO - mf % PASSO;
+      const { mi, mf } = faixaAgenda();
       const linhas = []; for (let m = mi; m < mf; m += PASSO) linhas.push(hDe(m));
       // cada linha = 30 min; a consulta ocupa as linhas do tempo dela e deixa um "+" no canto para encaixe
       const nR = (mf - mi) / PASSO, linhaDe = m => Math.floor((m - mi) / PASSO);
@@ -854,12 +847,122 @@ td.cob{color:#1e8e4e;font-weight:700}
         if (!el.classList.contains("tem") || ev.target.closest(".cmais")) novoAgendamento(el.dataset.h, el.dataset.d);
       };
       marcarBuscaAg();
+      desenharSemanaDeitada();   // se a semana deitada estiver aberta, acompanha
       // ao abrir a agenda pela 1ª vez, começa sempre no topo (primeiro horário)
       if (!carregarAgenda._rolou){
         carregarAgenda._rolou = true;
         $("gradeAgenda").scrollTop = 0;
       }
     } finally { agCarregando = false; }
+  }
+
+  // faixa de horários: do 1º ao último horário dos turnos usados (e qualquer consulta fora deles)
+  function faixaAgenda(){
+    const e = escala(); let mi = 24*60, mf = 0;
+    e.turnos.forEach((t, i) => { if (e.dias.some(d => d[i])){ mi = Math.min(mi, minDe(t.ini)); mf = Math.max(mf, minDe(t.fim)); } });
+    if (mi >= mf){ mi = 8*60; mf = 18*60; }
+    agendaDoDia.filter(a => a.status !== "Cancelado").forEach(a => { const m = minDe(horaHM(a.hora)); mi = Math.min(mi, m - m % PASSO);
+      mf = Math.max(mf, m + (a.duracao_min || PASSO)); });
+    mi -= mi % PASSO; if (mf % PASSO) mf += PASSO - mf % PASSO;
+    return { mi, mf };
+  }
+
+  // ---- celular: a semana inteira "deitada" (paisagem) ----
+  // Android: tela cheia e trava em paisagem. iPhone (não deixa travar): a agenda é desenhada girada 90°.
+  let agDeit = null;   // null = fechada · { tela: entrou em tela cheia, girar: desenhar girada se o celular estiver em pé }
+  const nomeCurto = c => { const p = String(nomeCid(c)).trim().split(/\s+/), seg = p.slice(1).find(x => !/^(d[aeo]s?|e)$/i.test(x));
+    return seg ? p[0] + " " + seg : p[0]; };   // "Maria da Silva Souza" → "Maria Silva"
+
+  async function abrirSemanaDeitada(){
+    if (agDeit) return;
+    agDeit = { tela: false, girar: false };
+    $("agDeitada").classList.remove("oculto"); document.body.classList.add("ag-deit-on");
+    desenharSemanaDeitada();
+    let travou = false;
+    try {
+      if (document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock){
+        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+        if (agDeit) agDeit.tela = true;
+        await screen.orientation.lock("landscape"); travou = true;
+      }
+    } catch (e) {
+      if (agDeit) agDeit.tela = false;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+    if (!agDeit) return;
+    agDeit.girar = !travou; ajustarSemanaDeitada();
+  }
+  function ajustarSemanaDeitada(){
+    if (!agDeit) return;
+    const el = $("agDeitada"), g = agDeit.girar && innerHeight > innerWidth;
+    el.classList.toggle("girada", g);
+    el.style.width = g ? innerHeight + "px" : ""; el.style.height = g ? innerWidth + "px" : "";
+  }
+  function fecharSemanaDeitada(){
+    if (!agDeit) return;
+    const tela = agDeit.tela; agDeit = null;
+    const el = $("agDeitada"); el.classList.add("oculto"); el.classList.remove("girada"); el.style.width = el.style.height = ""; el.innerHTML = "";
+    document.body.classList.remove("ag-deit-on");
+    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+    if (tela && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setTimeout(() => carregarAgenda(true), tela ? 400 : 0);   // volta a desenhar a agenda do celular (em pé)
+  }
+  addEventListener("resize", ajustarSemanaDeitada);
+  document.addEventListener("fullscreenchange", () => { if (agDeit && agDeit.tela && !document.fullscreenElement) fecharSemanaDeitada(); });   // "voltar" do Android
+
+  function desenharSemanaDeitada(){
+    if (!agDeit) return;
+    const ROW = 30, hoje = hojeISO(), ini = inicioSemana($("diaAgenda").value || hojeISO());
+    const ativas = agendaDoDia.filter(a => a.status !== "Cancelado");
+    // só os dias de expediente (e os que tiverem consulta marcada)
+    let dias = [...Array(7)].map((_, i) => somaDias(ini, i)).filter(d => temAtendimento(diaSemana(d)) || ativas.some(a => a.data === d));
+    if (!dias.length) dias = [...Array(7)].map((_, i) => somaDias(ini, i));
+    const { mi, mf } = faixaAgenda(), nR = (mf - mi) / PASSO, dm = d => `${d.slice(8,10)}/${d.slice(5,7)}`;
+    const SETA = p => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
+
+    let html = `<div class="agd-topo">
+      <div class="ag-nav-sem"><button type="button" data-nav="-7" aria-label="Semana anterior">${SETA("M15 6l-6 6 6 6")}</button>
+        <button type="button" class="ag-nav-hoje" data-nav="0">Hoje</button>
+        <button type="button" data-nav="7" aria-label="Próxima semana">${SETA("M9 6l6 6-6 6")}</button></div>
+      <b class="agd-per">${dm(ini)} a ${dm(somaDias(ini, 6))}</b>
+      <button type="button" class="agd-x" data-fechar aria-label="Fechar a semana">${SETA("M6 6l12 12M18 6 6 18")}</button></div>
+      <div class="agd-corpo"><div class="agd-grade" style="grid-template-columns:40px repeat(${dias.length},minmax(0,1fr))">
+      <div class="agd-cab agd-canto"></div>`;
+    html += dias.map(d => { const n = ativas.filter(a => a.data === d).length;
+      return `<div class="agd-cab${d === hoje ? " hoje" : ""}">${DIAS_CURTO[diaSemana(d)]} <b>${+d.slice(8)}</b>${n ? `<i>${n}</i>` : ""}</div>`; }).join("");
+    html += `<div class="agd-horas">${[...Array(nR)].map((_, r) => { const h = hDe(mi + r * PASSO); return `<div>${h.endsWith(":00") ? h : ""}</div>`; }).join("")}</div>`;
+    dias.forEach(d => {
+      const dow = diaSemana(d);
+      let col = `<div class="agd-col${d === hoje ? " hoje" : ""}" style="height:${nR * ROW}px">`;
+      for (let r = 0; r < nR; r++){ const h = hDe(mi + r * PASSO);
+        col += `<div class="agd-slot${h.endsWith(":00") ? "" : " meia"}${horarioAberto(dow, h) ? "" : " fechado"}" data-d="${d}" data-h="${h}"></div>`; }
+      // consultas que se sobrepõem dividem a largura da coluna
+      const itens = ativas.filter(a => a.data === d).map(a => { const i = minDe(horaHM(a.hora)); return { a, i, f: i + (a.duracao_min || PASSO) }; })
+        .sort((x, y) => x.i - y.i || x.a.hora.localeCompare(y.a.hora));
+      let fimG = -1, grupo = null;
+      const grupos = [];
+      itens.forEach(x => { if (x.i >= fimG){ grupo = []; grupos.push(grupo); } grupo.push(x); fimG = Math.max(fimG, x.f); });
+      grupos.forEach(g => { const pistas = [];
+        g.forEach(x => { let p = pistas.findIndex(f => f <= x.i); if (p < 0){ p = pistas.length; pistas.push(0); } pistas[p] = x.f; x.p = p; });
+        g.forEach(x => { x.n = pistas.length; }); });
+      itens.forEach(x => { const a = x.a;
+        col += `<div class="agd-c ${classeStatus(a.status)}" data-id="${a.id}" style="top:${(x.i - mi) / PASSO * ROW + 1}px;height:${(x.f - x.i) / PASSO * ROW - 2}px;left:calc(${x.p / x.n * 100}% + 1px);width:calc(${100 / x.n}% - 2px)"
+          title="${esc(horaHM(a.hora) + " · " + nomeCid(a.cidadaos))}"><span>${esc(nomeCurto(a.cidadaos))}</span></div>`; });
+      html += col + "</div>";
+    });
+    const el = $("agDeitada"), corpo = el.querySelector(".agd-corpo"), rolou = corpo ? corpo.scrollTop : 0;
+    el.innerHTML = html + "</div></div>";
+    el.querySelector(".agd-corpo").scrollTop = rolou;
+    el.onclick = ev => {
+      if (ev.target.closest("[data-fechar]")) return fecharSemanaDeitada();
+      const nav = ev.target.closest("[data-nav]");
+      if (nav){ $("diaAgenda").value = +nav.dataset.nav ? somaDias(ini, +nav.dataset.nav) : hojeISO(); mcMes = null; return carregarAgenda(); }
+      const c = ev.target.closest(".agd-c"), s = !c && ev.target.closest(".agd-slot");
+      if (!c && !s) return;
+      if (s && aparUni.bloquearForaExpediente && s.classList.contains("fechado")) return;
+      if (agDeit.girar && el.classList.contains("girada")) fecharSemanaDeitada();   // girada: a janela abre com o celular em pé
+      if (c) abrirAgendamento(c.dataset.id); else novoAgendamento(s.dataset.h, s.dataset.d);
+    };
   }
 
   // ---- computador: arrastar a consulta para outro horário/dia e soltar → pergunta se reagenda ----

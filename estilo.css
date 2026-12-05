@@ -1104,7 +1104,49 @@ html[data-tema="escuro"] .st[class*="s-"]{background:rgba(255,255,255,.1)}
     border-left:5px solid var(--c,var(--cinza));border-radius:12px;padding:0 10px;box-shadow:none}
   #gradeAgenda .cag.s-Agendado{border-left:1px solid var(--cel-bh)}
   #gradeAgenda .cag.longo small{font-size:11px}
+  /* botão "expandir": abre a semana inteira deitada */
+  .ag-expandir{width:34px;height:34px;min-height:34px;margin:0 4px 0 2px;padding:0;flex:none;display:flex;align-items:center;
+    justify-content:center;border:1px solid var(--borda);border-radius:50%;background:var(--cartao);color:var(--azul-esc);
+    box-shadow:none;-webkit-tap-highlight-color:transparent}
+  .ag-expandir svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .ag-expandir:active{background:var(--fundo)}
 }
+/* ---- semana deitada (celular em paisagem, ou girada no iPhone) ---- */
+body.ag-deit-on{overflow:hidden}
+.ag-deitada{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--cartao);color:var(--texto);
+  padding:6px 8px 0 calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+.ag-deitada.girada{inset:auto;top:0;left:100%;transform:rotate(90deg);transform-origin:top left;padding:6px 8px 0}
+.agd-topo{display:flex;align-items:center;gap:10px;height:40px;flex:none}
+.agd-topo .ag-nav-sem{display:flex;align-items:center;height:32px;padding:2px;border:1px solid var(--borda);border-radius:999px;background:var(--cartao)}
+.agd-topo .ag-nav-sem button,.agd-x{height:26px;min-height:26px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;
+  color:var(--azul-esc);display:flex;align-items:center;justify-content:center;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.agd-topo .ag-nav-sem button:not(.ag-nav-hoje){width:28px}
+.agd-topo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.agd-topo .ag-nav-hoje{padding:0 12px;font-size:12px;font-weight:700;color:#fff;background:var(--terracota)}
+.agd-per{font-size:14px;font-weight:700;color:var(--azul-esc);letter-spacing:-.01em}
+.agd-x{margin-left:auto;width:32px;height:32px;border:1px solid var(--borda);background:var(--cartao)}
+.agd-corpo{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.agd-grade{display:grid;grid-template-rows:auto auto;min-width:0}
+.agd-cab{position:sticky;top:0;z-index:3;height:30px;display:flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--cartao);border-bottom:2px solid var(--cel-bh);font-size:11px;font-weight:600;color:var(--suave);letter-spacing:.03em}
+.agd-cab b{font-size:13px;color:var(--texto)}
+.agd-cab.hoje b{color:var(--terracota)}
+.agd-cab i{font-style:normal;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--borda);color:var(--suave);
+  font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.agd-canto{left:0;z-index:4}
+.agd-horas div{height:30px;font-size:10.5px;font-weight:700;color:var(--suave);font-variant-numeric:tabular-nums;line-height:1;
+  padding-top:3px;border-top:1px solid transparent}
+.agd-col{position:relative;border-left:1px solid var(--cel-bv)}
+.agd-col.hoje{background:rgba(244,114,30,.04)}
+.agd-slot{height:30px;border-top:1px solid var(--cel-bh)}
+.agd-slot.meia{border-top-style:dashed}
+.agd-slot.fechado{background:repeating-linear-gradient(135deg,var(--cel-fl) 0 6px,var(--cel-fd) 6px 12px)}
+.agd-c{position:absolute;display:flex;align-items:flex-start;padding:3px 5px;overflow:hidden;cursor:pointer;
+  background:var(--cartao);border:1px solid var(--cel-bh);border-left:4px solid var(--c,var(--cinza));border-radius:7px;
+  font-size:11px;font-weight:700;text-transform:uppercase;line-height:1.15;color:var(--texto);-webkit-tap-highlight-color:transparent}
+.agd-c.s-Agendado{border-left-width:1px}
+.agd-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.agd-c.s-Faltou span{text-decoration:line-through;color:var(--suave)}
 /* ============================================================
    22. CELULAR 700px — Configurações
    ============================================================ */
