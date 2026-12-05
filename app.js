@@ -4329,13 +4329,20 @@ td.cob{color:#1e8e4e;font-weight:700}
   const VAGAS = [[0, 100], [104, 152], [156, 256]];    // faixas verticais das 3 vistas no desenho
   let sprite = null;              // o que está valendo agora: { base: Map(dente -> {dados, classe, vista, regiao, caixaCoroa, vagas}) }
   let spritePerm = null, spriteDec = null;   // imagens da unidade (permanente e decídua)
-  let visualUni = "personalizada";           // padrão da unidade: "personalizada" ou "desenho"
+  let padraoPerm = null, padraoDec = null;   // imagens 3D padrão do sistema (bucket privado "odontograma-padrao")
+  const BUCKET_PADRAO = "odontograma-padrao";
+  let visualUni = "padrao";                  // padrão da unidade: "padrao" (3D do sistema), "personalizada" (imagem da unidade) ou "desenho" (2D)
   let spritePronto = Promise.resolve(null);
-  // imagem ou desenho: vale a escolha do profissional; se ele não escolheu, vale o padrão da unidade
-  const visualOdo = () => prefs.odontograma_visual === "personalizada" || prefs.odontograma_visual === "desenho" ? prefs.odontograma_visual : visualUni;
+  // quem escolheu para si vale; se não escolheu, vale o padrão da unidade
+  const VISUAIS = ["padrao", "personalizada", "desenho"];
+  const visualOdo = () => VISUAIS.includes(prefs.odontograma_visual) ? prefs.odontograma_visual : visualUni;
   function aplicarSprite(){
-    if (visualOdo() !== "personalizada" || (!spritePerm && !spriteDec)) return sprite = null;
-    return sprite = { base: new Map([...(spritePerm?.base || []), ...(spriteDec?.base || [])]) };
+    const v = visualOdo(), padrao = v === "padrao";
+    if (v === "desenho") return sprite = null;
+    // "imagem da unidade": a dentição que a unidade não personalizou usa o 3D padrão do sistema
+    const perm = padrao ? padraoPerm : spritePerm || padraoPerm, dec = padrao ? padraoDec : spriteDec || padraoDec;
+    if (!perm && !dec) return sprite = null;
+    return sprite = { base: new Map([...(perm?.base || []), ...(dec?.base || [])]) };
   }
   const pendentes = new Map();
 
@@ -4576,14 +4583,24 @@ td.cob{color:#1e8e4e;font-weight:700}
     spritePronto = (async () => {
       const { data } = await lida;
       estiloOdo = data?.odontograma_estilo === "Acadêmico" ? "Acadêmico" : "PEC";
-      visualUni = data?.odontograma_padrao_visual === "desenho" ? "desenho" : "personalizada";
+      visualUni = VISUAIS.includes(data?.odontograma_padrao_visual) ? data.odontograma_padrao_visual : "padrao";
       const ler = async (src, cortes, tipo) => {
         if (!src) return null;
         try { return await prepararSprite(src, cortes, tipo); }
         catch(e){ console.warn("Imagem do odontograma inválida:", e); return null; }
       };
-      [spritePerm, spriteDec] = await Promise.all([ler(data?.odontograma_imagem, data?.odontograma_cortes, "perm"),
-        ler(data?.odontograma_imagem_decidua, data?.odontograma_cortes_decidua, "dec")]);
+      // padrão do sistema: arquivo privado no Supabase, baixado só por quem está logado
+      const padraoLer = async (arq, tipo) => {
+        try {
+          const { data: blob, error } = await sb.storage.from(BUCKET_PADRAO).download(arq);
+          if (error || !blob) return null;
+          return await prepararSprite(URL.createObjectURL(blob), null, tipo);
+        } catch(e){ console.warn("Imagem 3D padrão indisponível:", e); return null; }
+      };
+      [spritePerm, spriteDec, padraoPerm, padraoDec] = await Promise.all([
+        ler(data?.odontograma_imagem, data?.odontograma_cortes, "perm"),
+        ler(data?.odontograma_imagem_decidua, data?.odontograma_cortes_decidua, "dec"),
+        padraoLer("perm.webp", "perm"), padraoLer("dec.webp", "dec")]);
       return aplicarSprite();
     })();
     return spritePronto;
@@ -4644,10 +4661,10 @@ td.cob{color:#1e8e4e;font-weight:700}
       <div class="cfg-linha"><span>Tamanho da letra</span><div>${opcoes([["Menor", "Menor"], ["Normal", "Normal"], ["Maior", "Maior"]], prefs.letra || "Normal", "data-letra")}</div></div>
       <div class="cfg-linha"><span>Pronome</span><div>${opcoes([["Ele", "Ele (Cirurgião-dentista)"], ["Ela", "Ela (Cirurgiã-dentista)"]], prefs.pronome || "", "data-pron")}
         <small style="display:block;width:100%;color:var(--suave);margin-top:4px">Aparece na emissão dos seus documentos, como o orçamento.</small></div></div>
-      <div class="cfg-linha"><span>Dentes do odontograma</span><div>${opcoes([["", "Padrão do consultório"], ["personalizada", "Imagem personalizada"], ["desenho", "Desenho padrão"]],
+      <div class="cfg-linha"><span>Dentes do odontograma</span><div>${opcoes([["", "Padrão do consultório"], ["padrao", "Imagem 3D padrão"], ["personalizada", "Imagem da unidade"], ["desenho", "Desenho 2D"]],
         prefs.odontograma_visual || "", "data-odov")}
         <small style="display:block;width:100%;color:var(--suave);margin-top:4px">Vale só para você, na dentição permanente e na decídua.
-          O padrão do consultório hoje é: ${visualUni === "desenho" ? "desenho padrão" : "imagem personalizada"}.</small></div></div>
+          O padrão do consultório hoje é: ${({ padrao: "imagem 3D padrão", personalizada: "imagem da unidade", desenho: "desenho 2D" })[visualUni]}.</small></div></div>
       <div id="ap_msg" class="msg"></div></div>`;
     const salvar = async () => {
       gravarLocal("po_prefs", prefs); aplicarAparencia(); cfgAparencia();
@@ -4803,7 +4820,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const secImg = (tipo) => { const perm = tipo === "perm", tem = !!(perm ? spritePerm : spriteDec);
       return `<h4 style="margin-top:18px"><span>${perm ? "Imagem dos dentes permanentes" : "Imagem dos dentes decíduos"}</span></h4>
         <p style="font-size:13px;margin:4px 0 10px">Escolha uma imagem com os dentes ${perm ? "permanentes" : "decíduos"} para o odontograma de <b>${esc(unidade.nome)}</b>.
-          Hoje está usando: <b>${tem ? "imagem personalizada" : "desenho padrão do app"}</b>.</p>
+          Hoje está usando: <b>${tem ? "a imagem da sua unidade" : "o padrão escolhido abaixo"}</b>.</p>
         <div class="nada" style="line-height:1.6">Como a imagem precisa estar:
           fundo branco · arcada <b>superior em cima</b> e <b>inferior embaixo</b> · ${perm ? 16 : 10} dentes lado a lado em cada uma, na ordem
           ${perm ? "18 → 28 e 48 → 38" : "55 → 65 e 85 → 75"} · 3 vistas por dente (superior: vestibular, oclusal, palatina; inferior: lingual, oclusal, vestibular) ·
@@ -4811,7 +4828,7 @@ td.cob{color:#1e8e4e;font-weight:700}
         <div class="acoes" style="justify-content:flex-start">
           <label class="sec" style="display:inline-block;margin:0;padding:10px 14px;border:1px solid var(--borda);border-radius:8px;color:var(--azul);font-weight:600;font-size:13px;cursor:pointer">
             Escolher imagem<input type="file" data-arq="${tipo}" accept="image/png,image/jpeg,image/webp" style="display:none"></label>
-          ${tem ? `<button class="sec" data-padrao="${tipo}">Voltar ao desenho padrão</button>` : ""}
+          ${tem ? `<button class="sec" data-padrao="${tipo}">Remover a imagem da unidade</button>` : ""}
         </div>
         <div id="cfg_msg_${tipo}" class="msg"></div>
         <div id="cfg_previa_${tipo}"></div>`; };
@@ -4831,7 +4848,7 @@ td.cob{color:#1e8e4e;font-weight:700}
         ${secImg("dec")}
         <h4 style="margin-top:18px"><span>Padrão para os profissionais</span></h4>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-          <div class="seg" id="cfg_visual">${[["personalizada","Imagem personalizada"],["desenho","Desenho padrão"]].map(([k, t]) =>
+          <div class="seg" id="cfg_visual">${[["padrao","Imagem 3D padrão"],["personalizada","Imagem da unidade"],["desenho","Desenho 2D"]].map(([k, t]) =>
             `<button data-visual="${k}" class="${visualUni === k ? "on" : ""}">${t}</button>`).join("")}</div>
           <span id="cfg_visual_msg" class="msg" style="margin:0"></span></div>
         <div class="nada" style="margin-top:6px">Vale para quem não escolheu nada. Cada profissional pode mudar só para si em Configurações → Aparência.</div>
@@ -4839,7 +4856,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     $("cfg_corpo").querySelectorAll("[data-arq]").forEach(i => i.onchange = e => e.target.files[0] && analisarArquivo(e.target.files[0], i.dataset.arq));
     $("cfg_corpo").querySelectorAll("[data-padrao]").forEach(b => b.onclick = async () => {
       const perm = b.dataset.padrao === "perm";
-      if (!await confirmar(`Voltar ao desenho padrão dos dentes ${perm ? "permanentes" : "decíduos"}?`)) return;
+      if (!await confirmar(`Remover a imagem da unidade dos dentes ${perm ? "permanentes" : "decíduos"}? O odontograma volta ao padrão escolhido abaixo.`)) return;
       const { error } = await sb.from("configuracoes_unidade").upsert(perm
         ? { unidade_id: unidade.id, odontograma_imagem: null, odontograma_cortes: null }
         : { unidade_id: unidade.id, odontograma_imagem_decidua: null, odontograma_cortes_decidua: null });
