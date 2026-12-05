@@ -467,6 +467,9 @@ html[data-tema="escuro"] .cal-pop{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .pr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .fr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));grid-auto-rows:1fr;gap:12px;margin-top:12px}
 .fr-grade>.bloco,#pr_lembretes>.bloco{height:100%;box-sizing:border-box}
+/* texto longo sem espaços (e-mail, nota, nome de remédio) não alarga a coluna além da tela */
+.pr-geral>*,.fr-grade>*{min-width:0}
+.linha .grow{overflow-wrap:anywhere}
 .bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 14px;box-shadow:0 1px 2px rgba(31,42,46,.04)}
 .bloco h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--verde);
   display:flex;align-items:center;font-weight:700}
