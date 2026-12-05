@@ -1159,7 +1159,10 @@ html[data-tema="escuro"] .st[class*="s-"]{background:rgba(255,255,255,.1)}
   .proc-lista .linha>.grow{order:1}
   .proc-lista .linha .sel-pag{font-size:12px;padding:5px 8px;max-width:100%;width:auto}
   .proc-lista .linha .tag-proc{font-size:11px;padding:3px 10px}
-  .totais-plano{flex-direction:column;gap:8px;padding:10px}
+  /* plano: uma linha por procedimento — nome/local à esquerda, preço e × à direita */
+  .proc-lista.plano-compacto .linha{flex-direction:row;align-items:center;gap:8px;padding:8px 0}
+  .proc-lista.plano-compacto .linha .grow{width:auto}
+  .proc-lista.plano-compacto .linha .preco-proc{white-space:nowrap;font-weight:600}  .totais-plano{flex-direction:column;gap:8px;padding:10px}
   .totais-plano .principal b{font-size:16.5px}
   .odo-tit{position:sticky;top:0;z-index:4;background:var(--fundo);padding:6px 0 4px;margin:4px 0 2px;font-size:10px}
   .plano-ativo .bloco{padding:8px 10px;border:none;box-shadow:none;border-radius:0;background:transparent}

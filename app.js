@@ -3672,9 +3672,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const linhaProc = p => `<div class="linha"><div class="grow"><b>${esc(p.procedimento)}</b>
         <small>${esc(textoLocal(p))}${(p.quantidade || 1) > 1 ? " · " + p.quantidade + "×" : ""}${p.realizado_em ? " · " + new Date(p.realizado_em).toLocaleDateString("pt-BR") : ""}${p.descricao ? " · " + esc(p.descricao) : ""}</small></div>
         ${verValores ? (p.pagador && chavePagador(p) !== st.pagador ? `<span class="pag-chip" title="Este item não segue o pagador do plano">${esc(p.pagador)}</span>` : "") + htmlPreco(p) : ""}
-        ${ed && etapaOk && st.opts.modoPlano && p.status === "Planejado" ? `<select class="sel-pag" data-etp="${p.id}" title="Etapa do tratamento">${ETAPAS.map((n, k) =>
-          `<option value="${k + 1}" ${k + 1 === etapaDe(p) ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
-        <span class="tag-proc ${p.status}">${p.status}</span>
+        ${p.status === "Planejado" ? "" : `<span class="tag-proc ${p.status}">${p.status}</span>`}
         ${ed && p.status === "Planejado" && st.opts.atendimentoId ? `<button class="mini" data-feito="${p.id}">Fazer hoje</button>` : ""}
         ${ed ? `<button class="x" data-cancela="${p.id}" title="Cancelar">×</button>` : ""}</div>`;
     const opPeriodo = `<option value="atual" ${atual ? "selected" : ""}>Atual</option>` +
@@ -3701,8 +3699,7 @@ td.cob{color:#1e8e4e;font-weight:700}
       ${hoje.length ? `<div class="odo-tit">Feito neste atendimento <span class="cont">${hoje.length}</span></div><div class="proc-lista">${hoje.map(linhaProc).join("")}</div>` : ""}
       <div class="odo-tit">Plano de tratamento <span class="cont">${pend.length}</span></div>
       ${verValores ? htmlLinhaPagador(st, ed) : ""}
-      <div class="proc-lista">${pend.length ? [1,2,3,4,5].map(e => { const its = pend.filter(p => etapaDe(p) === e);
-          return its.length ? `<div class="etapa-tit"><i class="dot" style="background:${COR_ETAPA[e - 1]}"></i>${ETAPAS[e - 1]}</div>` + its.map(linhaProc).join("") : ""; }).join("")
+      <div class="proc-lista plano-compacto">${pend.length ? [1,2,3,4,5].map(e => pend.filter(p => etapaDe(p) === e).map(linhaProc).join("")).join("")
         : `<div class="nada">${sugestoes.length ? "Nenhum procedimento colocado no plano ainda." : "Nada pendente."}</div>`}</div>
       ${verValores ? htmlTotaisPlano(pend) : ""}
       ${finOk() && atual && pend.length && !st.opts.atendimentoId && st.opts.editavel ? `<div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:8px">
@@ -5272,7 +5269,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const lerProf = campos => sb.from("profissionais").select(campos).eq("id", o.profissional_id).maybeSingle();
     let [{ data: cid }, { data: prof, error: eProf }] = await Promise.all([
       sb.from("cidadaos").select("*").eq("id", o.cidadao_id).single(),
-      lerProf("nome, conselho, registro_conselho, uf_conselho, preferencias")]);
+      lerProf("nome, conselho, registro_conselho, uf_conselho, preferencias, foto")]);
     if (eProf) ({ data: prof } = await lerProf("nome, conselho, registro_conselho, uf_conselho"));   // modulo20 ainda não rodado
     const pron = prof?.preferencias?.pronome || (o.profissional_id === usuario.id ? prefs.pronome : null);
     const tituloProf = pron === "Ela" ? "Cirurgiã-dentista" : pron === "Ele" ? "Cirurgião-dentista" : "Cirurgião(ã)-dentista";
@@ -5295,12 +5292,38 @@ td.cob{color:#1e8e4e;font-weight:700}
       pg.cartao && saldo > 0 ? `<div class="fp"><b>Cartão de crédito</b><span>${antes}${pg.cartaoMax > 1 ? `até <b>${pg.cartaoMax}x de ${fmtR(saldo / pg.cartaoMax)}</b> sem juros` : fmtR(saldo)}</span></div>` : "",
       pg.boleto && saldo > 0 ? `<div class="fp"><b>Boleto parcelado</b><span>${antes}${opcoesBoleto(pg.boletoMax).map(n => `<b>${n}x</b> de ${boleto(n)}`).join("<br>")}</span></div>` : ""
     ].join("");
+    // identidade no topo: nome da clínica ou nome do profissional (escolhida na janela; lembra a última)
+    let idTopo = "cli"; try { idTopo = localStorage.getItem("omni_orc_id") === "pro" && prof?.nome ? "pro" : "cli"; } catch (e) {}
+    const corId = corDoc();
+    // 1ª fase: a janela abre só para conferir/editar; a impressora só é chamada no botão "Imprimir"
+    const barraId = `<style>.barra-id{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:-36px -40px 20px;padding:10px 12px;background:#f4f6f7;border-bottom:1px solid #e1e6e8;font-size:8.5pt;color:#6b7478}
+.barra-id button{font:inherit;border:1px solid #d5dbdd;background:#fff;color:#1F2A2E;border-radius:999px;padding:5px 12px;cursor:pointer}
+.barra-id button.on{background:${corId};border-color:${corId};color:#fff}.barra-id .imp{margin-left:10px;background:${corId};border-color:${corId};color:#fff;font-weight:bold;padding:6px 18px}
+.barra-id .dica{width:100%;text-align:center;font-size:8pt;color:#8a9397}
+body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
+[contenteditable]:focus{outline:none}
+@media print{.barra-id{display:none}body{zoom:1!important}}
+@media screen{body.estreito{margin:0 auto}body.estreito .barra-id{font-size:13px}}</style>
+      <div class="barra-id" contenteditable="false">${prof?.nome ? `<span>No topo:</span><button data-esc="cli" onclick="escId('cli')">Clínica</button><button data-esc="pro" onclick="escId('pro')">Profissional</button>` : ""}
+        <button class="imp" onclick="print()">Imprimir</button>
+        <span class="dica">Clique em qualquer texto ou valor do orçamento para alterar antes de imprimir.</span></div>
+      <script>function escId(m){document.body.dataset.id=m;document.querySelectorAll("[data-esc]").forEach(b=>b.classList.toggle("on",b.dataset.esc===m));try{localStorage.setItem("omni_orc_id",m)}catch(e){}}<\/script>`;
+    // cabeçalho: imagem à esquerda, informações ao lado
+    const fotoProf = prof?.foto || (o.profissional_id === usuario.id ? usuario.foto : null);
+    const endCli = String(aparUni.endereco || "").trim();
+    const imgCli = logoUni ? logoDoc(48) : `<div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>`;
+    const imgPro = fotoProf ? `<img class="foto-pro" src="${fotoProf}">` : `<div class="foto-pro ini">${esc(iniciais(prof?.nome || ""))}</div>`;
     const w = window.open("", "_blank", "width=900,height=1000");
     if (!w){ alert("O navegador bloqueou a janela do orçamento. Permita pop-ups para este site."); return; }
-    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento${o.numero ? " " + nOrc(o.numero) : ""} · ${esc(nomeCid(c))}</title>${estiloImpressao(CSS_IMP_ORCAMENTO())}
-</head><body>
-      <div class="topo"><div class="marca">${logoUni ? logoDoc(36) : `<div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 5.2c-1.3-1-2.6-1.5-4-1.3C5.3 4.2 4 6.5 4.2 9.3c.2 2.4 1 4.2 1.5 6.3.4 1.9.7 4.3 2.1 4.3 1.6 0 1.7-3.4 2.4-5 .4-.9 1-1.2 1.8-1.2s1.4.3 1.8 1.2c.7 1.6.8 5 2.4 5 1.4 0 1.7-2.4 2.1-4.3.5-2.1 1.3-3.9 1.5-6.3.2-2.8-1.1-5.1-3.8-5.4-1.4-.2-2.7.3-4 1.3z"/></svg></div>`}
-        <div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orçamento${o.numero ? " " + nOrc(o.numero) : ""} · ${esc(nomeCid(c))}</title>${estiloImpressao(CSS_IMP_ORCAMENTO())}
+<style>.topo .marca{gap:12px;text-align:left}.topo .marca .logo{width:48px;height:48px;flex:none}.topo .marca .logo svg{width:30px;height:30px}
+.foto-pro{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}.foto-pro.ini{display:grid;place-items:center;background:${corId};color:#fff;font-weight:bold;font-size:13pt}
+.topo .marca small{line-height:1.35}</style>
+</head><body data-id="${idTopo}" contenteditable="true" spellcheck="false">${barraId}
+      <div class="topo"><div class="marca id-cli">${imgCli}
+          <div><b>${esc(unidade.nome)}</b><small>${endCli ? esc(endCli) : unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
+        ${prof?.nome ? `<div class="marca id-pro">${imgPro}
+          <div><b>${esc(prof.nome)}</b><small>${tituloProf}</small>${registroProf ? `<small>${registroProf}</small>` : ""}</div></div>` : ""}
         <div class="num"><b>ORÇAMENTO${o.numero ? " " + nOrc(o.numero) : ""}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
       <h1>Plano de tratamento odontológico</h1>
       <div class="pac"><span><b>Paciente:</b> ${esc(nomeCid(c))}</span>${c.data_nascimento ? `<span><b>Idade:</b> ${esc(idade(c.data_nascimento))}</span>` : ""}
@@ -5330,7 +5353,13 @@ td.cob{color:#1e8e4e;font-weight:700}
         <div>${esc(prof?.nome || "")}<br><span class="tit-prof">${tituloProf}</span>${registroProf ? `<br><small>${registroProf}</small>` : ""}</div></div>
       <div class="rod">Orçamento válido até ${dataBR(o.validade)}. Valores sujeitos a alteração após essa data ou se o plano de tratamento mudar.</div>
       </div>
-      <script>window.onload = () => setTimeout(() => print(), 300)<\/script></body></html>`);
+      <script>escId(document.body.dataset.id);
+        // celular: a folha A4 encolhe para caber na tela, mas a barra (Clínica/Profissional/Imprimir) mantém tamanho de toque
+        (function(){ const b = document.querySelector(".barra-id");
+          const ajustar = () => { const s = innerWidth < 860 ? innerWidth / 860 : 1;
+            document.body.style.zoom = s < 1 ? s : ""; document.body.classList.toggle("estreito", s < 1);
+            b.style.zoom = s < 1 ? 1 / s : ""; b.style.margin = s < 1 ? (-36 * s) + "px " + (-40 * s) + "px " + (20 * s) + "px" : ""; };
+          ajustar(); addEventListener("resize", ajustar); })();<\/script></body></html>`);
     w.document.close();
   }
 
