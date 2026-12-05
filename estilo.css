@@ -1015,6 +1015,8 @@ html[data-tema="escuro"] .st[class*="s-"]{background:rgba(255,255,255,.1)}
     overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
   #telaSistema.menu-aberto .lateral{transform:none;box-shadow:0 0 34px rgba(0,0,0,.4)}
   #telaSistema .lat-fundo{display:none}
+  /* menu aberto: o dedo só mexe a gaveta (o app rola ela); a página atrás fica parada */
+  #telaSistema.menu-aberto .lateral,#telaSistema.menu-aberto .lat-fundo{touch-action:none;overscroll-behavior:contain}
   #telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4)}
   #telaSistema .lat-topo,#telaSistema .lat-rec{display:none}
   #telaSistema .lat-dev{display:flex;margin:0 0 2px}
@@ -1176,6 +1178,7 @@ body.ag-deit-on #telaSistema .lateral{position:fixed;top:0;left:0;right:auto;bot
   overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
 body.ag-deit-on #telaSistema.menu-aberto .lateral{transform:none;box-shadow:0 0 34px rgba(0,0,0,.4)}
 body.ag-deit-on #telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4)}
+body.ag-deit-on #telaSistema.menu-aberto .lateral,body.ag-deit-on #telaSistema.menu-aberto .lat-fundo{touch-action:none}
 body.ag-deit-on #telaSistema .lat-topo,body.ag-deit-on #telaSistema .lat-rec{display:none}
 body.ag-deit-on #telaSistema .lat-dev{display:flex;margin:0 0 2px}
 body.ag-deit-on #telaSistema .lat-dev-avatar{display:flex;width:42px;height:42px}

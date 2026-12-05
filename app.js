@@ -1149,11 +1149,22 @@ td.cob{color:#1e8e4e;font-weight:700}
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarDia(dx < 0 ? 7 : -7); }, { passive: true }); })();
   // deslizar o dedo para o lado fecha a gaveta do menu
   // (na semana girada, o "lado esquerdo" de quem olha fica no alto da tela: o deslize é para cima)
-  (() => { let x0 = 0, y0 = 0; const l = document.querySelector(".lateral");
-    l.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    l.addEventListener("touchend", e => { const t = e.changedTouches[0];
-      const d = document.body.classList.contains("ag-deit-gir") ? t.clientY - y0 : t.clientX - x0;
-      if (d < -60) alternarMenu(false); }, { passive: true }); })();
+  // com o menu aberto, quem rola é a própria gaveta: o dedo não mexe a agenda atrás
+  // (na semana girada, o "para cima e para baixo" de quem olha é o lado a lado da tela)
+  (() => { let x0 = 0, y0 = 0, ux = 0, uy = 0, t0 = 0, vel = 0, embalo = 0; const l = document.querySelector(".lateral");
+    const gir = () => document.body.classList.contains("ag-deit-gir");
+    l.addEventListener("touchstart", e => { cancelAnimationFrame(embalo); vel = 0;
+      x0 = ux = e.touches[0].clientX; y0 = uy = e.touches[0].clientY; t0 = performance.now(); }, { passive: true });
+    l.addEventListener("touchmove", e => { if (!$("telaSistema").classList.contains("menu-aberto")) return;
+      const t = e.touches[0], d = gir() ? t.clientX - ux : uy - t.clientY, agora = performance.now();
+      if (e.cancelable) e.preventDefault();
+      l.scrollTop += d; vel = d / Math.max(1, agora - t0); t0 = agora; ux = t.clientX; uy = t.clientY; }, { passive: false });
+    l.addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      const [d, o] = gir() ? [dy, dx] : [dx, dy];
+      if (d < -60 && Math.abs(d) > Math.abs(o)){ alternarMenu(false); return; }   // deslizar para o lado fecha
+      if (performance.now() - t0 > 80) return;   // soltou com o dedo parado: sem embalo
+      let v = vel * 16; const passo = () => { if (Math.abs(v) < .5) return; l.scrollTop += v; v *= .94; embalo = requestAnimationFrame(passo); };
+      embalo = requestAnimationFrame(passo); }, { passive: true }); })();
   matchMedia("(max-width:700px)").addEventListener("change", () => { if (!$("abaAgenda").classList.contains("oculto")) carregarAgenda(); });
 
   // ---- busca de paciente na agenda ----
