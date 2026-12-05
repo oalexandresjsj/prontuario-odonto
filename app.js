@@ -117,6 +117,46 @@ tr{page-break-inside:avoid}
 .ass{width:300px;margin:70px auto 0;text-align:center;font-size:9.5pt;page-break-inside:avoid}
 .ass>div:empty{border-top:1px solid #1F2A2E;margin-bottom:6px}
 ${extra}</style>`; };
+  // Cabeçalho escolhido na própria janela do documento: Clínica (logo + nome), Profissional (nome + CRO) ou Nenhum
+  // (papel timbrado). Cada tipo de documento lembra a última escolha. A impressora só é chamada no botão "Imprimir".
+  const regProf = p => p?.conselho ? esc(p.conselho) + " " + esc(p.registro_conselho || "") + (p.uf_conselho ? "/" + esc(p.uf_conselho) : "") : "";
+  function barraCabecalho(chave, temProf, dica = "", pad = [48, 52]){
+    let id = "cli"; try { const v = localStorage.getItem(chave); id = v === "nada" || (v === "pro" && temProf) ? v : "cli"; } catch (e) {}
+    const cor = corDoc(), [pv, ph] = pad;
+    const html = `<style>.barra-id{position:sticky;top:0;z-index:5;margin:-${pv}px -${ph}px 20px;padding:12px 16px 9px;background:#fff;border-bottom:1px solid #e6eaeb;box-shadow:0 2px 10px rgba(31,42,46,.05);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;color:#6b7478}
+.barra-id .linha{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:620px;margin:0 auto}
+.barra-id .grupo{display:flex;align-items:center;gap:10px}.barra-id .rot{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a9397}
+.barra-id button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.barra-id .seg{display:inline-flex;background:#eef1f2;border-radius:999px;padding:3px}
+.barra-id .seg button{border:0;background:transparent;color:#6b7478;font-weight:600;border-radius:999px;padding:6px 14px;transition:background .15s,color .15s,box-shadow .15s}
+.barra-id .seg button.on{background:#fff;color:${cor};box-shadow:0 1px 3px rgba(31,42,46,.15)}
+.barra-id .imp{display:inline-flex;align-items:center;gap:7px;border:0;background:${cor};color:#fff;font-weight:600;border-radius:999px;padding:8px 18px;box-shadow:0 2px 6px rgba(31,42,46,.15)}
+.barra-id .imp:hover{filter:brightness(1.07)}.barra-id .imp svg{width:16px;height:16px}
+.barra-id .dica{display:block;margin-top:8px;text-align:center;font-size:11.5px;color:#9aa3a7}
+@media (max-width:440px){.barra-id{padding-left:10px;padding-right:10px}.barra-id .linha{gap:8px}.barra-id .rot{display:none}.barra-id .seg button{padding:6px 10px}.barra-id .imp{padding:8px 14px}}
+@media (max-width:400px){.barra-id .imp{font-size:0;gap:0;padding:9px 11px}.barra-id .imp svg{width:18px;height:18px}}
+body[data-id=pro] .id-cli,body[data-id=nada] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
+body[data-id=nada] .cab,body[data-id=nada] .topo{border-bottom-color:transparent}
+[contenteditable]:focus{outline:none}
+@media print{.barra-id{display:none}body{zoom:1!important}}
+@media screen{body.estreito{margin:0 auto}}</style>
+      <div class="barra-id" contenteditable="false"><div class="linha"><div class="grupo"><span class="rot">Cabeçalho</span><div class="seg"><button data-esc="cli" onclick="escId('cli')">Clínica</button>${temProf ? `<button data-esc="pro" onclick="escId('pro')">Profissional</button>` : ""}<button data-esc="nada" onclick="escId('nada')">Nenhum</button></div></div>
+        <button class="imp" onclick="print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Imprimir</button></div>
+        ${dica ? `<span class="dica">${dica}</span>` : ""}</div>
+      <script>function escId(m){document.body.dataset.id=m;document.querySelectorAll("[data-esc]").forEach(b=>b.classList.toggle("on",b.dataset.esc===m));try{localStorage.setItem("${chave}",m)}catch(e){}}<\/script>`;
+    // celular: a folha A4 encolhe para caber na tela, mas a barra mantém tamanho de toque
+    const fim = `<script>escId(document.body.dataset.id);
+        (function(){ const b = document.querySelector(".barra-id");
+          const ajustar = () => { const s = innerWidth < 860 ? innerWidth / 860 : 1;
+            document.body.style.zoom = s < 1 ? s : ""; document.body.classList.toggle("estreito", s < 1);
+            b.style.zoom = s < 1 ? 1 / s : ""; b.style.margin = s < 1 ? (-${pv} * s) + "px " + (-${ph} * s) + "px " + (20 * s) + "px" : ""; };
+          ajustar(); addEventListener("resize", ajustar); })();<\/script>`;
+    return { id, html, fim };
+  }
+  // topo padrão dos documentos: bloco da clínica e bloco do profissional (só um aparece, conforme a escolha)
+  const cabDoc = (prof, direita) => `<div class="cab"><div class="id-cli"><div style="display:flex;align-items:center;gap:12px">${logoDoc(48)}<div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div></div></div>
+        ${prof?.nome ? `<div class="id-pro"><b>${esc(prof.nome)}</b><small>${regProf(prof)}</small></div>` : ""}<div class="id-vazio"></div>
+        <small style="text-align:right">${direita}</small></div>`;
   const CSS_IMP_AGENDA = `td.h{font-weight:700;white-space:nowrap;width:60px}
 h2{margin-top:22px}`;
   const CSS_IMP_RECEITA = `.via{font-weight:700;font-size:9pt;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid #dde3e4}
@@ -1682,16 +1722,17 @@ td.cob{color:#1e8e4e;font-weight:700}
     const lista = linhasSemana(), ini = inicioSemana($("diaAgenda").value), cor = corDoc();
     const dias = [...new Set(lista.map(a => a.data))];
     const w = window.open("", "_blank"); if (!w) return alert("Libere as janelas (pop-up) para imprimir.");
-    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Agenda ${dataBR(ini)}</title>${estiloImpressao(CSS_IMP_AGENDA)}
+    const bc = barraCabecalho("omni_ag_id", false);
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agenda ${dataBR(ini)}</title>${estiloImpressao(CSS_IMP_AGENDA)}
 </head>
-<body>
-      <div class="cab"><div>${logoUni ? `<img src="${logoUni}">` : ""}<b>${esc(unidade.nome)}</b></div>
+<body data-id="${bc.id}">${bc.html}
+      <div class="cab"><div class="id-cli">${logoUni ? `<img src="${logoUni}">` : ""}<b>${esc(unidade.nome)}</b></div><div class="id-vazio"></div>
         <div style="text-align:right">Agenda de ${esc(profAgendaNome())}<br>${dataBR(ini)} a ${dataBR(somaDias(ini, 6))}</div></div>
       ${dias.length ? dias.map(d => `<h2>${DIAS_NOME[diaSemana(d)]}, ${dataBR(d)}</h2><table><tr><th>Hora</th><th>Paciente</th><th>Telefone</th><th>Tipo</th><th>Situação</th></tr>
         ${lista.filter(a => a.data === d).map(a => `<tr><td class="h">${horaHM(a.hora)}</td><td>${esc(nomeCid(a.cidadaos))}${a.observacao ? `<br><small>${esc(a.observacao)}</small>` : ""}</td>
           <td>${esc(a.cidadaos?.telefone || "")}</td><td>${esc(a.tipo)} · ${a.duracao_min} min</td><td>${esc(rotuloAg(a.status))}</td></tr>`).join("")}</table>`).join("")
         : '<div class="nada">Nenhuma consulta nesta semana.</div>'}
-      <script>window.onload = () => setTimeout(() => print(), 300)<\/script></body></html>`);
+      ${bc.fim}</body></html>`);
     w.document.close();
   }
 
@@ -3395,9 +3436,10 @@ td.cob{color:#1e8e4e;font-weight:700}
     const c = a.cidadaos, p = a.profissionais, br = t => esc(t || "—").replace(/\n/g, "<br>");
     const w = window.open("", "_blank", "width=820,height=1000");
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
-    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Atendimento odontológico</title>${estiloImpressao()}
-      </head><body>
-      <div class="cab"><div style="display:flex;align-items:center;gap:10px">${logoDoc(40)}<b>${esc(unidade.nome)}</b></div><span>${new Date(a.fim || a.inicio).toLocaleString("pt-BR")}</span></div>
+    const bc = barraCabecalho("omni_at_id", !!p?.nome);
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atendimento odontológico</title>${estiloImpressao()}
+      </head><body data-id="${bc.id}">${bc.html}
+      ${cabDoc(p, new Date(a.fim || a.inicio).toLocaleString("pt-BR"))}
       <h1>ATENDIMENTO ODONTOLÓGICO</h1>
       <p><b>Paciente:</b> ${esc(nomeCid(c))} · ${esc(idade(c.data_nascimento))} · ${esc(c.sexo || "")}${c.cns ? " · CNS " + esc(c.cns) : ""}<br>
         <b>Tipo:</b> ${esc(a.tipo_atendimento)}${a.tipo_consulta ? " · " + esc(a.tipo_consulta) : ""}${a.gestante ? " · Gestante" : ""}${a.necessidades_especiais ? " · Necessidades especiais" : ""}</p>
@@ -3407,8 +3449,8 @@ td.cob{color:#1e8e4e;font-weight:700}
       <h2>P · Plano</h2><p>${br(a.plano)}</p>
       <p><b>Procedimentos realizados:</b><br>${(procs || []).map(x => "• " + esc(nomeImpresso(x.procedimento)) + " — " + esc(textoLocal(x)) + (x.descricao ? " (" + esc(x.descricao) + ")" : "")).join("<br>") || "—"}</p>
       <p><b>Fornecimento:</b> ${esc((a.fornecimento || []).join(", ") || "—")}<br><b>Conduta:</b> ${esc(condutasDe(a).join(", ") || "—")}</p>
-      <div class="ass"><div></div>${esc(p?.nome || "")}<br>${p?.conselho ? esc(p.conselho) + " " + esc(p.registro_conselho || "") + (p.uf_conselho ? "/" + esc(p.uf_conselho) : "") : ""}</div>
-      <script>window.onload = () => setTimeout(() => print(), 200)<\/script></body></html>`);
+      <div class="ass"><div></div>${esc(p?.nome || "")}<br>${regProf(p)}</div>
+      ${bc.fim}</body></html>`);
     w.document.close();
   }
 
@@ -5457,28 +5499,8 @@ td.cob{color:#1e8e4e;font-weight:700}
       pg.boleto && saldo > 0 ? `<div class="fp"><b>Boleto parcelado</b><span>${antes}${opcoesBoleto(pg.boletoMax).map(n => `<b>${n}x</b> de ${boleto(n)}`).join("<br>")}</span></div>` : ""
     ].join("");
     // identidade no topo: nome da clínica ou nome do profissional (escolhida na janela; lembra a última)
-    let idTopo = "cli"; try { idTopo = localStorage.getItem("omni_orc_id") === "pro" && prof?.nome ? "pro" : "cli"; } catch (e) {}
-    const corId = corDoc();
-    // 1ª fase: a janela abre só para conferir/editar; a impressora só é chamada no botão "Imprimir"
-    const barraId = `<style>.barra-id{position:sticky;top:0;z-index:5;margin:-36px -40px 20px;padding:12px 16px 9px;background:#fff;border-bottom:1px solid #e6eaeb;box-shadow:0 2px 10px rgba(31,42,46,.05);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;color:#6b7478}
-.barra-id .linha{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:620px;margin:0 auto}.barra-id .linha.so{justify-content:center}
-.barra-id .grupo{display:flex;align-items:center;gap:10px}.barra-id .rot{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a9397}
-.barra-id button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.barra-id .seg{display:inline-flex;background:#eef1f2;border-radius:999px;padding:3px}
-.barra-id .seg button{border:0;background:transparent;color:#6b7478;font-weight:600;border-radius:999px;padding:6px 16px;transition:background .15s,color .15s,box-shadow .15s}
-.barra-id .seg button.on{background:#fff;color:${corId};box-shadow:0 1px 3px rgba(31,42,46,.15)}
-.barra-id .imp{display:inline-flex;align-items:center;gap:7px;border:0;background:${corId};color:#fff;font-weight:600;border-radius:999px;padding:8px 18px;box-shadow:0 2px 6px rgba(31,42,46,.15)}
-.barra-id .imp:hover{filter:brightness(1.07)}.barra-id .imp svg{width:16px;height:16px}
-.barra-id .dica{display:block;margin-top:8px;text-align:center;font-size:11.5px;color:#9aa3a7}
-@media (max-width:440px){.barra-id .rot{display:none}.barra-id .seg button{padding:6px 12px}.barra-id .imp{padding:8px 14px}}
-body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
-[contenteditable]:focus{outline:none}
-@media print{.barra-id{display:none}body{zoom:1!important}}
-@media screen{body.estreito{margin:0 auto}}</style>
-      <div class="barra-id" contenteditable="false"><div class="linha${prof?.nome ? "" : " so"}">${prof?.nome ? `<div class="grupo"><span class="rot">Cabeçalho</span><div class="seg"><button data-esc="cli" onclick="escId('cli')">Clínica</button><button data-esc="pro" onclick="escId('pro')">Profissional</button></div></div>` : ""}
-        <button class="imp" onclick="print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Imprimir</button></div>
-        <span class="dica">Toque em qualquer texto ou valor do orçamento para alterar antes de imprimir.</span></div>
-      <script>function escId(m){document.body.dataset.id=m;document.querySelectorAll("[data-esc]").forEach(b=>b.classList.toggle("on",b.dataset.esc===m));try{localStorage.setItem("omni_orc_id",m)}catch(e){}}<\/script>`;
+    const bc = barraCabecalho("omni_orc_id", !!prof?.nome, "Toque em qualquer texto ou valor do orçamento para alterar antes de imprimir.", [36, 40]);
+    const idTopo = bc.id, barraId = bc.html, corId = corDoc();
     // cabeçalho: imagem à esquerda, informações ao lado
     const fotoProf = prof?.foto || (o.profissional_id === usuario.id ? usuario.foto : null);
     const endCli = String(aparUni.endereco || "").trim();
@@ -5494,7 +5516,7 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
       <div class="topo"><div class="marca id-cli">${imgCli}
           <div><b>${esc(unidade.nome)}</b><small>${endCli ? esc(endCli) : unidade.cnes ? "CNES " + esc(unidade.cnes) : "Odontologia"}</small></div></div>
         ${prof?.nome ? `<div class="marca id-pro">${imgPro}
-          <div><b>${esc(prof.nome)}</b><small>${tituloProf}</small>${registroProf ? `<small>${registroProf}</small>` : ""}</div></div>` : ""}
+          <div><b>${esc(prof.nome)}</b><small>${tituloProf}</small>${registroProf ? `<small>${registroProf}</small>` : ""}</div></div>` : ""}<div class="id-vazio"></div>
         <div class="num"><b>ORÇAMENTO${o.numero ? " " + nOrc(o.numero) : ""}</b>emitido em ${new Date(o.criado_em).toLocaleDateString("pt-BR")} · válido até ${dataBR(o.validade)}</div></div>
       <h1>Plano de tratamento odontológico</h1>
       <div class="pac"><span><b>Paciente:</b> ${esc(nomeCid(c))}</span>${c.data_nascimento ? `<span><b>Idade:</b> ${esc(idade(c.data_nascimento))}</span>` : ""}
@@ -5524,13 +5546,7 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
         <div>${esc(prof?.nome || "")}<br><span class="tit-prof">${tituloProf}</span>${registroProf ? `<br><small>${registroProf}</small>` : ""}</div></div>
       <div class="rod">Orçamento válido até ${dataBR(o.validade)}. Valores sujeitos a alteração após essa data ou se o plano de tratamento mudar.</div>
       </div>
-      <script>escId(document.body.dataset.id);
-        // celular: a folha A4 encolhe para caber na tela, mas a barra (Clínica/Profissional/Imprimir) mantém tamanho de toque
-        (function(){ const b = document.querySelector(".barra-id");
-          const ajustar = () => { const s = innerWidth < 860 ? innerWidth / 860 : 1;
-            document.body.style.zoom = s < 1 ? s : ""; document.body.classList.toggle("estreito", s < 1);
-            b.style.zoom = s < 1 ? 1 / s : ""; b.style.margin = s < 1 ? (-36 * s) + "px " + (-40 * s) + "px " + (20 * s) + "px" : ""; };
-          ajustar(); addEventListener("resize", ajustar); })();<\/script></body></html>`);
+      ${bc.fim}</body></html>`);
     w.document.close();
   }
 
@@ -6204,10 +6220,10 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
     const end = cid ? [cid.logradouro, cid.numero, cid.bairro, cid.municipio, cid.uf].filter(Boolean).join(", ") : "";
     const w = window.open("", "_blank", "width=820,height=1000");
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
-    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Receita</title>${estiloImpressao(CSS_IMP_RECEITA)}
-</head><body>
-      <div class="cab"><div style="display:flex;align-items:center;gap:12px">${logoDoc(48)}<div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div></div>
-        <small style="text-align:right">${new Date(r.criado_em).toLocaleDateString("pt-BR")}</small></div>
+    const bc = barraCabecalho("omni_rx_id", !!prof?.nome);
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receita</title>${estiloImpressao(CSS_IMP_RECEITA)}
+</head><body data-id="${bc.id}">${bc.html}
+      ${cabDoc(prof, new Date(r.criado_em).toLocaleDateString("pt-BR"))}
       <h1>RECEITUÁRIO</h1>
       <div class="pac"><b>Paciente:</b> ${esc(cid ? nomeCid(cid) : "")}<br>
         ${cid?.data_nascimento ? `<b>Nascimento:</b> ${dataBR(cid.data_nascimento)} (${esc(idade(cid.data_nascimento))})` : ""}
@@ -6217,8 +6233,8 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
         `<div class="it"><div class="l1"><span>${i+1}.</span><span>${esc(it.nome)}</span><span>${esc(it.quantidade || "")}</span></div>
          <div class="pos">${esc(it.posologia)}</div></div>`).join("")).join("")}
       ${r.orientacoes ? `<div class="ori"><b>Orientações:</b>\n${esc(r.orientacoes)}</div>` : ""}
-      <div class="ass"><div></div>${esc(prof?.nome || "")}<br>${prof?.conselho ? esc(prof.conselho) + " " + esc(prof.registro_conselho || "") + (prof.uf_conselho ? "/" + esc(prof.uf_conselho) : "") : "CRO: ____________"}</div>
-      <script>window.onload = () => setTimeout(() => print(), 200)<\/script></body></html>`);
+      <div class="ass"><div></div>${esc(prof?.nome || "")}<br>${regProf(prof) || "CRO: ____________"}</div>
+      ${bc.fim}</body></html>`);
     w.document.close();
   }
 
@@ -6402,13 +6418,13 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
     }
     const w = window.open("", "_blank", "width=820,height=1000");
     if (!w){ alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
-    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(d.tipo)}</title>${estiloImpressao(CSS_IMP_RECEITA)}
- </head><body>
-      <div class="cab"><div style="display:flex;align-items:center;gap:12px">${logoDoc(48)}<div><b>${esc(unidade.nome)}</b><small>${unidade.cnes ? "CNES " + esc(unidade.cnes) : ""}</small></div></div>
-        <small style="text-align:right">${new Date(d.criado_em).toLocaleDateString("pt-BR")}</small></div>
+    const bc = barraCabecalho("omni_doc_id", !!prof?.nome);
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.tipo)}</title>${estiloImpressao(CSS_IMP_RECEITA)}
+ </head><body data-id="${bc.id}">${bc.html}
+      ${cabDoc(prof, new Date(d.criado_em).toLocaleDateString("pt-BR"))}
       <h1>${titulo}</h1>${corpo}
-      <div class="ass"><div></div>${esc(prof?.nome || "")}<br>${prof?.conselho ? esc(prof.conselho) + " " + esc(prof.registro_conselho || "") + (prof.uf_conselho ? "/" + esc(prof.uf_conselho) : "") : "CRO: ____________"}</div>
-      <script>window.onload = () => setTimeout(() => print(), 200)<\/script></body></html>`);
+      <div class="ass"><div></div>${esc(prof?.nome || "")}<br>${regProf(prof) || "CRO: ____________"}</div>
+      ${bc.fim}</body></html>`);
     w.document.close();
   }
 
