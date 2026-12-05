@@ -5296,17 +5296,24 @@ td.cob{color:#1e8e4e;font-weight:700}
     let idTopo = "cli"; try { idTopo = localStorage.getItem("omni_orc_id") === "pro" && prof?.nome ? "pro" : "cli"; } catch (e) {}
     const corId = corDoc();
     // 1ª fase: a janela abre só para conferir/editar; a impressora só é chamada no botão "Imprimir"
-    const barraId = `<style>.barra-id{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:-36px -40px 20px;padding:10px 12px;background:#f4f6f7;border-bottom:1px solid #e1e6e8;font-size:8.5pt;color:#6b7478}
-.barra-id button{font:inherit;border:1px solid #d5dbdd;background:#fff;color:#1F2A2E;border-radius:999px;padding:5px 12px;cursor:pointer}
-.barra-id button.on{background:${corId};border-color:${corId};color:#fff}.barra-id .imp{margin-left:10px;background:${corId};border-color:${corId};color:#fff;font-weight:bold;padding:6px 18px}
-.barra-id .dica{width:100%;text-align:center;font-size:8pt;color:#8a9397}
+    const barraId = `<style>.barra-id{position:sticky;top:0;z-index:5;margin:-36px -40px 20px;padding:12px 16px 9px;background:#fff;border-bottom:1px solid #e6eaeb;box-shadow:0 2px 10px rgba(31,42,46,.05);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;color:#6b7478}
+.barra-id .linha{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:620px;margin:0 auto}.barra-id .linha.so{justify-content:center}
+.barra-id .grupo{display:flex;align-items:center;gap:10px}.barra-id .rot{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a9397}
+.barra-id button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.barra-id .seg{display:inline-flex;background:#eef1f2;border-radius:999px;padding:3px}
+.barra-id .seg button{border:0;background:transparent;color:#6b7478;font-weight:600;border-radius:999px;padding:6px 16px;transition:background .15s,color .15s,box-shadow .15s}
+.barra-id .seg button.on{background:#fff;color:${corId};box-shadow:0 1px 3px rgba(31,42,46,.15)}
+.barra-id .imp{display:inline-flex;align-items:center;gap:7px;border:0;background:${corId};color:#fff;font-weight:600;border-radius:999px;padding:8px 18px;box-shadow:0 2px 6px rgba(31,42,46,.15)}
+.barra-id .imp:hover{filter:brightness(1.07)}.barra-id .imp svg{width:16px;height:16px}
+.barra-id .dica{display:block;margin-top:8px;text-align:center;font-size:11.5px;color:#9aa3a7}
+@media (max-width:440px){.barra-id .rot{display:none}.barra-id .seg button{padding:6px 12px}.barra-id .imp{padding:8px 14px}}
 body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
 [contenteditable]:focus{outline:none}
 @media print{.barra-id{display:none}body{zoom:1!important}}
-@media screen{body.estreito{margin:0 auto}body.estreito .barra-id{font-size:13px}}</style>
-      <div class="barra-id" contenteditable="false">${prof?.nome ? `<span>No topo:</span><button data-esc="cli" onclick="escId('cli')">Clínica</button><button data-esc="pro" onclick="escId('pro')">Profissional</button>` : ""}
-        <button class="imp" onclick="print()">Imprimir</button>
-        <span class="dica">Clique em qualquer texto ou valor do orçamento para alterar antes de imprimir.</span></div>
+@media screen{body.estreito{margin:0 auto}}</style>
+      <div class="barra-id" contenteditable="false"><div class="linha${prof?.nome ? "" : " so"}">${prof?.nome ? `<div class="grupo"><span class="rot">Cabeçalho</span><div class="seg"><button data-esc="cli" onclick="escId('cli')">Clínica</button><button data-esc="pro" onclick="escId('pro')">Profissional</button></div></div>` : ""}
+        <button class="imp" onclick="print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Imprimir</button></div>
+        <span class="dica">Toque em qualquer texto ou valor do orçamento para alterar antes de imprimir.</span></div>
       <script>function escId(m){document.body.dataset.id=m;document.querySelectorAll("[data-esc]").forEach(b=>b.classList.toggle("on",b.dataset.esc===m));try{localStorage.setItem("omni_orc_id",m)}catch(e){}}<\/script>`;
     // cabeçalho: imagem à esquerda, informações ao lado
     const fotoProf = prof?.foto || (o.profissional_id === usuario.id ? usuario.foto : null);
