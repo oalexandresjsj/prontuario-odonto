@@ -1167,36 +1167,33 @@ body.ag-deit-gir #toast.on{transform:translate(-50%,-50%) rotate(90deg) translat
 .agd-menu:active{background:var(--fundo)}
 .agd-menu .badge{top:-6px;right:-6px;min-width:16px;height:16px;line-height:16px;font-size:9px;padding:0 4px;box-shadow:0 0 0 2px var(--cartao)}
 
-/* ---- semana deitada: menu lateral em duas colunas, aproveitando a tela deitada ----
-   coluna 1: marca, abas e perfil · coluna 2: mini calendário e lembretes
-   --aw / --ah = largura e altura da tela como o usuário vê (o app ajusta ao abrir e ao girar) */
+/* ---- semana deitada: menu lateral em uma coluna, igual à gaveta da tela em pé ----
+   marca, mini calendário, lembretes, abas e perfil um embaixo do outro; a lateral rola para cima e para baixo
+   --aw = largura da tela como o usuário vê (o app ajusta ao abrir e ao girar) */
 body.ag-deit-on #telaSistema .lateral{position:fixed;top:0;left:0;right:auto;bottom:0;height:auto;z-index:60;
-  width:min(600px,calc(var(--aw,100vw) * .8));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
-  grid-template-rows:56px auto minmax(0,1fr) auto;grid-template-areas:"dev cal" "abas cal" "abas lem" "perfil lem";
-  gap:8px 20px;align-items:start;flex-wrap:nowrap;
-  padding:12px 18px calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
+  width:min(300px,calc(var(--aw,100vw) * .6));display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}
 body.ag-deit-on #telaSistema.menu-aberto .lateral{transform:none;box-shadow:0 0 34px rgba(0,0,0,.4)}
 body.ag-deit-on #telaSistema.menu-aberto .lat-fundo{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4)}
 body.ag-deit-on #telaSistema .lat-topo,body.ag-deit-on #telaSistema .lat-rec{display:none}
-body.ag-deit-on #telaSistema .lat-dev{grid-area:dev;display:flex;align-self:center;margin:0}
+body.ag-deit-on #telaSistema .lat-dev{display:flex;margin:0 0 2px}
 body.ag-deit-on #telaSistema .lat-dev-avatar{display:flex;width:42px;height:42px}
 body.ag-deit-on #telaSistema .lat-dev-txt{display:block}
 body.ag-deit-on #telaSistema .lat-eng{width:40px;height:40px}
-body.ag-deit-on #telaSistema nav.abas{grid-area:abas;display:flex;flex-direction:column;flex-basis:auto;overflow:visible;gap:2px}
-body.ag-deit-on #telaSistema nav.abas a{justify-content:flex-start;padding:9px 12px;font-size:13.5px}
+body.ag-deit-on #telaSistema nav.abas{display:flex;flex-direction:column;flex-basis:auto;flex-shrink:0;overflow:visible;gap:2px}
+body.ag-deit-on #telaSistema nav.abas a{justify-content:flex-start;padding:10px 12px;font-size:13.5px}
 body.ag-deit-on #telaSistema nav.abas a span{display:inline}
-body.ag-deit-on #telaSistema .lat-perfil{grid-area:perfil;display:flex;flex-direction:row;align-items:center;margin:0;padding:10px 2px 0}
+body.ag-deit-on #telaSistema .lat-perfil{display:flex;flex-direction:row;align-items:center;margin-top:auto;padding:12px 2px 0}
 body.ag-deit-on #telaSistema .lat-perfil .avatar{display:flex;width:38px;height:38px;font-size:13.5px}
 body.ag-deit-on #telaSistema .lat-perfil .lat-txt{display:block}
 body.ag-deit-on #telaSistema .lat-perfil .lat-txt b{font-size:13.5px}
-body.ag-deit-on #telaSistema .minical{grid-area:cal;display:block;margin:0;padding:0 0 8px;border-top:0}
-body.ag-deit-on #telaSistema .mc-dia{height:27px}
-body.ag-deit-on #telaSistema .mc-dia span{width:26px;height:26px;font-size:11.5px}
-body.ag-deit-on #telaSistema .mc-topo button{width:34px;height:34px}
-body.ag-deit-on #telaSistema .lem-painel:not(.oculto){grid-area:lem;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding:0;border-bottom:0}
-body.ag-deit-on #telaSistema .lem-topo button{width:34px;height:34px}
-body.ag-deit-on #telaSistema .lem-lista{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+body.ag-deit-on #telaSistema .minical{display:block;flex-shrink:0}
+body.ag-deit-on #telaSistema .mc-dia{height:30px}
+body.ag-deit-on #telaSistema .mc-dia span{width:28px;height:28px;font-size:11.5px}
+body.ag-deit-on #telaSistema .mc-topo button,body.ag-deit-on #telaSistema .lem-topo button{width:36px;height:36px}
+body.ag-deit-on #telaSistema .lem-painel{flex-shrink:0}
+body.ag-deit-on #telaSistema .lem-lista{max-height:none}
 body.ag-deit-on #telaSistema .lem-item{padding:8px 10px}
 /* semana girada (sem travar a tela deitada): o menu gira junto e entra pelo lado esquerdo de quem olha */
 body.ag-deit-gir #telaSistema .lateral{top:0;left:100%;bottom:auto;height:var(--gh);transform-origin:top left;
