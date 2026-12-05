@@ -5729,22 +5729,52 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
 
   // ================= PRESCRIÇÃO =================
   // Modelos de referência para ADULTO. O profissional sempre revisa dose, duração e o paciente antes de emitir.
+  // Base dos alertas: bulas ANVISA, Formulário Terapêutico Nacional/RENAME (Ministério da Saúde), Portaria SVS/MS 344/98,
+  // avisos de segurança FDA e MHRA/NHS, e AHA 2021 (profilaxia de endocardite). É apoio à decisão, não substitui o julgamento clínico.
   const MEDS = [
+    // Analgésicos
     { nome:"Dipirona 500 mg", qtd:"12 comprimidos", pos:"Tomar 1 comprimido de 6 em 6 horas, em caso de dor, por até 3 dias.", cl:["dipirona"] },
     { nome:"Paracetamol 750 mg", qtd:"12 comprimidos", pos:"Tomar 1 comprimido de 6 em 6 horas, em caso de dor, por até 3 dias. Não ultrapassar 4 comprimidos por dia.", cl:["paracetamol"] },
+    { nome:"Paracetamol 500 mg + Codeína 30 mg", qtd:"12 comprimidos", pos:"Tomar 1 comprimido de 6 em 6 horas, em caso de dor intensa, por até 3 dias. Pode causar sonolência: não dirigir.", cl:["opioide","codeina","paracetamol"], ctrl:"A" },
+    { nome:"Tramadol 50 mg", qtd:"9 cápsulas", pos:"Tomar 1 cápsula de 8 em 8 horas, em caso de dor intensa, por até 3 dias. Pode causar sonolência e enjoo: não dirigir.", cl:["opioide","tramadol"], ctrl:"A" },
+    // Anti-inflamatórios
     { nome:"Ibuprofeno 600 mg", qtd:"9 comprimidos", pos:"Tomar 1 comprimido de 8 em 8 horas, após as refeições, por 3 dias.", cl:["aine"] },
-    { nome:"Nimesulida 100 mg", qtd:"6 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, após as refeições, por 3 dias.", cl:["aine"] },
+    { nome:"Nimesulida 100 mg", qtd:"6 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, após as refeições, por 3 dias.", cl:["aine","nimesulida"] },
+    { nome:"Diclofenaco potássico 50 mg", qtd:"9 comprimidos", pos:"Tomar 1 comprimido de 8 em 8 horas, após as refeições, por 3 dias.", cl:["aine"] },
+    { nome:"Cetoprofeno 100 mg", qtd:"6 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, após as refeições, por 3 dias.", cl:["aine"] },
+    { nome:"Naproxeno 500 mg", qtd:"6 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, após as refeições, por 3 dias.", cl:["aine"] },
+    { nome:"Cetorolaco de trometamina 10 mg (sublingual)", qtd:"9 comprimidos", pos:"Dissolver 1 comprimido embaixo da língua de 8 em 8 horas, em caso de dor, por até 3 dias.", cl:["aine"], via:"Uso sublingual" },
+    { nome:"Celecoxibe 200 mg", qtd:"6 cápsulas", pos:"Tomar 1 cápsula de 12 em 12 horas, por 3 dias.", cl:["aine","coxibe"] },
+    { nome:"Etoricoxibe 90 mg", qtd:"3 comprimidos", pos:"Tomar 1 comprimido ao dia, por 3 dias.", cl:["aine","coxibe"] },
+    // Corticoides
+    { nome:"Dexametasona 4 mg", qtd:"1 comprimido", pos:"Tomar 1 comprimido 1 hora antes do procedimento.", cl:["corticoide"] },
+    { nome:"Betametasona 2 mg", qtd:"2 comprimidos", pos:"Tomar 2 comprimidos (4 mg) 1 hora antes do procedimento.", cl:["corticoide"] },
+    { nome:"Prednisona 20 mg", qtd:"3 comprimidos", pos:"Tomar 1 comprimido pela manhã, por 3 dias.", cl:["corticoide"] },
+    // Antibióticos
     { nome:"Amoxicilina 500 mg", qtd:"21 cápsulas", pos:"Tomar 1 cápsula de 8 em 8 horas, por 7 dias.", cl:["penicilina"] },
-    { nome:"Amoxicilina 875 mg + Clavulanato de potássio 125 mg", qtd:"14 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, por 7 dias.", cl:["penicilina"] },
+    { nome:"Amoxicilina 875 mg + Clavulanato de potássio 125 mg", qtd:"14 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, por 7 dias.", cl:["penicilina","clavulanato"] },
+    { nome:"Fenoximetilpenicilina potássica 500.000 UI", qtd:"28 comprimidos", pos:"Tomar 1 comprimido de 6 em 6 horas, por 7 dias, 1 hora antes ou 2 horas depois das refeições.", cl:["penicilina"] },
+    { nome:"Cefalexina 500 mg", qtd:"28 cápsulas", pos:"Tomar 1 cápsula de 6 em 6 horas, por 7 dias.", cl:["cefalosporina"] },
     { nome:"Clindamicina 300 mg", qtd:"21 cápsulas", pos:"Tomar 1 cápsula de 8 em 8 horas, por 7 dias.", cl:["lincosamida"] },
     { nome:"Azitromicina 500 mg", qtd:"3 comprimidos", pos:"Tomar 1 comprimido ao dia, por 3 dias.", cl:["macrolideo"] },
+    { nome:"Claritromicina 500 mg", qtd:"14 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, por 7 dias.", cl:["macrolideo","claritromicina"] },
     { nome:"Metronidazol 400 mg", qtd:"21 comprimidos", pos:"Tomar 1 comprimido de 8 em 8 horas, por 7 dias. Não ingerir bebida alcoólica durante o tratamento e até 48 horas após.", cl:["nitroimidazol"] },
+    { nome:"Doxiciclina 100 mg", qtd:"14 comprimidos", pos:"Tomar 1 comprimido de 12 em 12 horas, por 7 dias, com um copo de água, sem deitar logo após. Não tomar junto com leite, antiácidos, ferro ou cálcio.", cl:["tetraciclina"] },
+    // Profilaxia antibiótica (AHA 2021)
     { nome:"Amoxicilina 500 mg (profilaxia)", qtd:"4 cápsulas", pos:"Tomar 4 cápsulas (2 g) em dose única, 1 hora antes do procedimento.", cl:["penicilina"] },
+    { nome:"Cefalexina 500 mg (profilaxia)", qtd:"4 cápsulas", pos:"Tomar 4 cápsulas (2 g) em dose única, 1 hora antes do procedimento.", cl:["cefalosporina"] },
     { nome:"Azitromicina 500 mg (profilaxia)", qtd:"1 comprimido", pos:"Tomar 1 comprimido em dose única, 1 hora antes do procedimento.", cl:["macrolideo"] },
-    { nome:"Dexametasona 4 mg", qtd:"1 comprimido", pos:"Tomar 1 comprimido 1 hora antes do procedimento.", cl:["corticoide"] },
-    { nome:"Digluconato de clorexidina 0,12% (solução)", qtd:"1 frasco", pos:"Bochechar 15 mL por 1 minuto, de 12 em 12 horas, por 7 dias. Não engolir. Começar no dia seguinte ao procedimento.", cl:["antisseptico"], via:"Uso tópico (bucal)" },
+    { nome:"Doxiciclina 100 mg (profilaxia)", qtd:"1 comprimido", pos:"Tomar 1 comprimido em dose única, 1 hora antes do procedimento, com um copo de água.", cl:["tetraciclina"] },
+    // Ansiolíticos (sedação mínima antes do procedimento)
+    { nome:"Diazepam 5 mg", qtd:"2 comprimidos", pos:"Tomar 1 comprimido na noite anterior e 1 comprimido 1 hora antes do procedimento. Vir acompanhado e não dirigir no dia.", cl:["benzodiazepinico"], ctrl:"B" },
+    { nome:"Midazolam 7,5 mg", qtd:"1 comprimido", pos:"Tomar 1 comprimido 30 minutos antes do procedimento. Vir acompanhado e não dirigir no dia.", cl:["benzodiazepinico"], ctrl:"B" },
+    // Antifúngicos, antivirais e antissépticos
     { nome:"Nistatina 100.000 UI/mL (suspensão oral)", qtd:"1 frasco", pos:"Bochechar 5 mL por 1 minuto e engolir, 4 vezes ao dia, por 14 dias.", cl:["antifungico"] },
-    { nome:"Aciclovir 5% (creme)", qtd:"1 bisnaga", pos:"Aplicar nos lábios 5 vezes ao dia, por 5 dias, desde os primeiros sintomas.", cl:["antiviral"], via:"Uso tópico" }
+    { nome:"Miconazol 2% (gel oral)", qtd:"1 bisnaga", pos:"Aplicar 2,5 mL na boca, 4 vezes ao dia, após as refeições, por 7 dias. Manter na boca o máximo possível antes de engolir.", cl:["azol","miconazol"], via:"Uso tópico (bucal)" },
+    { nome:"Fluconazol 100 mg", qtd:"8 cápsulas", pos:"Tomar 2 cápsulas no primeiro dia e depois 1 cápsula ao dia, por mais 6 dias.", cl:["azol","azolsist"] },
+    { nome:"Aciclovir 5% (creme)", qtd:"1 bisnaga", pos:"Aplicar nos lábios 5 vezes ao dia, por 5 dias, desde os primeiros sintomas.", cl:["antiviral"], via:"Uso tópico" },
+    { nome:"Aciclovir 400 mg", qtd:"25 comprimidos", pos:"Tomar 1 comprimido 5 vezes ao dia (de 4 em 4 horas, exceto à noite), por 5 dias.", cl:["antiviral","aciclovir_oral"] },
+    { nome:"Digluconato de clorexidina 0,12% (solução)", qtd:"1 frasco", pos:"Bochechar 15 mL por 1 minuto, de 12 em 12 horas, por 7 dias. Não engolir. Começar no dia seguinte ao procedimento.", cl:["antisseptico"], via:"Uso tópico (bucal)" }
   ];
   const KITS = [
     { nome:"Pós-exodontia simples", itens:["Dipirona 500 mg","Digluconato de clorexidina 0,12% (solução)"],
@@ -5757,29 +5787,62 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
     { nome:"Dor · gestante", itens:["Paracetamol 750 mg"], ori:"Evitar anti-inflamatórios durante a gestação. Em caso de dor persistente, retornar." },
     { nome:"Pulpite / dor de dente", itens:["Ibuprofeno 600 mg","Dipirona 500 mg"], ori:"Retornar para continuidade do tratamento." },
     { nome:"Candidíase oral", itens:["Nistatina 100.000 UI/mL (suspensão oral)"], ori:"Higienizar a prótese diariamente e deixá-la fora da boca à noite." },
-    { nome:"Profilaxia antibiótica", itens:["Amoxicilina 500 mg (profilaxia)"], ori:"Tomar 1 hora antes do procedimento." }
+    { nome:"Profilaxia antibiótica", itens:["Amoxicilina 500 mg (profilaxia)"], ori:"Tomar 1 hora antes do procedimento." },
+    { nome:"Profilaxia · alérgico a penicilina", itens:["Azitromicina 500 mg (profilaxia)"], ori:"Tomar 1 hora antes do procedimento." }
   ];
 
-  // Palavras-chave → classe (para alergias e medicamentos em uso)
+  // Palavras-chave → classes (para alergias, medicamentos em uso e itens digitados). Várias classes separadas por espaço.
   const CLASSES_TEXTO = [
-    [/penicil|amoxi|ampicil|benzetacil/i, "penicilina"], [/cefal|cefa/i, "cefalosporina"],
-    [/\baas\b|aspirin|acetilsalic/i, "aas"], [/aine|anti-?inflamat|ibupro|diclofen|nimesul|cetoprof|naprox|cetorolac|piroxic|meloxic/i, "aine"],
-    [/dipiron|metamizol|novalgin/i, "dipirona"], [/paracetam|tylenol/i, "paracetamol"], [/clindam/i, "lincosamida"],
-    [/azitrom|eritrom|claritrom|macrol/i, "macrolideo"], [/metronid|tinidaz/i, "nitroimidazol"], [/clorexid/i, "antisseptico"],
-    [/dexamet|predniso|betamet|cortic/i, "corticoide"], [/nistat/i, "antifungico"], [/aciclov/i, "antiviral"],
-    [/varfarin|marevan|coumadin/i, "varfarina"], [/rivaroxab|xarelto|apixab|eliquis|dabigat|pradaxa|edoxab/i, "doac"],
-    [/clopidog|ticagrel|prasugrel/i, "antiplaquetario"],
-    [/losartan|enalapr|captopr|ramipr|hidroclorot|clortalid|furosem|valsart|olmesart|espironol/i, "antihipertensivo"],
-    [/metotrex/i, "metotrexato"], [/l[ií]tio/i, "litio"], [/insulin|metform|glibencl|gliclaz|glimepir|dapaglif|empaglif/i, "antidiabetico"]
+    [/penicil|amoxi|ampicil|benzetacil|fenoximetil|pen-?ve/i, "penicilina"], [/clavulan/i, "clavulanato"],
+    [/cefal[eé]x|cefadrox|cefuro|ceftri|cefaz|cefaclor|cefalot|cefepim|ceftaz|cefalospor/i, "cefalosporina"],
+    [/\baas\b|aspirin|acetilsalic|somalgin|ecasil|buferin/i, "aas"],
+    [/\baines?\b|anti-?inflamat|ibupro|diclofen|nimesul|cetoprof|naprox|cetorolac|piroxic|meloxic|tenoxic|aceclof|celecox|etoricox|parecox/i, "aine"],
+    [/nimesul/i, "nimesulida"], [/celecox|etoricox|parecox/i, "coxibe"],
+    [/dipiron|metamizol|novalgin|anador|lisador/i, "dipirona"], [/paracetam|acetaminof|tylenol|tylex/i, "paracetamol"],
+    [/code[ií]n|tylex/i, "opioide codeina"], [/tramad|tramal/i, "opioide tramadol"],
+    [/morfin|oxicodon|metadon|fentan|tapentad|buprenorf|hidromorf|nalbuf|opioid/i, "opioide"],
+    [/clindam/i, "lincosamida"], [/azitrom|macrol/i, "macrolideo"], [/claritrom|eritrom/i, "macrolideo claritromicina"],
+    [/metronid|tinidaz|secnid/i, "nitroimidazol"], [/doxicic|tetracic|minocic|limecic/i, "tetraciclina"],
+    [/clorexid/i, "antisseptico"], [/dexamet|predniso|betamet|hidrocortis|metilpredn|deflazac|cortic/i, "corticoide"],
+    [/nistat/i, "antifungico"], [/miconaz/i, "azol miconazol"], [/fluconaz|itraconaz|cetoconaz|voriconaz|posaconaz/i, "azol azolsist"],
+    [/aciclov|valaciclov|penciclov|fanciclov/i, "antiviral"],
+    [/diazep|clonazep|alprazol|lorazep|bromazep|midazol|clobaz|cloxazol|flunitraz|nitrazep|rivotril|frontal|dormonid|benzodiaz/i, "benzodiazepinico"],
+    // medicamentos de uso contínuo
+    [/varfarin|marevan|coumadin|femprocum/i, "varfarina"],
+    [/rivaroxab|xarelto|apixab|eliquis|dabigat|pradaxa|edoxab|lixiana|heparin|enoxapar|clexane/i, "doac"],
+    [/clopidog|plavix|ticagrel|brilinta|prasugrel|cilostaz|ticlopid/i, "antiplaquetario"],
+    [/enalapr|captopr|ramipr|lisinopr|perindopr|benazepr|fosinopr/i, "ieca antihipertensivo"],
+    [/losartan|valsart|olmesart|candesart|irbesart|telmisart/i, "bra antihipertensivo"],
+    [/hidroclorot|clortalid|furosem|indapam|espironol|bumetan|amilorid|diuret/i, "diuretico antihipertensivo"],
+    [/espironol|amilorid|eplerenon/i, "poupador_k"],
+    [/propranol|atenol|metoprol|carvedil|bisoprol|nebivol|sotalol/i, "antihipertensivo"],
+    [/anlodip|amlodip|nifedip|felodip|lercanidip|verapam|diltiaz/i, "bcc antihipertensivo"],
+    [/metildop|clonidin|hidralaz|minoxid|anti-?hipertens/i, "antihipertensivo"],
+    [/metotrex/i, "metotrexato"], [/l[ií]tio|carbolit/i, "litio"],
+    [/insulin|metform|glibencl|gliclaz|glimepir|glipiz|dapaglif|empaglif|sitaglip|vildaglip|linaglip|pioglit|semaglut|liraglut|dulaglut|antidiab/i, "antidiabetico"],
+    [/glibencl|gliclaz|glimepir|glipiz/i, "sulfonilureia"],
+    [/fluoxet|sertral|paroxet|citalop|fluvoxam|venlafax|duloxet|trazod|vortiox|amitript|nortript|imipram|clomipram|tranilcipr|moclobem/i, "serotoninergico"],
+    [/carbamaz|oxcarbaz|fenito[ií]n|hidantal|fenobarb|gardenal|primidon/i, "indutor"],
+    [/gabapent|pregabal/i, "gabapentinoide"],
+    [/sinvast|atorvast|lovast/i, "estatina3a4"], [/digox/i, "digoxina"],
+    [/ciclospor|tacrolim|sirolim|everolim/i, "imunossupressor"],
+    [/amiodar|sotalol|quinidin|dronedar|haloperid|ondansetr|domperid|hidroxicloroq|cloroquin|metadon|quetiap|citalop/i, "qt"],
+    [/colchic/i, "colchicina"], [/ergotam|ergot|cefaliv|cafergot/i, "ergot"],
+    [/dissulfir|antabus/i, "dissulfiram"], [/teofil|aminofil/i, "teofilina"],
+    [/ferros|\bferro\b|c[aá]lcio|anti[aá]cid|alum[ií]nio|magn[eé]sio|sucralf/i, "quelante"]
   ];
-  const classesExatas = txt => CLASSES_TEXTO.filter(([re]) => re.test(txt || "")).map(([, c]) => c);
+  const classesExatas = txt => [...new Set(CLASSES_TEXTO.filter(([re]) => re.test(txt || "")).flatMap(([, c]) => c.split(" ")))];
   // Nomes conhecidos, para reconhecer mesmo com erro de digitação
-  const NOMES_CONHECIDOS = ["amoxicilina","ampicilina","penicilina","benzetacil","cefalexina","cefadroxila","ibuprofeno","diclofenaco",
-    "nimesulida","cetoprofeno","naproxeno","cetorolaco","piroxicam","meloxicam","dipirona","metamizol","paracetamol","clindamicina",
-    "azitromicina","eritromicina","claritromicina","metronidazol","tinidazol","dexametasona","prednisona","betametasona","nistatina",
-    "aciclovir","aspirina","varfarina","marevan","rivaroxabana","apixabana","dabigatrana","clopidogrel","losartana","enalapril",
-    "captopril","hidroclorotiazida","furosemida","metotrexato","insulina","metformina","glibenclamida","clorexidina"];
-  const semAcento = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const NOMES_CONHECIDOS = ["amoxicilina","ampicilina","penicilina","benzetacil","fenoximetilpenicilina","cefalexina","cefadroxila","ibuprofeno","diclofenaco",
+    "nimesulida","cetoprofeno","naproxeno","cetorolaco","piroxicam","meloxicam","celecoxibe","etoricoxibe","dipirona","metamizol","paracetamol",
+    "codeina","tramadol","morfina","clindamicina","azitromicina","eritromicina","claritromicina","metronidazol","tinidazol","doxiciclina","tetraciclina",
+    "dexametasona","prednisona","betametasona","nistatina","miconazol","fluconazol","cetoconazol","itraconazol","aciclovir","valaciclovir",
+    "diazepam","midazolam","clonazepam","alprazolam","lorazepam","bromazepam","aspirina","varfarina","marevan","rivaroxabana","apixabana",
+    "dabigatrana","clopidogrel","losartana","enalapril","captopril","hidroclorotiazida","furosemida","espironolactona","propranolol","atenolol",
+    "anlodipino","metotrexato","insulina","metformina","glibenclamida","gliclazida","fluoxetina","sertralina","paroxetina","citalopram",
+    "escitalopram","venlafaxina","amitriptilina","carbamazepina","fenitoina","fenobarbital","gabapentina","pregabalina","sinvastatina",
+    "atorvastatina","digoxina","ciclosporina","tacrolimo","amiodarona","colchicina","clorexidina"];
+  const semAcento = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   function distancia(a, b){
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -5799,60 +5862,229 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
   const classesDe = txt => { const c = classesExatas(semAcento(txt)); if (c.length) return c;
     const p = nomeParecido(txt); return p ? classesExatas(p) : []; };
   const NOME_CLASSE = { aine:"anti-inflamatórios (AINEs)", aas:"AAS", penicilina:"penicilinas", cefalosporina:"cefalosporinas", dipirona:"dipirona",
-    paracetamol:"paracetamol", lincosamida:"clindamicina", macrolideo:"macrolídeos", nitroimidazol:"metronidazol", corticoide:"corticoides" };
+    paracetamol:"paracetamol", lincosamida:"clindamicina", macrolideo:"macrolídeos", nitroimidazol:"metronidazol", corticoide:"corticoides",
+    tetraciclina:"tetraciclinas", opioide:"opioides", codeina:"codeína", tramadol:"tramadol", benzodiazepinico:"benzodiazepínicos",
+    azol:"antifúngicos azólicos", antifungico:"nistatina", antiviral:"aciclovir", antisseptico:"clorexidina", coxibe:"coxibes", clavulanato:"clavulanato" };
+
+  // Opções para sugerir no lugar (só aparecem as que não geram alerta grave nem de alergia para este paciente)
+  const ANALG = ["Paracetamol 750 mg","Dipirona 500 mg"];
+  const ALT = {
+    aine: ANALG, aas: ANALG, dipirona: ["Paracetamol 750 mg","Ibuprofeno 600 mg"], paracetamol: ["Dipirona 500 mg","Ibuprofeno 600 mg"],
+    opioide: ["Dipirona 500 mg","Paracetamol 750 mg","Ibuprofeno 600 mg"], coxibe: ANALG, nimesulida: ["Ibuprofeno 600 mg", ...ANALG],
+    penicilina: ["Azitromicina 500 mg","Clindamicina 300 mg","Cefalexina 500 mg"], clavulanato: ["Amoxicilina 500 mg","Clindamicina 300 mg"],
+    cefalosporina: ["Azitromicina 500 mg","Clindamicina 300 mg"], lincosamida: ["Amoxicilina 500 mg","Azitromicina 500 mg","Cefalexina 500 mg"],
+    macrolideo: ["Amoxicilina 500 mg","Cefalexina 500 mg","Clindamicina 300 mg"], claritromicina: ["Azitromicina 500 mg","Amoxicilina 500 mg","Cefalexina 500 mg"],
+    nitroimidazol: ["Amoxicilina 875 mg + Clavulanato de potássio 125 mg","Clindamicina 300 mg"],
+    tetraciclina: ["Amoxicilina 500 mg","Azitromicina 500 mg","Cefalexina 500 mg"], azol: ["Nistatina 100.000 UI/mL (suspensão oral)"]
+  };
+  const ALT_PROF = {
+    penicilina: ["Cefalexina 500 mg (profilaxia)","Azitromicina 500 mg (profilaxia)","Doxiciclina 100 mg (profilaxia)"],
+    cefalosporina: ["Azitromicina 500 mg (profilaxia)","Doxiciclina 100 mg (profilaxia)","Amoxicilina 500 mg (profilaxia)"],
+    macrolideo: ["Amoxicilina 500 mg (profilaxia)","Cefalexina 500 mg (profilaxia)","Doxiciclina 100 mg (profilaxia)"],
+    tetraciclina: ["Amoxicilina 500 mg (profilaxia)","Azitromicina 500 mg (profilaxia)","Cefalexina 500 mg (profilaxia)"]
+  };
+  const altDe = (it, c) => (/profilaxia/i.test(it.nome) && ALT_PROF[c]) || ALT[c] || [];
 
   // Verificação: alergias, condições, medicamentos em uso e a própria receita
-  function verificarReceita(itens, ctx){
-    const al = [], add = (nivel, txt) => { if (!al.some(a => a.txt === txt)) al.push({ nivel, txt }); };
+  function verificarReceita(itens, ctx, semAlt){
+    const al = [], add = (nivel, txt, it, alt, alergia) => { if (!al.some(a => a.txt === txt))
+      al.push({ nivel, txt, de: it ? itens.indexOf(it) : -1, alt: alt || [], alergia: !!alergia }); };
     const alergiaCl = new Set(ctx.alergias.flatMap(a => classesDe(a.substancia)));
     const usoCl = new Set(ctx.meds.flatMap(m => classesDe(m.nome)));
     const probTxt = ctx.problemas.filter(p => p.situacao !== "Resolvido").map(p => p.descricao).join(" | ");
     const tem = re => re.test(probTxt);
+    const anos = Number.isFinite(ctx.anos) ? ctx.anos : null;
+    const idoso = anos !== null && anos >= 65, menor12 = anos !== null && anos < 12, menor8 = anos !== null && anos < 8;
     const gest = ctx.gestante || tem(/gestan|grávid|gravid/i);
+    const lact = tem(/lacta|amament|aleitamento/i), renal = tem(/renal|rim\b|rins|nefro|di[aá]lis/i), hepat = tem(/hepat|fígado|figado|cirro/i);
+    const alcool = tem(/alco[oó]l|etilis/i), resp = tem(/dpoc|enfisema|apneia|bronquite cr/i), miast = tem(/miastenia/i);
+    const arrit = tem(/arritm|qt longo|fibrila|taquicardia/i), epil = tem(/epilep|convuls/i);
+    const valido = it => it.nome.trim();
+    const clsDe = it => it.cl?.length ? it.cl : classesDe(it.nome);
     const porClasse = {};
+    itens.filter(valido).forEach(it => clsDe(it).forEach(c => (porClasse[c] = porClasse[c] || []).push(it.nome)));
     itens.forEach(it => {
-      const cls = it.cl?.length ? it.cl : classesDe(it.nome);
-      cls.forEach(c => (porClasse[c] = porClasse[c] || []).push(it.nome));
-      const n = it.nome.split(" (")[0];
-      cls.forEach(c => {
-        // alergias
-        if (alergiaCl.has(c)) add("alto", `${n}: paciente tem ALERGIA registrada a ${NOME_CLASSE[c] || c}.`);
-        if (c === "cefalosporina" && alergiaCl.has("penicilina")) add("medio", `${n}: alergia a penicilina — possível reação cruzada com cefalosporinas.`);
-        if (c === "aine" && alergiaCl.has("aas")) add("alto", `${n}: alergia a AAS — risco de reação cruzada com anti-inflamatórios.`);
-        if (c === "aas" && alergiaCl.has("aine")) add("alto", `${n}: alergia a anti-inflamatórios — risco de reação com AAS.`);
-        // medicamentos em uso
-        if (c === "aine" || c === "aas"){
-          if (usoCl.has("varfarina") || usoCl.has("doac")) add("alto", `${n} + anticoagulante em uso: aumenta o risco de sangramento.`);
-          if (usoCl.has("antiplaquetario") || (c === "aine" && usoCl.has("aas"))) add("alto", `${n} + antiagregante em uso (AAS/clopidogrel): aumenta o risco de sangramento.`);
-          if (usoCl.has("antihipertensivo")) add("medio", `${n} + anti-hipertensivo em uso: pode reduzir o controle da pressão e afetar os rins. Prefira o menor tempo possível.`);
-          if (usoCl.has("metotrexato")) add("alto", `${n} + metotrexato: risco de toxicidade grave do metotrexato.`);
-          if (usoCl.has("litio")) add("alto", `${n} + lítio: pode elevar o lítio a níveis tóxicos.`);
-          if (c === "aine" && usoCl.has("aine")) add("medio", `${n}: paciente já usa outro anti-inflamatório.`);
+      if (!valido(it)) return;
+      const cls = clsDe(it), is = c => cls.includes(c), n = it.nome.split(" (")[0];
+      const outrosRx = new Set(itens.filter(o => o !== it && valido(o)).flatMap(clsDe));
+      const uso = c => usoCl.has(c) || outrosRx.has(c);   // em uso ou em outro item desta receita
+      const A = (nivel, txt, alt, alergia) => add(nivel, txt, it, alt, alergia);
+      // alergias
+      cls.forEach(c => { if (alergiaCl.has(c)) A("alto", `${n}: paciente tem ALERGIA registrada a ${NOME_CLASSE[c] || c}.`, altDe(it, c), true); });
+      if (is("cefalosporina") && alergiaCl.has("penicilina")) A("medio", `${n}: alergia a penicilina — possível reação cruzada com cefalosporinas. Evite se a reação foi grave (anafilaxia, inchaço, urticária).`, altDe(it, "cefalosporina"), true);
+      if (is("aine") && alergiaCl.has("aas")) A("alto", `${n}: alergia a AAS — risco de reação cruzada com anti-inflamatórios.`, ALT.aine, true);
+      if (is("aas") && alergiaCl.has("aine")) A("alto", `${n}: alergia a anti-inflamatórios — risco de reação com AAS.`, ALT.aine, true);
+      // medicamentos controlados
+      const med = MEDS.find(m => m.nome === it.nome), ctrl = med?.ctrl || (is("benzodiazepinico") ? "B" : (is("codeina") || is("tramadol")) ? "A" : null);
+      if (ctrl === "A") A("info", `${n}: medicamento controlado (Portaria SVS/MS 344/98) — exige Receita de Controle Especial em 2 vias.`);
+      if (ctrl === "B") A("info", `${n}: medicamento controlado (Portaria SVS/MS 344/98) — exige Notificação de Receita B (azul). Paciente deve vir acompanhado e não dirigir.`);
+
+      // ANTI-INFLAMATÓRIOS (AINEs e coxibes) e AAS
+      if (is("aine") || is("aas")){
+        const alt = is("nimesulida") ? ALT.nimesulida : ALT.aine;
+        if (uso("varfarina") || uso("doac")) A("alto", `${n} + anticoagulante em uso: aumenta o risco de sangramento.`, alt);
+        if (uso("antiplaquetario") || (is("aine") && usoCl.has("aas"))) A("alto", `${n} + antiagregante em uso (AAS/clopidogrel): aumenta o risco de sangramento.`, alt);
+        if (uso("serotoninergico")) A("medio", `${n} + antidepressivo em uso: aumenta o risco de sangramento digestivo.`, alt);
+        if (usoCl.has("corticoide")) A("medio", `${n} + corticoide em uso contínuo: aumenta o risco de úlcera e sangramento digestivo.`, alt);
+        if ((usoCl.has("ieca") || usoCl.has("bra")) && usoCl.has("diuretico")) A("alto", `${n} + anti-hipertensivo (enalapril/losartana) + diurético: combinação com risco de lesão renal aguda.`, alt);
+        else if (usoCl.has("antihipertensivo")) A("medio", `${n} + anti-hipertensivo em uso: pode reduzir o controle da pressão e afetar os rins. Prefira o menor tempo possível.`, alt);
+        if (usoCl.has("poupador_k")) A("medio", `${n} + espironolactona/amilorida: risco de potássio alto no sangue.`, alt);
+        if (uso("metotrexato")) A("alto", `${n} + metotrexato: risco de toxicidade grave do metotrexato.`, alt);
+        if (uso("litio")) A("alto", `${n} + lítio: pode elevar o lítio a níveis tóxicos.`, alt);
+        if (uso("imunossupressor")) A("medio", `${n} + ciclosporina/tacrolimo: maior risco de lesão nos rins.`, alt);
+        if (is("aine") && usoCl.has("aine")) A("medio", `${n}: paciente já usa outro anti-inflamatório.`, alt);
+        if (tem(/dengue/i)) A("alto", `${n}: suspeita ou diagnóstico de dengue — anti-inflamatórios e AAS são contraindicados (risco de hemorragia).`, ANALG);
+        if (gest) A("alto", `${n}: evitar anti-inflamatórios na gestação, principalmente no 3º trimestre. Prefira paracetamol.`, ["Paracetamol 750 mg"]);
+        if (renal) A("alto", `${n}: paciente com doença renal — evitar anti-inflamatórios.`, alt);
+        if (tem(/coagula|hemof|von willebrand|plaquetopen/i)) A("alto", `${n}: distúrbio de coagulação — evitar anti-inflamatórios.`, alt);
+        if (tem(/[úu]lcera|hemorragia digest|sangramento digest/i)) A("alto", `${n}: histórico de úlcera ou sangramento digestivo — evitar anti-inflamatórios.`, alt);
+        else if (tem(/gastrit/i)) A("medio", `${n}: paciente com gastrite — risco de piora; usar pelo menor tempo, após as refeições.`, alt);
+        if (tem(/insufici[eê]ncia card|\bicc\b/i)) A("alto", `${n}: insuficiência cardíaca — anti-inflamatórios retêm líquido e podem descompensar.`, alt);
+        if (tem(/infarto|\biam\b|\bavc\b|derrame|angina|coronar/i)) A(is("coxibe") ? "alto" : "medio", `${n}: doença cardiovascular (infarto/AVC/angina) — anti-inflamatórios aumentam o risco de novos eventos${is("coxibe") ? ", especialmente os coxibes" : ""}.`, alt);
+        if (tem(/asma/i)) A("medio", `${n}: paciente asmático — anti-inflamatórios podem causar crise em pessoas sensíveis.`, alt);
+        if (tem(/hipertens/i) && !usoCl.has("antihipertensivo")) A("medio", `${n}: paciente hipertenso — pode elevar a pressão; usar pelo menor tempo.`, alt);
+        if (idoso) A("medio", `${n}: paciente idoso — maior risco de sangramento digestivo e lesão renal; menor dose pelo menor tempo.`, alt);
+        if (is("nimesulida") && hepat) A("alto", `${n}: doença do fígado — nimesulida pode causar lesão hepática grave.`, ALT.nimesulida);
+        if (is("nimesulida") && menor12) A("alto", `${n}: nimesulida é contraindicada para menores de 12 anos.`, ANALG);
+        if (is("nimesulida") && lact) A("medio", `${n}: evitar nimesulida na amamentação.`, ["Ibuprofeno 600 mg","Paracetamol 750 mg"]);
+      }
+      // DIPIRONA
+      if (is("dipirona")){
+        if (tem(/agranulocit|neutropen|aplasia/i)) A("alto", `${n}: histórico de agranulocitose/neutropenia — evitar dipirona.`, ["Paracetamol 750 mg"]);
+        if (gest) A("medio", `${n}: na gestação, evitar principalmente no 1º e no 3º trimestres.`, ["Paracetamol 750 mg"]);
+        if (uso("metotrexato")) A("medio", `${n} + metotrexato: maior risco de alterações no sangue.`, ["Paracetamol 750 mg"]);
+        if (uso("imunossupressor")) A("medio", `${n} + ciclosporina: pode reduzir o nível da ciclosporina.`, ["Paracetamol 750 mg"]);
+      }
+      // PARACETAMOL
+      if (is("paracetamol")){
+        if (hepat) A("medio", `${n}: doença do fígado — usar menor dose e por menos tempo.`, ["Dipirona 500 mg"]);
+        if (alcool) A("medio", `${n}: uso abusivo de álcool aumenta o risco de lesão no fígado — não passar de 2 g por dia.`, ["Dipirona 500 mg"]);
+        if (usoCl.has("varfarina")) A("info", `${n} + varfarina: uso regular por vários dias pode elevar o INR. Ainda é o analgésico preferido; orientar sobre sangramentos.`);
+      }
+      // OPIOIDES (codeína, tramadol)
+      if (is("opioide")){
+        const alt = ALT.opioide;
+        if (uso("benzodiazepinico")) A("alto", `${n} + benzodiazepínico: risco de sedação profunda e parada respiratória.`, alt);
+        if (usoCl.has("opioide")) A("alto", `${n}: paciente já usa outro opioide — risco de sedação profunda e parada respiratória.`, alt);
+        if (usoCl.has("gabapentinoide")) A("medio", `${n} + gabapentina/pregabalina: soma sedação e risco respiratório.`, alt);
+        if (menor12) A("alto", `${n}: contraindicado para menores de 12 anos (risco de depressão respiratória).`, alt);
+        if (is("codeina") && lact) A("alto", `${n}: na amamentação, a codeína pode causar sedação grave no bebê.`, ["Paracetamol 750 mg","Ibuprofeno 600 mg"]);
+        if (is("tramadol") && lact) A("medio", `${n}: passa para o leite — evitar na amamentação.`, ["Paracetamol 750 mg","Ibuprofeno 600 mg"]);
+        if (gest) A("medio", `${n}: na gestação, usar só se indispensável e pelo menor tempo.`, ["Paracetamol 750 mg"]);
+        if (resp) A("alto", `${n}: doença respiratória (DPOC/apneia) — risco de depressão respiratória.`, alt);
+        if (alcool) A("alto", `${n}: uso de álcool soma sedação — risco de depressão respiratória.`, alt);
+        if (idoso) A("medio", `${n}: paciente idoso — maior risco de sonolência, confusão e quedas.`, alt);
+        if (is("tramadol")){
+          if (uso("serotoninergico")) A("alto", `${n} + antidepressivo em uso: risco de síndrome serotoninérgica e convulsões.`, ["Dipirona 500 mg","Paracetamol 750 mg","Paracetamol 500 mg + Codeína 30 mg"]);
+          if (epil) A("alto", `${n}: paciente com epilepsia — tramadol facilita convulsões.`, ["Dipirona 500 mg","Paracetamol 750 mg","Paracetamol 500 mg + Codeína 30 mg"]);
+          if (usoCl.has("indutor")) A("medio", `${n} + carbamazepina/fenitoína: reduz o efeito do tramadol e aumenta o risco de convulsão.`, alt);
+          if (usoCl.has("varfarina")) A("medio", `${n} + varfarina: pode elevar o INR; orientar sobre sangramentos.`, alt);
+          if (renal || hepat) A("medio", `${n}: doença renal ou hepática — aumentar o intervalo entre as doses.`, alt);
         }
-        if (c === "nitroimidazol" && usoCl.has("varfarina")) add("alto", `${n} + varfarina: aumenta muito o efeito anticoagulante (risco de sangramento).`);
-        if (c === "penicilina" && usoCl.has("varfarina")) add("medio", `${n} + varfarina: pode aumentar o efeito anticoagulante; orientar sobre sangramentos.`);
-        if (c === "penicilina" && usoCl.has("metotrexato")) add("alto", `${n} + metotrexato: risco de toxicidade do metotrexato.`);
-        if (c === "corticoide" && (usoCl.has("antidiabetico") || tem(/diabet/i))) add("medio", `${n}: corticoide pode elevar a glicemia em paciente diabético.`);
-        // condições
-        if (c === "aine"){
-          if (gest) add("alto", `${n}: evitar anti-inflamatórios na gestação, principalmente no 3º trimestre. Prefira paracetamol.`);
-          if (tem(/renal|rim\b|rins/i)) add("alto", `${n}: paciente com doença renal — evitar anti-inflamatórios.`);
-          if (tem(/coagula|hemof/i)) add("alto", `${n}: distúrbio de coagulação — evitar anti-inflamatórios.`);
-          if (tem(/asma/i)) add("medio", `${n}: paciente asmático — anti-inflamatórios podem causar crise em pessoas sensíveis.`);
-          if (tem(/hipertens/i) && !usoCl.has("antihipertensivo")) add("medio", `${n}: paciente hipertenso — pode elevar a pressão; usar pelo menor tempo.`);
-        }
-        if (c === "paracetamol" && tem(/hepat|fígado|figado|cirro/i)) add("medio", `${n}: doença do fígado — usar menor dose e por menos tempo.`);
-        if (c === "nitroimidazol" && gest) add("medio", `${n}: na gestação, evitar principalmente no 1º trimestre.`);
-        if (c === "nitroimidazol") add("info", `${n}: orientar a não ingerir bebida alcoólica durante e até 48 h após o uso.`);
-      });
+      }
+      // BENZODIAZEPÍNICOS
+      if (is("benzodiazepinico")){
+        if (usoCl.has("opioide") || usoCl.has("gabapentinoide")) A("alto", `${n} + opioide/gabapentinoide em uso: risco de sedação profunda e parada respiratória.`);
+        if (usoCl.has("benzodiazepinico")) A("medio", `${n}: paciente já usa benzodiazepínico — soma sedação.`);
+        if (uso("claritromicina") || uso("azolsist")) A("medio", `${n} + claritromicina/fluconazol: aumentam o efeito sedativo (principalmente do midazolam).`);
+        if (gest) A("alto", `${n}: evitar benzodiazepínicos na gestação.`);
+        if (lact) A("medio", `${n}: passa para o leite — pode sedar o bebê.`);
+        if (resp) A("alto", `${n}: doença respiratória (DPOC/apneia) — risco de depressão respiratória.`);
+        if (miast) A("alto", `${n}: miastenia gravis — benzodiazepínicos podem piorar a fraqueza muscular.`);
+        if (alcool) A("alto", `${n}: uso de álcool soma sedação.`);
+        if (idoso) A("medio", `${n}: paciente idoso — maior risco de confusão e quedas; preferir a menor dose.`);
+        if (hepat) A("medio", `${n}: doença do fígado — efeito mais forte e prolongado.`);
+      }
+      // CORTICOIDES
+      if (is("corticoide") && (usoCl.has("antidiabetico") || tem(/diabet/i))) A("medio", `${n}: corticoide pode elevar a glicemia em paciente diabético.`);
+      // PENICILINAS
+      if (is("penicilina")){
+        if (usoCl.has("varfarina")) A("medio", `${n} + varfarina: pode aumentar o efeito anticoagulante; orientar sobre sangramentos.`);
+        if (usoCl.has("metotrexato")) A("alto", `${n} + metotrexato: risco de toxicidade do metotrexato.`, altDe(it, "penicilina"));
+        if (is("clavulanato") && hepat) A("medio", `${n}: doença do fígado — o clavulanato pode causar lesão hepática; prefira amoxicilina isolada.`, ALT.clavulanato);
+      }
+      // CLINDAMICINA
+      if (is("lincosamida") && tem(/colite|crohn|retocolite/i)) A("medio", `${n}: histórico de colite — clindamicina tem maior risco de colite por C. difficile.`, ALT.lincosamida);
+      // MACROLÍDEOS
+      if (is("macrolideo")){
+        const alt = is("claritromicina") ? ALT.claritromicina : altDe(it, "macrolideo");
+        if (usoCl.has("qt") || arrit) A("alto", `${n}: ${arrit ? "paciente com arritmia" : "paciente usa medicamento que altera o ritmo cardíaco (QT)"} — macrolídeos podem prolongar o QT.`, alt);
+        if (usoCl.has("varfarina")) A("medio", `${n} + varfarina: pode aumentar o efeito anticoagulante; orientar sobre sangramentos.`, alt);
+        if (usoCl.has("digoxina")) A("medio", `${n} + digoxina: pode elevar a digoxina a níveis tóxicos.`, alt);
+        if (miast) A("medio", `${n}: miastenia gravis — macrolídeos podem piorar a fraqueza muscular.`, alt);
+      }
+      if (is("claritromicina")){
+        const alt = ALT.claritromicina;
+        if (usoCl.has("estatina3a4")) A("alto", `${n} + sinvastatina/atorvastatina: risco de lesão muscular grave (rabdomiólise).`, alt);
+        if (usoCl.has("colchicina")) A("alto", `${n} + colchicina: risco de intoxicação grave por colchicina.`, alt);
+        if (usoCl.has("ergot")) A("alto", `${n} + derivado do ergot: risco de isquemia grave.`, alt);
+        if (usoCl.has("imunossupressor")) A("alto", `${n} + ciclosporina/tacrolimo: eleva muito o nível do imunossupressor.`, alt);
+        if (usoCl.has("doac")) A("medio", `${n} + anticoagulante (rivaroxabana/apixabana): aumenta o risco de sangramento.`, alt);
+        if (usoCl.has("indutor")) A("medio", `${n} + carbamazepina: pode elevar a carbamazepina a níveis tóxicos.`, alt);
+        if (usoCl.has("sulfonilureia")) A("medio", `${n} + glibenclamida/gliclazida: risco de hipoglicemia.`, alt);
+        if (usoCl.has("teofilina")) A("medio", `${n} + teofilina: pode elevar a teofilina a níveis tóxicos.`, alt);
+        if (usoCl.has("bcc")) A("medio", `${n} + anlodipino/nifedipino/verapamil: risco de queda de pressão.`, alt);
+        if (gest) A("medio", `${n}: evitar claritromicina na gestação.`, ["Amoxicilina 500 mg","Azitromicina 500 mg","Cefalexina 500 mg"]);
+      }
+      // METRONIDAZOL
+      if (is("nitroimidazol")){
+        const alt = ALT.nitroimidazol;
+        if (usoCl.has("varfarina")) A("alto", `${n} + varfarina: aumenta muito o efeito anticoagulante (risco de sangramento).`, alt);
+        if (usoCl.has("litio")) A("alto", `${n} + lítio: pode elevar o lítio a níveis tóxicos.`, alt);
+        if (usoCl.has("dissulfiram")) A("alto", `${n} + dissulfiram: risco de confusão mental e psicose.`, alt);
+        if (alcool) A("alto", `${n}: uso de álcool — reação grave (vômitos, taquicardia) se beber durante o tratamento.`, alt);
+        if (gest) A("medio", `${n}: na gestação, evitar principalmente no 1º trimestre.`, alt);
+        if (lact) A("medio", `${n}: passa para o leite — avaliar a necessidade na amamentação.`, alt);
+        A("info", `${n}: orientar a não ingerir bebida alcoólica durante e até 48 h após o uso.`);
+      }
+      // DOXICICLINA
+      if (is("tetraciclina")){
+        const alt = altDe(it, "tetraciclina");
+        if (gest) A("alto", `${n}: contraindicada na gestação (afeta dentes e ossos do bebê).`, alt);
+        if (menor8) A("alto", `${n}: contraindicada para menores de 8 anos (mancha os dentes em formação).`, alt);
+        if (lact) A("medio", `${n}: evitar uso prolongado na amamentação.`, alt);
+        if (usoCl.has("quelante")) A("medio", `${n} + ferro/cálcio/antiácido: reduz a absorção — tomar com 2 a 3 horas de intervalo.`);
+        if (usoCl.has("varfarina")) A("medio", `${n} + varfarina: pode aumentar o efeito anticoagulante.`, alt);
+        if (usoCl.has("indutor")) A("info", `${n} + carbamazepina/fenitoína: pode reduzir o efeito da doxiciclina.`);
+      }
+      // ANTIFÚNGICOS AZÓLICOS
+      if (is("azolsist") || is("miconazol")){
+        const alt = ALT.azol;
+        if (usoCl.has("varfarina")) A("alto", `${n} + varfarina: aumenta muito o INR (risco de sangramento)${is("miconazol") ? " — vale também para o gel oral" : ""}.`, alt);
+        if (usoCl.has("sulfonilureia")) A("medio", `${n} + glibenclamida/gliclazida: risco de hipoglicemia.`, alt);
+      }
+      if (is("azolsist")){
+        const alt = ALT.azol;
+        if (usoCl.has("qt") || arrit) A("alto", `${n}: risco de arritmia (prolonga o QT) ${arrit ? "em paciente com arritmia" : "com o medicamento em uso"}.`, alt);
+        if (usoCl.has("estatina3a4")) A("medio", `${n} + sinvastatina/atorvastatina: maior risco de dor e lesão muscular.`, alt);
+        if (usoCl.has("imunossupressor")) A("alto", `${n} + ciclosporina/tacrolimo: eleva o nível do imunossupressor.`, alt);
+        if (usoCl.has("indutor")) A("medio", `${n} + fenitoína/carbamazepina: eleva o nível do anticonvulsivante.`, alt);
+        if (gest) A("medio", `${n}: evitar fluconazol na gestação.`, alt);
+        if (hepat) A("medio", `${n}: doença do fígado — risco de piora hepática.`, alt);
+      }
+      // ACICLOVIR ORAL
+      if (is("aciclovir_oral") && renal) A("medio", `${n}: doença renal — reduzir a dose e manter boa hidratação.`, ["Aciclovir 5% (creme)"]);
     });
     itens.forEach(it => {
-      if (!it.nome.trim() || it.cl?.length) return;
+      if (!valido(it) || it.cl?.length) return;
       const exatas = classesExatas(semAcento(it.nome)), p = nomeParecido(it.nome);
       if (!exatas.length && p) add("medio", `"${it.nome}": você quis dizer ${p}? Confira a grafia — os alertas foram verificados como se fosse ${p}.`);
       else if (!exatas.length) add("medio", `"${it.nome}": não reconheci este medicamento, então não consigo verificar alergias e interações dele. Confira o nome.`);
     });
     if ((porClasse.aine || []).length > 1) add("medio", `Dois anti-inflamatórios na mesma receita (${porClasse.aine.join(", ")}).`);
+    if ((porClasse.paracetamol || []).length > 1) add("medio", `Dois medicamentos com paracetamol na mesma receita (${porClasse.paracetamol.join(", ")}) — somar as doses: no máximo 4 g por dia.`);
+    if ((porClasse.opioide || []).length > 1) add("alto", `Dois opioides na mesma receita (${porClasse.opioide.join(", ")}).`);
+    if ((porClasse.benzodiazepinico || []).length > 1) add("medio", `Dois benzodiazepínicos na mesma receita (${porClasse.benzodiazepinico.join(", ")}).`);
+    // Filtra as opções: só as que existem na lista, não estão na receita e não geram alerta grave/de alergia neste paciente
+    if (!semAlt) al.forEach(a => {
+      if (a.de < 0 || !a.alt.length) return;
+      a.alt = a.alt.filter(nome => {
+        const m = MEDS.find(x => x.nome === nome);
+        if (!m || itens.some(i => i.nome === nome)) return false;
+        const teste = itens.map((x, j) => j === a.de ? { nome: m.nome, cl: m.cl } : x);
+        return !verificarReceita(teste, ctx, true).some(b => b.de === a.de && (b.nivel === "alto" || b.alergia));
+      }).slice(0, 3);
+    });
     const ordem = { alto:0, medio:1, info:2 };
     return al.sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
   }
@@ -5870,6 +6102,8 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
 
   function novaReceita(at, cidadao, ctx, aoSalvar){
     let itens = [];
+    const nasc = new Date(String(cidadao.data_nascimento || "").slice(0, 10) + "T12:00");
+    const anosRx = isNaN(nasc) ? null : Math.floor((Date.now() - nasc) / 31557600000);
     abrirModal(`<h3>Nova receita</h3><div class="sub">${esc(nomeCid(cidadao))} · ${esc(idade(cidadao.data_nascimento))} ·
         <b>modelos para adulto — revise dose e duração antes de emitir</b></div>
       <div style="display:grid;grid-template-columns:260px 1fr;gap:16px;margin-top:12px;align-items:start">
@@ -5899,9 +6133,10 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
         `<div class="item" style="padding:7px 10px;font-size:13px" data-med="${esc(m.nome)}">${esc(m.nome)}</div>`).join("") || '<div class="nada" style="padding:8px">Nada encontrado.</div>';
       $("rx_meds").querySelectorAll("[data-med]").forEach(d => d.onclick = () => adicionar(MEDS.find(m => m.nome === d.dataset.med)));
     };
+    const novoItem = m => ({ nome: m.nome, quantidade: m.qtd || "", posologia: m.pos || "", via: m.via || "Uso oral", cl: m.cl || null });
     const adicionar = m => {
       if (itens.some(i => i.nome === m.nome)) return;
-      itens.push({ nome: m.nome, quantidade: m.qtd || "", posologia: m.pos || "", via: m.via || "Uso oral", cl: m.cl || null });
+      itens.push(novoItem(m));
       desenhar();
     };
     const desenhar = () => {
@@ -5922,11 +6157,17 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
     };
     let ultimos = [];
     const alertas = () => {
-      ultimos = verificarReceita(itens, ctx());
+      ultimos = verificarReceita(itens, { ...ctx(), anos: anosRx });
       const cor = { alto:["#fdecea","#b3261e","⚠"], medio:["#fff4e0","#9a5b00","●"], info:["var(--salvia)","#2E5E66","ℹ"] };
-      $("rx_alertas").innerHTML = ultimos.map(a => `<div style="background:${cor[a.nivel][0]};color:${cor[a.nivel][1]};border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px;font-weight:${a.nivel === "alto" ? 700 : 500}">${cor[a.nivel][2]} ${esc(a.txt)}</div>`).join("")
+      $("rx_alertas").innerHTML = ultimos.map(a => `<div style="background:${cor[a.nivel][0]};color:${cor[a.nivel][1]};border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px;font-weight:${a.nivel === "alto" ? 700 : 500}">${cor[a.nivel][2]} ${esc(a.txt)}`
+        + (a.alt.length ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;font-weight:500"><span style="font-size:12px">Trocar por:</span>`
+          + a.alt.map(nm => `<button type="button" class="sec mini" data-troca="${a.de}" data-por="${esc(nm)}">${esc(nm)}</button>`).join("") + `</div>` : "")
+        + `</div>`).join("")
         + (ultimos.some(a => a.nivel === "alto") ? `<label class="chk" style="color:#b3261e;font-weight:600"><input type="checkbox" id="rx_ciente"> Li os alertas em vermelho e decidi manter a prescrição</label>` : "")
         + (itens.length && !ultimos.length ? '<div style="background:#e8f6ee;color:#1e7a46;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px">✓ Nenhum alerta encontrado com os dados do prontuário.</div>' : "");
+      $("rx_alertas").querySelectorAll("[data-troca]").forEach(b => b.onclick = () => {
+        const m = MEDS.find(x => x.nome === b.dataset.por), i = +b.dataset.troca;
+        if (m && itens[i]){ itens[i] = novoItem(m); desenhar(); } });
     };
 
     $("rx_busca").oninput = e => listaMeds(e.target.value);
@@ -5947,7 +6188,7 @@ body[data-id=pro] .id-cli,body:not([data-id=pro]) .id-pro{display:none}
       const { data, error } = await sb.from("prescricoes").insert({
         unidade_id: unidade.id, cidadao_id: at.cidadao_id, atendimento_id: at.id,
         itens: itens.map(({ nome, quantidade, posologia, via }) => ({ nome, quantidade, posologia, via })),
-        orientacoes: $("rx_ori").value.trim() || null, alertas_vistos: ultimos }).select().single();
+        orientacoes: $("rx_ori").value.trim() || null, alertas_vistos: ultimos.map(({ nivel, txt }) => ({ nivel, txt })) }).select().single();
       if (error){ $("rx_salvar").disabled = false; return m("Erro: " + error.message); }
       fecharModal(); aoSalvar ? aoSalvar() : carregarReceitas(at, at.cidadao_id); imprimirReceita(data);
     };
