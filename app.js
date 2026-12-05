@@ -891,12 +891,15 @@ td.cob{color:#1e8e4e;font-weight:700}
     const el = $("agDeitada"), g = agDeit.girar && innerHeight > innerWidth;
     el.classList.toggle("girada", g);
     el.style.width = g ? innerHeight + "px" : ""; el.style.height = g ? innerWidth + "px" : "";
+    // girada: janelas e perguntas também aparecem deitadas, sem sair da semana
+    document.body.classList.toggle("ag-deit-gir", g);
+    document.body.style.setProperty("--gw", innerHeight + "px"); document.body.style.setProperty("--gh", innerWidth + "px");
   }
   function fecharSemanaDeitada(){
     if (!agDeit) return;
     const tela = agDeit.tela; agDeit = null;
     const el = $("agDeitada"); el.classList.add("oculto"); el.classList.remove("girada"); el.style.width = el.style.height = ""; el.innerHTML = "";
-    document.body.classList.remove("ag-deit-on");
+    document.body.classList.remove("ag-deit-on", "ag-deit-gir");
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     if (tela && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     setTimeout(() => carregarAgenda(true), tela ? 400 : 0);   // volta a desenhar a agenda do celular (em pé)
@@ -955,7 +958,6 @@ td.cob{color:#1e8e4e;font-weight:700}
       const c = ev.target.closest(".agd-c"), s = !c && ev.target.closest(".agd-slot");
       if (!c && !s) return;
       if (s && aparUni.bloquearForaExpediente && s.classList.contains("fechado")) return;
-      if (agDeit.girar && el.classList.contains("girada")) fecharSemanaDeitada();   // girada: a janela abre com o celular em pé
       if (c) abrirAgendamento(c.dataset.id); else novoAgendamento(s.dataset.h, s.dataset.d);
     };
   }
@@ -1074,8 +1076,6 @@ td.cob{color:#1e8e4e;font-weight:700}
       box.addEventListener("touchend", () => { if (!card){ clearTimeout(timer); timer = 0; return; }
         const ag = a, d = alvoD, h = alvoH; encerra();
         if (!d) return;
-        const dt = $("agDeitada");
-        if (agDeit && agDeit.girar && dt.classList.contains("girada")) fecharSemanaDeitada();   // girada: a pergunta aparece com o celular em pé
         reagendarArrastando(ag, d, h); });
       box.addEventListener("touchcancel", encerra);
       box.addEventListener("contextmenu", e => { if (cardDe(e.target) && (card || timer)) e.preventDefault(); });
