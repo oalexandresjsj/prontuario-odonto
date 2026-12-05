@@ -178,7 +178,7 @@ nav.abas a.sem-acesso{display:none!important}
 #telaSistema.recolhido .lat-marca,#telaSistema.recolhido .lat-dev-avatar,#telaSistema.recolhido .lat-dev-txt{display:none}
 #telaSistema.recolhido .lat-dev{justify-content:center;margin-bottom:0}
 #telaSistema.recolhido .lat-perfil{flex-direction:column;padding:10px 0 0;gap:6px}
-@media (min-width:701px){#telaSistema.recolhido .lat-perfil .avatar{display:none}}
+@media (min-width:701px) and (min-height:501px), (min-width:701px) and (orientation:portrait){#telaSistema.recolhido .lat-perfil .avatar{display:none}}
 #telaSistema.recolhido .lat-perfil .avatar{width:44px;height:44px;font-size:14px}
 #telaSistema.recolhido .lat-topo{justify-content:center;margin:0}
 #telaSistema.recolhido nav.abas a{justify-content:center;padding:11px}
@@ -1007,7 +1007,7 @@ html[data-tema="escuro"] .st[class*="s-"]{background:rgba(255,255,255,.1)}
 .lat-menu{display:contents}
 .lat-perfil{order:1}
 .lat-fundo,.menu-celular,.ag-titulo,.ag-faixa,.barra-plano-cel{display:none}
-@media (max-width:700px){
+@media (max-width:700px), (orientation:landscape) and (max-height:500px){
   #telaSistema:not(.oculto){display:block;grid-template-columns:none;position:relative}
   #telaSistema .lateral{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(84vw,320px);z-index:60;
     flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;
@@ -1063,7 +1063,7 @@ html[data-tema="escuro"] .st[class*="s-"]{background:rgba(255,255,255,.1)}
 /* ============================================================
    21. CELULAR 700px — Agenda
    ============================================================ */
-@media (max-width:700px){
+@media (max-width:700px), (orientation:landscape) and (max-height:500px){
   main:has(#abaAgenda:not(.oculto)){padding:12px 8px 16px!important}
   main:has(#abaAgenda:not(.oculto)) .ag-titulo{display:flex;align-items:center;height:42px;padding-left:52px;margin-bottom:10px}
   .ag-titulo h2{margin:0;font-size:18.5px;font-weight:700;color:var(--azul-esc);letter-spacing:-.02em}
@@ -1204,58 +1204,58 @@ body.ag-deit-gir #telaSistema .lateral{top:0;left:100%;bottom:auto;height:var(--
 body.ag-deit-gir #telaSistema.menu-aberto .lateral{transform:rotate(90deg)}
 
 /* ---- semana deitada: janelas e perguntas cabem na altura da tela deitada ---- */
-body.ag-deit-on .fundo-modal{padding:10px 16px}
-body.ag-deit-on .fundo-modal .modal{margin:auto 0;max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto;overscroll-behavior:contain}
-body.ag-deit-on .fundo-modal .modal:not(.agm){padding:14px 20px 12px}
-body.ag-deit-on .modal .acoes{margin-top:12px}
+body:is(.ag-deit-on,.deitado) .fundo-modal{padding:10px 16px}
+body:is(.ag-deit-on,.deitado) .fundo-modal .modal{margin:auto 0;max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto;overscroll-behavior:contain}
+body:is(.ag-deit-on,.deitado) .fundo-modal .modal:not(.agm){padding:14px 20px 12px}
+body:is(.ag-deit-on,.deitado) .modal .acoes{margin-top:12px}
 /* botões da janela sempre à vista no rodapé, mesmo quando o conteúdo precisa rolar */
-body.ag-deit-on .fundo-modal .modal > .acoes{position:sticky;bottom:-12px;z-index:2;margin:10px 0 -12px;padding:10px 0 12px;
+body:is(.ag-deit-on,.deitado) .fundo-modal .modal > .acoes{position:sticky;bottom:-12px;z-index:2;margin:10px 0 -12px;padding:10px 0 12px;
   background:var(--cartao);border-top:1px solid var(--borda)}
 /* nova consulta / editar consulta: dados à esquerda, horários do dia à direita */
-body.ag-deit-on .modal:has(> .hpainel){max-width:min(800px,calc(var(--aw,100vw) - 32px))!important;display:grid;
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel){max-width:min(800px,calc(var(--aw,100vw) - 32px))!important;display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
-body.ag-deit-on .modal:has(> .hpainel) > *{grid-column:1}
-body.ag-deit-on .modal:has(> .hpainel) > label:has(+ .hpainel){grid-column:2;grid-row:1;margin-top:2px!important}
-body.ag-deit-on .modal:has(> .hpainel) > .hpainel{grid-column:2;grid-row:2 / span 40;align-self:stretch;contain:size;
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel) > *{grid-column:1}
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel) > label:has(+ .hpainel){grid-column:2;grid-row:1;margin-top:2px!important}
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel) > .hpainel{grid-column:2;grid-row:2 / span 40;align-self:stretch;contain:size;
   min-height:150px;margin:4px 0 0;overflow-y:auto}
-body.ag-deit-on .modal:has(> .hpainel) > .acoes{grid-column:1 / -1}
-body.ag-deit-on .modal:has(> .hpainel) .grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-body.ag-deit-on .modal:has(> .hpainel) label,body.ag-deit-on .lem-modal label{margin:8px 0 4px}
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel) > .acoes{grid-column:1 / -1}
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel) .grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body:is(.ag-deit-on,.deitado) .modal:has(> .hpainel) label,body:is(.ag-deit-on,.deitado) .lem-modal label{margin:8px 0 4px}
 /* detalhe da consulta: mais compacto na altura */
-body.ag-deit-on .modal.agm{max-width:560px}
-body.ag-deit-on .agm-cab{padding:10px 14px 10px 18px;gap:12px}
-body.ag-deit-on .agm-av{width:40px;height:40px;font-size:13.5px}
-body.ag-deit-on .agm-lin{padding:7px 18px}
-body.ag-deit-on .agm-quando{padding-top:8px;padding-bottom:8px}
-body.ag-deit-on .agm-ico,body.ag-deit-on .agm-ic button{width:34px;height:34px}
-body.ag-deit-on .agm-obs{margin:2px 18px 4px;padding:8px 10px}
-body.ag-deit-on .agm-atender{width:calc(100% - 36px);margin:6px 18px 2px}
-body.ag-deit-on .agm-rod{padding:8px 14px 8px 18px}
+body:is(.ag-deit-on,.deitado) .modal.agm{max-width:560px}
+body:is(.ag-deit-on,.deitado) .agm-cab{padding:10px 14px 10px 18px;gap:12px}
+body:is(.ag-deit-on,.deitado) .agm-av{width:40px;height:40px;font-size:13.5px}
+body:is(.ag-deit-on,.deitado) .agm-lin{padding:7px 18px}
+body:is(.ag-deit-on,.deitado) .agm-quando{padding-top:8px;padding-bottom:8px}
+body:is(.ag-deit-on,.deitado) .agm-ico,body:is(.ag-deit-on,.deitado) .agm-ic button{width:34px;height:34px}
+body:is(.ag-deit-on,.deitado) .agm-obs{margin:2px 18px 4px;padding:8px 10px}
+body:is(.ag-deit-on,.deitado) .agm-atender{width:calc(100% - 36px);margin:6px 18px 2px}
+body:is(.ag-deit-on,.deitado) .agm-rod{padding:8px 14px 8px 18px}
 /* perguntas (reagendar, excluir...) */
-body.ag-deit-on .fundo-conf{padding:10px 16px}
-body.ag-deit-on .conf{max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto}
-body.ag-deit-on .conf-reag{max-width:480px}
-body.ag-deit-on .conf-reag .conf-corpo{padding:14px 18px 2px}
-body.ag-deit-on .rg-topo{margin-bottom:10px}
-body.ag-deit-on .rg-bloco{padding:8px 12px}
-body.ag-deit-on .rg-nota{margin-top:8px;padding:8px 12px}
-body.ag-deit-on .conf-reag .acoes{padding:10px 18px 12px}
+body:is(.ag-deit-on,.deitado) .fundo-conf{padding:10px 16px}
+body:is(.ag-deit-on,.deitado) .conf{max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto}
+body:is(.ag-deit-on,.deitado) .conf-reag{max-width:480px}
+body:is(.ag-deit-on,.deitado) .conf-reag .conf-corpo{padding:14px 18px 2px}
+body:is(.ag-deit-on,.deitado) .rg-topo{margin-bottom:10px}
+body:is(.ag-deit-on,.deitado) .rg-bloco{padding:8px 12px}
+body:is(.ag-deit-on,.deitado) .rg-nota{margin-top:8px;padding:8px 12px}
+body:is(.ag-deit-on,.deitado) .conf-reag .acoes{padding:10px 18px 12px}
 /* lembrete aberto pelo menu: duas colunas e na altura da tela */
-body.ag-deit-on .lem-modal-bg{padding:10px 16px}
-body.ag-deit-on .lem-modal{max-width:620px;max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto;padding:14px 20px;
+body:is(.ag-deit-on,.deitado) .lem-modal-bg{padding:10px 16px}
+body:is(.ag-deit-on,.deitado) .lem-modal{max-width:620px;max-height:calc(var(--ah,100dvh) - 20px);overflow-y:auto;padding:14px 20px;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start}
-body.ag-deit-on .lem-modal > *{grid-column:1}
-body.ag-deit-on .lem-modal > h3,body.ag-deit-on .lem-modal > .acoes{grid-column:1 / -1}
-body.ag-deit-on .lem-modal > label:has(+ #lm_data){grid-row:2}
-body.ag-deit-on .lem-modal > #lm_data{grid-row:3}
-body.ag-deit-on .lem-modal > label:has(+ #lm_titulo){grid-row:4}
-body.ag-deit-on .lem-modal > #lm_titulo{grid-row:5}
-body.ag-deit-on .lem-modal > label:has(+ #lm_pac_nome){grid-column:2;grid-row:2}
-body.ag-deit-on .lem-modal > #lm_pac_nome{grid-column:2;grid-row:3}
-body.ag-deit-on .lem-modal > #lm_pac_res{grid-column:2;grid-row:4;align-self:start;z-index:2}
-body.ag-deit-on .lem-modal > label:has(+ #lm_notas){grid-column:2;grid-row:4}
-body.ag-deit-on .lem-modal > #lm_notas{grid-column:2;grid-row:5}
-body.ag-deit-on .lem-modal > input{align-self:start}
+body:is(.ag-deit-on,.deitado) .lem-modal > *{grid-column:1}
+body:is(.ag-deit-on,.deitado) .lem-modal > h3,body:is(.ag-deit-on,.deitado) .lem-modal > .acoes{grid-column:1 / -1}
+body:is(.ag-deit-on,.deitado) .lem-modal > label:has(+ #lm_data){grid-row:2}
+body:is(.ag-deit-on,.deitado) .lem-modal > #lm_data{grid-row:3}
+body:is(.ag-deit-on,.deitado) .lem-modal > label:has(+ #lm_titulo){grid-row:4}
+body:is(.ag-deit-on,.deitado) .lem-modal > #lm_titulo{grid-row:5}
+body:is(.ag-deit-on,.deitado) .lem-modal > label:has(+ #lm_pac_nome){grid-column:2;grid-row:2}
+body:is(.ag-deit-on,.deitado) .lem-modal > #lm_pac_nome{grid-column:2;grid-row:3}
+body:is(.ag-deit-on,.deitado) .lem-modal > #lm_pac_res{grid-column:2;grid-row:4;align-self:start;z-index:2}
+body:is(.ag-deit-on,.deitado) .lem-modal > label:has(+ #lm_notas){grid-column:2;grid-row:4}
+body:is(.ag-deit-on,.deitado) .lem-modal > #lm_notas{grid-column:2;grid-row:5}
+body:is(.ag-deit-on,.deitado) .lem-modal > input{align-self:start}
 body.ag-deit-gir .lem-modal-bg{inset:auto;top:0;left:100%;width:var(--gw);height:var(--gh);transform:rotate(90deg);transform-origin:top left}
 /* ---- celular: segurar e arrastar a consulta (agenda normal e semana deitada) ---- */
 .agd-c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1266,11 +1266,11 @@ body.toque-arrasta{-webkit-user-select:none;user-select:none}
 .solta-aqui[data-solta]::after{content:attr(data-solta);position:absolute;top:2px;left:2px;z-index:6;padding:1px 6px;border-radius:999px;
   background:var(--terracota);color:#fff;font-size:10.5px;font-weight:700;line-height:1.5;pointer-events:none;font-variant-numeric:tabular-nums}
 #agFaixa .ag-dia.solta-aqui::after{display:none}
-@media (max-width:700px){ #gradeAgenda .cag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} }
+@media (max-width:700px), (orientation:landscape) and (max-height:500px){ #gradeAgenda .cag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} }
 /* ============================================================
    22. CELULAR 700px — Configurações
    ============================================================ */
-@media (max-width:700px){
+@media (max-width:700px), (orientation:landscape) and (max-height:500px){
   .cfg-abas{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
     gap:0;border-bottom:1px solid var(--borda);margin-bottom:14px;padding-bottom:0}
   .cfg-abas::-webkit-scrollbar{display:none}
@@ -1306,7 +1306,7 @@ body.toque-arrasta{-webkit-user-select:none;user-select:none}
 /* ============================================================
    23. CELULAR 700px — Prontuário / Odontograma / Plano
    ============================================================ */
-@media (max-width:700px){
+@media (max-width:700px), (orientation:landscape) and (max-height:500px){
   .barra{flex-wrap:wrap;gap:6px}
   .barra h2{font-size:18.5px}
   .barra button{font-size:12px;padding:7px 12px;min-height:40px}
@@ -1375,7 +1375,7 @@ body.toque-arrasta{-webkit-user-select:none;user-select:none}
 /* ============================================================
    24. CELULAR 700px — Topo alinhado e Config finais
    ============================================================ */
-@media (max-width:700px){
+@media (max-width:700px), (orientation:landscape) and (max-height:500px){
   body:not(.plano-ativo) main{padding-top:12px!important}
   main .barra{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:42px;padding-left:52px;margin-bottom:10px}
   main .barra h2{font-size:15.5px!important;line-height:1.15;flex:1 1 auto;min-width:0;white-space:nowrap;
@@ -1473,3 +1473,42 @@ body.toque-arrasta{-webkit-user-select:none;user-select:none}
 #balaoAtualiza .txt b{display:block;font-size:13px}
 #balaoAtualiza .txt span{color:var(--suave);font-size:11.5px}
 #balaoAtualiza button{padding:8px 12px}
+/* ============================================================
+   26. CELULAR DEITADO (rotação automática) — aproveita a largura
+   O celular deitado usa o layout de toque do celular (seções 20–24);
+   aqui os blocos voltam a ficar lado a lado e tudo cabe na altura baixa.
+   ============================================================ */
+@media (orientation:landscape) and (max-height:500px){
+  main{padding-bottom:12px!important;padding-left:calc(12px + env(safe-area-inset-left))!important;padding-right:calc(12px + env(safe-area-inset-right))!important}
+  /* menu gaveta: mais compacto na altura */
+  #telaSistema .lateral{gap:6px;padding-top:10px;padding-left:calc(14px + env(safe-area-inset-left))}
+  #telaSistema nav.abas a{padding:9px 12px;font-size:13.5px}
+  #telaSistema .lat-perfil{padding-top:8px}
+  #telaSistema .mc-dia{height:28px}
+  #telaSistema .mc-dia span{width:27px;height:27px}
+  /* prontuário: caixinhas numa faixa só e blocos lado a lado */
+  .pr-caixas{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .pr-caixas button{min-height:0;padding:10px 6px}
+  .fr-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pr-geral{grid-template-columns:minmax(220px,280px) minmax(0,1fr)}
+  .vitais{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .painel-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fotos-grade{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* orçamento / plano */
+  .oc-campos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dg-campos3{grid-template-columns:1fr 1fr 1.4fr}
+  .dg-chips{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .totais-plano{flex-direction:row;flex-wrap:wrap;align-items:center}
+  /* configurações: rótulo à esquerda, campo à direita; blocos lado a lado */
+  .cfg-linha{flex-direction:row;align-items:center;gap:12px;padding:10px 0}
+  .cfg-linha>span{width:150px}
+  .cfg-sec:has(>.bloco+.bloco){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .cfg-sec:has(>.bloco+.bloco)>.bloco+.bloco{margin-top:0}
+  .cfg-sec:has(>.bloco+.bloco)>:not(.bloco){grid-column:1/-1}
+  #cfg_fin .fin-barra{flex-direction:row;flex-wrap:wrap;align-items:center}
+  /* janelas largas usam a largura da tela deitada */
+  .fundo-modal .modal.largo-m{max-width:min(760px,calc(100vw - 32px))}
+  .resultados{max-height:min(220px,40dvh)}
+  #toast{bottom:14px}
+}

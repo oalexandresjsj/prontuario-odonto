@@ -367,11 +367,11 @@ td.cob{color:#1e8e4e;font-weight:700}
     $("telaSistema").classList.toggle("recolhido", r); gravarLocal("po_recolhido", r); posicionarEngrenagem(); }
   // Com a aba recolhida (fora do celular), a engrenagem desce para logo acima do botão de sair
   function posicionarEngrenagem(){
-    const eng = $("linkConfig"), baixo = $("telaSistema").classList.contains("recolhido") && !matchMedia("(max-width:700px)").matches;
+    const eng = $("linkConfig"), baixo = $("telaSistema").classList.contains("recolhido") && !matchMedia("(max-width:700px), (orientation:landscape) and (max-height:500px)").matches;
     if (baixo) document.querySelector(".lat-perfil").insertBefore(eng, document.querySelector(".lat-sair"));
     else document.querySelector(".lat-dev").appendChild(eng);
   }
-  matchMedia("(max-width:700px)").addEventListener("change", posicionarEngrenagem);
+  matchMedia("(max-width:700px), (orientation:landscape) and (max-height:500px)").addEventListener("change", posicionarEngrenagem);
 
   async function sair(){
     fecharSemanaDeitada();   // a semana deitada fica por cima de tudo: fecha antes de voltar ao login
@@ -563,6 +563,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     $("abaCidadaos").classList.toggle("oculto", nome !== "cidadaos");
     $("abaAtendimento").classList.toggle("oculto", nome !== "atendimento");
     $("abaConfig").classList.toggle("oculto", nome !== "config");
+    if (nome === "agenda" && MQ_DEIT.matches) abrirSemanaDeitada(true);   // celular deitado: a Agenda já abre na semana inteira
     $("abaAcomp").classList.toggle("oculto", nome !== "acomp");
     if (!carregar) return;
     if (nome === "inicio") carregarPainel();
@@ -708,7 +709,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     return e.dias[dow].some((on, i) => on && m >= minDe(e.turnos[i].ini) && m < minDe(e.turnos[i].fim));
   }
 
-  const ehCelular = () => matchMedia("(max-width:700px)").matches;
+  const ehCelular = () => matchMedia("(max-width:700px), (orientation:landscape) and (max-height:500px)").matches;
   function mudarDia(n){ const cel = ehCelular(); $("diaAgenda").value = somaDias($("diaAgenda").value || hojeISO(), n * (cel ? 1 : 7)); mcMes = null; carregarAgenda(cel); }   // computador: de semana em semana; celular: de dia em dia
   function irHoje(){ $("diaAgenda").value = hojeISO(); mcMes = null; carregarAgenda(ehCelular()); }
   function irParaDia(d){ $("diaAgenda").value = d; if (agDeit) alternarMenu(false);
@@ -914,15 +915,25 @@ td.cob{color:#1e8e4e;font-weight:700}
 
   // ---- celular: a semana inteira "deitada" (paisagem) ----
   // Trava em paisagem quando o celular deixa (app instalado); senão a agenda é desenhada girada 90°.
-  let agDeit = null;   // null = fechada · { tela: entrou em tela cheia, girar: desenhar girada se o celular estiver em pé }
+  let agDeit = null;   // null = fechada · { tela, girar: desenhar girada se o celular estiver em pé, auto: aberta por girar o celular }
+  // celular deitado (rotação automática): a Agenda mostra a semana inteira; voltando a ficar em pé, volta ao dia
+  const MQ_DEIT = matchMedia("(orientation:landscape) and (max-height:500px)");
+  document.body.classList.toggle("deitado", MQ_DEIT.matches);   // janelas e perguntas usam a altura da tela deitada
+  MQ_DEIT.addEventListener("change", () => {
+    document.body.classList.toggle("deitado", MQ_DEIT.matches);
+    const naAgenda = !$("telaSistema").classList.contains("oculto") && !$("abaAgenda").classList.contains("oculto");
+    if (MQ_DEIT.matches && naAgenda) abrirSemanaDeitada(true);
+    else if (!MQ_DEIT.matches && agDeit && agDeit.auto) fecharSemanaDeitada();
+  });
   const nomeCurto = c => { const p = String(nomeCid(c)).trim().split(/\s+/), seg = p.slice(1).find(x => !/^(d[aeo]s?|e)$/i.test(x));
     return seg ? p[0] + " " + seg : p[0]; };   // "Maria da Silva Souza" → "Maria Silva"
 
-  async function abrirSemanaDeitada(){
+  async function abrirSemanaDeitada(auto = false){
     if (agDeit) return;
-    agDeit = { tela: false, girar: false };
+    agDeit = { tela: false, girar: false, auto };
     $("agDeitada").classList.remove("oculto"); document.body.classList.add("ag-deit-on");
     desenharSemanaDeitada();
+    if (auto){ ajustarSemanaDeitada(); return; }   // o celular já está deitado: não trava a rotação (ficar em pé fecha a semana)
     // sem tela cheia do navegador (ela faz o Chrome mostrar o aviso "para sair da tela cheia…").
     // Tenta travar em paisagem (funciona no app instalado); se não der, a agenda é desenhada girada.
     let travou = false;
@@ -946,6 +957,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const tela = agDeit.tela; agDeit = null;
     const el = $("agDeitada"); el.classList.add("oculto"); el.classList.remove("girada"); el.style.width = el.style.height = ""; el.innerHTML = "";
     document.body.classList.remove("ag-deit-on", "ag-deit-gir");
+    ["--aw", "--ah", "--gw", "--gh"].forEach(v => document.body.style.removeProperty(v));   // janelas voltam ao tamanho real da tela
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     if (tela && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     setTimeout(() => carregarAgenda(true), tela ? 400 : 0);   // volta a desenhar a agenda do celular (em pé)
@@ -1165,7 +1177,7 @@ td.cob{color:#1e8e4e;font-weight:700}
       if (performance.now() - t0 > 80) return;   // soltou com o dedo parado: sem embalo
       let v = vel * 16; const passo = () => { if (Math.abs(v) < .5) return; l.scrollTop += v; v *= .94; embalo = requestAnimationFrame(passo); };
       embalo = requestAnimationFrame(passo); }, { passive: true }); })();
-  matchMedia("(max-width:700px)").addEventListener("change", () => { if (!$("abaAgenda").classList.contains("oculto")) carregarAgenda(); });
+  matchMedia("(max-width:700px), (orientation:landscape) and (max-height:500px)").addEventListener("change", () => { if (!$("abaAgenda").classList.contains("oculto")) carregarAgenda(); });
 
   // ---- busca de paciente na agenda ----
   let timerBuscaAg;
@@ -2318,7 +2330,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     inp.onblur = salvar;
   }
   // girou o celular / redimensionou a janela: troca entre caixinhas e abas lado a lado
-  matchMedia("(max-width:700px)").addEventListener?.("change", () => {
+  matchMedia("(max-width:700px), (orientation:landscape) and (max-height:500px)").addEventListener?.("change", () => {
     if (!prontuarioId || $("secProntuario").classList.contains("oculto")) return;
     if (!ehCelular() && prontuarioAba === "menu") abrirProntuario(prontuarioId, "geral");
     else abrirProntuario(prontuarioId, prontuarioAba);
