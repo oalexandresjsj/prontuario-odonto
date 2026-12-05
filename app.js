@@ -447,6 +447,7 @@ td.cob{color:#1e8e4e;font-weight:700}
     const lem = document.querySelector(".lem-modal-bg");
     if (lem){ lem.remove(); return true; }
     if (!$("fundoModal").classList.contains("oculto")){ fecharModal(); return true; }
+    if (agDeit){ fecharSemanaDeitada(); return true; }   // semana deitada aberta: "voltar" fecha ela
     if ($("telaSistema").classList.contains("oculto")) return false;
     if ($("telaSistema").classList.contains("menu-aberto")){ alternarMenu(false); return true; }
     if (document.body.classList.contains("plano-ativo") && $("pl_voltar")){ $("pl_voltar").click(); return true; }
@@ -868,7 +869,7 @@ td.cob{color:#1e8e4e;font-weight:700}
   }
 
   // ---- celular: a semana inteira "deitada" (paisagem) ----
-  // Android: tela cheia e trava em paisagem. iPhone (não deixa travar): a agenda é desenhada girada 90°.
+  // Trava em paisagem quando o celular deixa (app instalado); senão a agenda é desenhada girada 90°.
   let agDeit = null;   // null = fechada · { tela: entrou em tela cheia, girar: desenhar girada se o celular estiver em pé }
   const nomeCurto = c => { const p = String(nomeCid(c)).trim().split(/\s+/), seg = p.slice(1).find(x => !/^(d[aeo]s?|e)$/i.test(x));
     return seg ? p[0] + " " + seg : p[0]; };   // "Maria da Silva Souza" → "Maria Silva"
@@ -878,17 +879,10 @@ td.cob{color:#1e8e4e;font-weight:700}
     agDeit = { tela: false, girar: false };
     $("agDeitada").classList.remove("oculto"); document.body.classList.add("ag-deit-on");
     desenharSemanaDeitada();
+    // sem tela cheia do navegador (ela faz o Chrome mostrar o aviso "para sair da tela cheia…").
+    // Tenta travar em paisagem (funciona no app instalado); se não der, a agenda é desenhada girada.
     let travou = false;
-    try {
-      if (document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock){
-        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-        if (agDeit) agDeit.tela = true;
-        await screen.orientation.lock("landscape"); travou = true;
-      }
-    } catch (e) {
-      if (agDeit) agDeit.tela = false;
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    }
+    try { if (screen.orientation && screen.orientation.lock){ await screen.orientation.lock("landscape"); travou = true; } } catch (e) {}
     if (!agDeit) return;
     agDeit.girar = !travou; ajustarSemanaDeitada();
   }
@@ -944,7 +938,8 @@ td.cob{color:#1e8e4e;font-weight:700}
       itens.forEach(x => { if (x.i >= fimG){ grupo = []; grupos.push(grupo); } grupo.push(x); fimG = Math.max(fimG, x.f); });
       grupos.forEach(g => { const pistas = [];
         g.forEach(x => { let p = pistas.findIndex(f => f <= x.i); if (p < 0){ p = pistas.length; pistas.push(0); } pistas[p] = x.f; x.p = p; });
-        g.forEach(x => { x.n = pistas.length; }); });
+        // sozinha no seu horário → largura inteira; dividindo o horário com outra → metade (ou a fração das pistas)
+        g.forEach(x => { x.n = g.some(y => y !== x && y.i < x.f && x.i < y.f) ? pistas.length : 1; if (x.n === 1) x.p = 0; }); });
       itens.forEach(x => { const a = x.a;
         col += `<div class="agd-c ${classeStatus(a.status)}" data-id="${a.id}" style="top:${(x.i - mi) / PASSO * ROW + 1}px;height:${(x.f - x.i) / PASSO * ROW - 2}px;left:calc(${x.p / x.n * 100}% + 1px);width:calc(${100 / x.n}% - 2px)"
           title="${esc(horaHM(a.hora) + " · " + nomeCid(a.cidadaos))}"><span>${esc(nomeCurto(a.cidadaos))}</span></div>`; });
@@ -967,10 +962,10 @@ td.cob{color:#1e8e4e;font-weight:700}
 
   // ---- computador: arrastar a consulta para outro horário/dia e soltar → pergunta se reagenda ----
   const NAO_ARRASTA = ["Atendido", "Em atendimento"];
+  // horário onde soltou: na célula com consulta (várias linhas), conta a linha pela altura do mouse/dedo
+  const horaDoAlvo = (el, y) => { const n = +el.dataset.n || 1, r = el.getBoundingClientRect();
+    const k = Math.min(n - 1, Math.max(0, Math.floor((y - r.top) / (r.height / n)))); return hDe(minDe(el.dataset.h) + k * PASSO); };
   (() => { const g = $("gradeAgenda"); let arrastando = null, alvoEl = null;
-    // horário onde soltou: na célula com consulta (várias linhas), conta a linha pela altura do mouse
-    const horaDoAlvo = (el, y) => { const n = +el.dataset.n || 1, r = el.getBoundingClientRect();
-      const k = Math.min(n - 1, Math.max(0, Math.floor((y - r.top) / (r.height / n)))); return hDe(minDe(el.dataset.h) + k * PASSO); };
     const limpaAlvo = () => { alvoEl?.classList.remove("solta-aqui"); alvoEl = null; };
     const podeSoltar = el => el && !(aparUni.bloquearForaExpediente && el.classList.contains("fechado"));
     // rolagem automática: ao levar a consulta perto da borda de cima/baixo, a agenda rola sozinha
@@ -1023,12 +1018,78 @@ td.cob{color:#1e8e4e;font-weight:700}
     carregarAgenda();
   }
 
+  // ---- celular: segurar o nome do paciente e arrastar para outro horário (agenda normal e semana deitada) ----
+  // na agenda normal também dá para soltar num dia da faixa da semana (mantém o horário)
+  let toqueArrastou = false;   // enquanto arrasta, o deslize não troca de dia
+  (() => {
+    let timer = 0, card = null, a = null, alvo = null, alvoD = "", alvoH = "", x0 = 0, y0 = 0, ux = 0, uy = 0, rolaLoop = 0, rolador = null, bloqClique = false;
+    const cardDe = t => t.closest?.("#agDeitada .agd-c, #gradeAgenda .cag");
+    const limpaAlvo = () => { if (alvo){ alvo.classList.remove("solta-aqui"); alvo.removeAttribute("data-solta"); } alvo = null; alvoD = alvoH = ""; };
+    const acharAlvo = () => {
+      for (const el of document.elementsFromPoint(ux, uy)){
+        let d = "", h = "";
+        if (el.matches(".agd-slot, #gradeAgenda .cel")){ d = el.dataset.d; h = el.classList.contains("agd-slot") ? el.dataset.h : horaDoAlvo(el, uy); }
+        else if (el.matches("#agFaixa .ag-dia")){ d = el.dataset.d; h = horaHM(a.hora); }
+        else continue;
+        if (aparUni.bloquearForaExpediente && !horarioAberto(diaSemana(d), h)) return null;
+        return { el, d, h };
+      }
+      return null; };
+    const marca = () => { const t = acharAlvo();
+      if (!t){ limpaAlvo(); return; }
+      if (t.el !== alvo) limpaAlvo();
+      alvo = t.el; alvoD = t.d; alvoH = t.h; alvo.classList.add("solta-aqui"); alvo.dataset.solta = t.h; };
+    const achaRolador = () => { const dt = card.closest(".agd-corpo"); if (dt) return dt;
+      for (let p = $("gradeAgenda"); p && p !== document.body; p = p.parentElement){
+        if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p; }
+      return document.scrollingElement; };
+    // rolagem automática perto da borda de cima/baixo (na semana girada do iPhone, o "topo" fica à direita da tela)
+    const passoRola = () => { if (!card){ rolaLoop = 0; return; }
+      const doc = rolador === document.scrollingElement, r = doc ? { top: 0, bottom: innerHeight, left: 0, right: innerWidth } : rolador.getBoundingClientRect();
+      const gir = !doc && rolador.closest(".ag-deitada.girada"), Z = 50;
+      const pos = gir ? r.right - ux : uy - Math.max(0, r.top), tam = gir ? r.right - r.left : Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
+      let v = 0; if (pos < Z) v = -Math.ceil((Z - pos) / Z * 14); else if (pos > tam - Z) v = Math.ceil((pos - (tam - Z)) / Z * 14);
+      if (v){ const antes = rolador.scrollTop; rolador.scrollTop += v; if (rolador.scrollTop !== antes) marca(); }
+      rolaLoop = requestAnimationFrame(passoRola); };
+    const encerra = () => { clearTimeout(timer); timer = 0; if (!card) return;
+      card.classList.remove("arrastando"); document.body.classList.remove("toque-arrasta");
+      cancelAnimationFrame(rolaLoop); rolaLoop = 0; card = null; limpaAlvo();
+      bloqClique = true; setTimeout(() => { bloqClique = false; toqueArrastou = false; }, 350); };
+    [$("gradeAgenda"), $("agDeitada")].forEach(box => {
+      box.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1){ encerra(); return; }
+        const c = cardDe(e.target); if (!c || (c.matches(".cag") && !ehCelular())) return;
+        const ag = agendaDoDia.find(x => x.id === c.dataset.id); if (!ag || NAO_ARRASTA.includes(ag.status)) return;
+        x0 = ux = e.touches[0].clientX; y0 = uy = e.touches[0].clientY; clearTimeout(timer);
+        timer = setTimeout(() => { timer = 0; card = c; a = ag; toqueArrastou = true;
+          c.classList.add("arrastando"); document.body.classList.add("toque-arrasta");
+          try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
+          rolador = achaRolador(); marca(); rolaLoop = requestAnimationFrame(passoRola); }, 450);
+      }, { passive: true });
+      box.addEventListener("touchmove", e => { const t = e.touches[0];
+        if (timer){ if (Math.hypot(t.clientX - x0, t.clientY - y0) > 10){ clearTimeout(timer); timer = 0; } return; }
+        if (!card) return;
+        if (e.cancelable) e.preventDefault();
+        ux = t.clientX; uy = t.clientY; marca(); }, { passive: false });
+      box.addEventListener("touchend", () => { if (!card){ clearTimeout(timer); timer = 0; return; }
+        const ag = a, d = alvoD, h = alvoH; encerra();
+        if (!d) return;
+        const dt = $("agDeitada");
+        if (agDeit && agDeit.girar && dt.classList.contains("girada")) fecharSemanaDeitada();   // girada: a pergunta aparece com o celular em pé
+        reagendarArrastando(ag, d, h); });
+      box.addEventListener("touchcancel", encerra);
+      box.addEventListener("contextmenu", e => { if (cardDe(e.target) && (card || timer)) e.preventDefault(); });
+    });
+    // depois de soltar, o toque não deve abrir a consulta
+    document.addEventListener("click", e => { if (bloqClique){ bloqClique = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
+
   // ---- celular: tocar no dia da faixa, deslizar para trocar de dia, voltar ao desktop redesenha ----
   $("agFaixa").addEventListener("click", e => { const c = e.target.closest(".ag-dia"); if (!c) return;
     $("diaAgenda").value = c.dataset.d; mcMes = null; carregarAgenda(true); });
   (() => { let x0 = 0, y0 = 0; const g = $("gradeAgenda");
     g.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    g.addEventListener("touchend", e => { if (!ehCelular()) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    g.addEventListener("touchend", e => { if (!ehCelular() || toqueArrastou) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarDia(dx < 0 ? 1 : -1); }, { passive: true }); })();
   // deslizar o dedo na faixa da semana: semana anterior / próxima
   (() => { let x0 = 0, y0 = 0; const f = $("agFaixa");

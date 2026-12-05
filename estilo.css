@@ -1147,6 +1147,16 @@ body.ag-deit-on{overflow:hidden}
 .agd-c.s-Agendado{border-left-width:1px}
 .agd-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .agd-c.s-Faltou span{text-decoration:line-through;color:var(--suave)}
+/* ---- celular: segurar e arrastar a consulta (agenda normal e semana deitada) ---- */
+.agd-c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.agd-c.arrastando,#gradeAgenda .cag.arrastando{opacity:.4;outline:2px dashed var(--terracota);outline-offset:-2px}
+body.toque-arrasta{-webkit-user-select:none;user-select:none}
+.agd-slot.solta-aqui,#agFaixa .ag-dia.solta-aqui{background:var(--hoje-fd);box-shadow:inset 0 0 0 2px var(--terracota)}
+.agd-slot.solta-aqui,.cel.solta-aqui{position:relative}
+.solta-aqui[data-solta]::after{content:attr(data-solta);position:absolute;top:2px;left:2px;z-index:6;padding:1px 6px;border-radius:999px;
+  background:var(--terracota);color:#fff;font-size:10.5px;font-weight:700;line-height:1.5;pointer-events:none;font-variant-numeric:tabular-nums}
+#agFaixa .ag-dia.solta-aqui::after{display:none}
+@media (max-width:700px){ #gradeAgenda .cag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} }
 /* ============================================================
    22. CELULAR 700px — Configurações
    ============================================================ */
