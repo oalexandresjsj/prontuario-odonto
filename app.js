@@ -241,6 +241,8 @@ td.cob{color:#1e8e4e;font-weight:700}
 
   function mostrar(tela){
     ["telaLogin","telaUnidade","telaSistema"].forEach(t => $(t).classList.toggle("oculto", t !== tela));
+    document.body.classList.toggle("logado", tela === "telaSistema");   // "Mouse pelo dedo" só aparece dentro do sistema
+    if (tela !== "telaSistema") desligarMouseGesto();
     // Esconde a splash ao navegar para qualquer tela real
     const s = $("telaSplash");
     if (s && !s.classList.contains("oculto")){ s.classList.add("sumir"); setTimeout(() => s.classList.add("oculto"), 360); }
@@ -3040,6 +3042,9 @@ td.cob{color:#1e8e4e;font-weight:700}
 
   async function ligarGestos(modo = 2){
     const v = visor; if (!v || v.g) return;
+    // Veio do "mouse pelo dedo": troca direto (a câmera passa para os gestos) e volta para o mouse ao sair
+    const doMouse = !!mouseG;
+    if (doMouse) desligarMouseGesto(true);
     if (!navigator.mediaDevices?.getUserMedia) return aviso("Este navegador não permite usar a câmera aqui.");
     // Primeira vez neste computador: avisa do download e só segue se a pessoa aceitar
     const primeira = !(await sombraBaixada());
@@ -3049,7 +3054,7 @@ td.cob{color:#1e8e4e;font-weight:700}
       if (!ok || visor !== v || v.g) return;
     }
     const cam = v.el.querySelector(".visor-cam"), video = cam.querySelector("video");
-    const g = v.g = { modo, ativo: false, raf: 0, ult: -1, tq: 0, seg: null, soltar: false, hist: [], troca: 0, fecha: 0, zoom: null, arrasto: null, semMao: performance.now() };
+    const g = v.g = { modo, doMouse, ativo: false, raf: 0, ult: -1, tq: 0, seg: null, soltar: false, hist: [], troca: 0, fecha: 0, zoom: null, arrasto: null, semMao: performance.now() };
     marcarBotoesGestos(v);
     cam.classList.remove("oculto");
     gestoStatus(v, "Abrindo a câmera...");
@@ -3134,6 +3139,8 @@ td.cob{color:#1e8e4e;font-weight:700}
     cam.querySelector("video").srcObject = null;
     marcarBotoesGestos(v);
     visorAnel(v, 0);
+    // Saiu do modo sombra (fechou a imagem ou desligou os gestos): volta para o mouse pelo dedo, sem tocar na tela
+    if (g.doMouse && !document.hidden && document.body.classList.contains("logado")) setTimeout(() => { if (!mouseG && !visor?.g) alternarMouseGesto(); }, 0);
   }
 
   function definirGestosAtivos(v, g, on){
@@ -3319,6 +3326,123 @@ td.cob{color:#1e8e4e;font-weight:700}
     if (["Closed_Fist", "Victory", "Thumb_Up", "Thumb_Down"].includes(m.gesto)) return false;
     const lm = m.lm, d = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
     return d(4, 8) / (d(0, 9) || 1e-6) < (segurando ? 0.42 : 0.28);
+  }
+
+  // ===== Mouse pelo dedo (só PC, teste) =====
+  // O cursor segue o meio da mão (mexer os dedos não desloca o cursor).
+  // Clique: pinça rápida (polegar encostando no indicador). O clique cai onde o cursor estava
+  // um instante antes da pinça, e o cursor fica parado enquanto a pinça está fechada.
+  const MOUSE_GANHO = 1.8;                     // alcance: pouco movimento da mão já cobre a tela
+  const MOUSE_PINCA = 0.28, MOUSE_SOLTA = 0.42;   // polegar–indicador em relação ao tamanho da mão (folga evita piscar)
+  const MOUSE_VOLTA = 180;                     // ms: o clique usa a posição de um instante antes da pinça
+  var mouseG = null;
+  const SO_PC_MOUSE = !matchMedia("(hover:none), (pointer:coarse)").matches;
+
+  function criarBotaoMouse(){
+    if (!SO_PC_MOUSE || document.getElementById("mouseGestoBtn")) return;
+    const b = document.createElement("button");
+    b.id = "mouseGestoBtn"; b.type = "button"; b.className = "mouse-gesto-btn";
+    b.textContent = "Mouse pelo dedo";
+    b.title = "Liga ou desliga o mouse pela câmera (só computador)";
+    b.onclick = () => alternarMouseGesto();
+    document.body.appendChild(b);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) desligarMouseGesto(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", criarBotaoMouse); else criarBotaoMouse();
+
+  async function alternarMouseGesto(){
+    if (mouseG) return desligarMouseGesto();
+    if (visor?.g){ visor.g.doMouse = false; desligarGestos(); }   // troca direto dos gestos da imagem para o mouse
+    if (!navigator.mediaDevices?.getUserMedia) return aviso("Este navegador não permite usar a câmera aqui.");
+    if (!(await sombraBaixada())){
+      const ok = await confirmar("Mouse pelo dedo\n\nPara usar o mouse pelo dedo indicador, este computador precisa baixar o leitor de mãos (cerca de 18 MB).\n\nIsso acontece só uma vez: depois fica guardado no navegador. A imagem da câmera não sai do computador.",
+        { sim: "Baixar e usar", nao: "Agora não" });
+      if (!ok || mouseG) return;
+    }
+    const painel = document.createElement("div"); painel.className = "mouse-painel";
+    painel.innerHTML = `<video playsinline muted></video><div class="mouse-painel-txt">Abrindo a câmera...</div>`;
+    const cursor = document.createElement("div"); cursor.className = "mouse-cursor";
+    document.body.append(painel, cursor);
+    const g = mouseG = { raf: 0, ult: -1, tq: 0, x: innerWidth / 2, y: innerHeight / 2, baixo: false, clicouEm: 0, semMao: 0, hist: [],
+      painel, cursor, video: painel.querySelector("video"), txt: painel.querySelector(".mouse-painel-txt") };
+    try {
+      g.stream = await abrirCameraGestos(g.video, () => mouseG === g);
+      if (mouseG !== g) return g.stream.getTracks().forEach(t => t.stop());
+      g.txt.textContent = "Preparando a leitura das mãos...";
+      g.rec = await carregarReconhecedorMaos();
+      try { localStorage.setItem(SOMBRA_FLAG, "1"); } catch(e){}
+      if (mouseG !== g) return;
+      g.txt.textContent = "Mova a mão para mexer o cursor. Encoste o polegar no indicador para clicar.";
+      const quadro = () => {
+        if (mouseG !== g) return;
+        g.raf = requestAnimationFrame(quadro);
+        const t = performance.now();
+        if (g.video.readyState < 2 || g.video.currentTime === g.ult || t - g.tq < 45) return;   // ~20 leituras por segundo
+        g.ult = g.video.currentTime; g.tq = t;
+        let res; try { res = g.rec.recognizeForVideo(g.video, t); } catch(e){ return; }
+        processarMouse(g, res, t);
+      };
+      quadro();
+    } catch(e){
+      console.error("Mouse pelo dedo:", e);
+      if (mouseG === g) desligarMouseGesto();
+      aviso(e?.name === "NotAllowedError" || e?.name === "SecurityError" ? "A câmera não foi liberada. Permita o acesso à câmera no navegador."
+        : "Não consegui ligar a câmera ou a leitura das mãos. Verifique a câmera e a internet e tente de novo.");
+    }
+  }
+
+  function processarMouse(g, res, t){
+    const lm = res.landmarks?.[0];
+    if (!lm){
+      if (t - g.semMao > 400){ g.baixo = false; g.cursor.style.display = "none"; g.cursor.classList.remove("clique"); }
+      return;
+    }
+    g.semMao = t;
+    g.cursor.style.display = "block";
+    const d = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
+    const r = d(4, 8) / (d(0, 9) || 1e-6);   // distância polegar–indicador em relação ao tamanho da mão
+    if (!g.baixo && r < MOUSE_PINCA){
+      g.baixo = true; g.cursor.classList.add("clique");
+      // Volta o cursor para onde estava um instante antes da pinça (o gesto mexe um pouco a mão)
+      const antes = g.hist.find(h => t - h.t <= MOUSE_VOLTA) || { x: g.x, y: g.y };
+      g.x = antes.x; g.y = antes.y; g.hist = [];
+      if (t - g.clicouEm > 400){ g.clicouEm = t; clicarEm(g.x, g.y); }
+    } else if (g.baixo && r > MOUSE_SOLTA){
+      g.baixo = false; g.cursor.classList.remove("clique");
+    }
+    if (!g.baixo){
+      // Meio da mão (pulso e bases dos dedos), com x espelhado como num espelho
+      const pm = [0, 5, 9, 13, 17], mx = pm.reduce((s, j) => s + lm[j].x, 0) / 5, my = pm.reduce((s, j) => s + lm[j].y, 0) / 5;
+      const tx = Math.min(1, Math.max(0, (0.5 - mx) * MOUSE_GANHO + 0.5)) * innerWidth;
+      const ty = Math.min(1, Math.max(0, (my - 0.5) * MOUSE_GANHO + 0.5)) * innerHeight;
+      g.x = g.x * 0.55 + tx * 0.45; g.y = g.y * 0.55 + ty * 0.45;   // suaviza o tremor
+      g.hist.push({ x: g.x, y: g.y, t });
+      while (g.hist.length && t - g.hist[0].t > 600) g.hist.shift();
+    }
+    g.cursor.style.transform = `translate(${g.x}px, ${g.y}px)`;
+  }
+
+  // Clique no elemento sob o cursor (eventos iguais aos de um mouse)
+  function clicarEm(x, y){
+    const el = document.elementFromPoint(x, y); if (!el) return;
+    const o = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 };
+    const p = { ...o, pointerId: 1, pointerType: "mouse", isPrimary: true };
+    el.dispatchEvent(new PointerEvent("pointerdown", p));
+    el.dispatchEvent(new MouseEvent("mousedown", o));
+    el.closest("input, textarea, select, [contenteditable]")?.focus?.();
+    el.dispatchEvent(new PointerEvent("pointerup", p));
+    el.dispatchEvent(new MouseEvent("mouseup", o));
+    el.dispatchEvent(new MouseEvent("click", o));
+  }
+
+  function desligarMouseGesto(silencioso){
+    const g = mouseG; if (!g) return;
+    mouseG = null;
+    cancelAnimationFrame(g.raf);
+    g.stream?.getTracks().forEach(t => t.stop());
+    g.video.srcObject = null;
+    g.painel.remove(); g.cursor.remove();
+    if (!silencioso) aviso("Mouse pelo dedo desligado");
   }
 
   // Miniatura da câmera com os pontos das mãos (para a pessoa ver que está sendo lida)

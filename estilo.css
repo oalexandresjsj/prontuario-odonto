@@ -1588,3 +1588,14 @@ body.toque-arrasta{-webkit-user-select:none;user-select:none}
   .visor-cam{width:158px;right:10px}
   .visor-cam-st{font-size:10px}
 }
+
+/* Mouse pelo dedo (só PC): botão, prévia da câmera e cursor */
+.mouse-gesto-btn{position:fixed;right:14px;bottom:14px;z-index:900;border:0;border-radius:999px;padding:9px 14px;background:#1F2A33;color:#fff;font:inherit;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.mouse-gesto-btn:hover{background:#2B3946}
+.mouse-painel{position:fixed;left:14px;bottom:14px;z-index:900;width:190px;padding:8px;border-radius:12px;background:rgba(20,26,32,.92);color:#fff;font-size:12px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.mouse-painel video{display:block;width:100%;border-radius:8px;transform:scaleX(-1);background:#000}
+.mouse-painel-txt{margin-top:6px}
+.mouse-cursor{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid #6FE0A0;border-radius:50%;background:rgba(111,224,160,.2);pointer-events:none;z-index:2147483647;display:none;transition:background .12s}
+.mouse-cursor.clique{background:#6FE0A0}
+body:not(.logado) .mouse-gesto-btn{display:none}
+@media (hover:none), (pointer:coarse){ .mouse-gesto-btn, .mouse-painel, .mouse-cursor{display:none!important} }
