@@ -1512,3 +1512,79 @@ body.toque-arrasta{-webkit-user-select:none;user-select:none}
   .resultados{max-height:min(220px,40dvh)}
   #toast{bottom:14px}
 }
+
+/* ============================================================
+   VISUALIZADOR DE IMAGENS E EXAMES (tela cheia, zoom e gestos)
+   ============================================================ */
+.visor{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#0F1318;color:#E6ECF1;
+  animation:surgir .18s ease-out;user-select:none;-webkit-user-select:none}
+.visor-topo,.visor-base{display:flex;align-items:center;gap:8px;padding:10px 14px;flex:none}
+.visor-topo{padding-top:max(10px,env(safe-area-inset-top))}
+.visor-base{justify-content:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.visor-tit{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.visor-tit b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visor-tit span{font-size:12px;color:#97A3AF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visor-tit span:empty{display:none}
+.visor .visor-bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;height:42px;padding:0 11px;
+  border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#E6ECF1;font-size:12.5px;font-weight:600;box-shadow:none}
+.visor .visor-bt:hover{background:rgba(255,255,255,.16)}
+.visor .visor-bt:disabled{opacity:.3;cursor:default}
+.visor .visor-pct{min-width:64px;font-variant-numeric:tabular-nums}
+.visor .visor-gestos.on{background:#3E7C5A;color:#fff}
+/* Gestos pela câmera: só no computador (some em celular e tablet, que não têm mouse) */
+@media (hover:none), (pointer:coarse){ .visor .visor-gestos{display:none} }
+.visor-n{min-width:52px;text-align:center;font-size:12px;color:#97A3AF;font-variant-numeric:tabular-nums}
+.visor-palco{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.visor-palco:active{cursor:grabbing}
+.visor-cont{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform-origin:center;will-change:transform}
+.visor-midia{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;pointer-events:none;border-radius:4px}
+.visor-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#97A3AF;pointer-events:none}
+/* anel de progresso (ativar / desativar / fechar por gesto) */
+.visor-anel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.visor-anel i{width:92px;height:92px;border-radius:50%;
+  background:conic-gradient(#6FE0A0 calc(var(--p,0) * 360deg),rgba(255,255,255,.18) 0);
+  -webkit-mask:radial-gradient(circle,transparent 36px,#000 37px);mask:radial-gradient(circle,transparent 36px,#000 37px)}
+.visor-anel span{font-size:13px;font-weight:600;background:rgba(15,19,24,.75);padding:6px 12px;border-radius:10px}
+/* miniatura da câmera, com os pontos das mãos */
+.visor-cam{position:absolute;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));width:200px;max-height:calc(100% - 150px);overflow:auto;display:flex;flex-direction:column;gap:6px;
+  pointer-events:none;background:rgba(15,19,24,.82);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px}
+.visor-cam.ativo{border-color:#6FE0A0}
+.visor-cam-vid{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#000}
+.visor-cam-vid video,.visor-cam-vid canvas{position:absolute;inset:0;width:100%;height:100%}
+.visor-cam-vid video{object-fit:fill;transform:scaleX(-1);opacity:.75}
+.visor-cam-st{display:flex;flex-direction:column;gap:6px;padding:0 4px 2px;font-size:10.5px;line-height:1.3;color:#B7C2CC}
+.visor-cam-st > b{font-size:11.5px;color:#E6ECF1}
+.visor-cam.ativo .visor-cam-st > b{color:#6FE0A0}
+.visor-cam-st ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.visor-cam-st li{display:grid;grid-template-columns:36px 1fr;align-items:center;column-gap:8px}
+.visor-cam-st li > div{display:flex;flex-direction:column;min-width:0}
+.visor-cam-st li b{font-weight:600;color:#E6ECF1}
+.visor-cam-st li span{color:#97A3AF}
+.visor-cam-st .gi{display:grid;place-items:center;width:36px;height:28px;border-radius:8px;background:rgba(255,255,255,.07);color:#C9D3DC}
+.visor-cam-st .gi svg{width:30px;height:24px;overflow:visible}
+.visor-cam-st .gi [class^="ga-"]{transform-box:fill-box}
+.visor-cam-st li.destaque .gi{background:rgba(111,224,160,.14);color:#6FE0A0}
+.visor-cam-st li.destaque b{color:#6FE0A0}
+.ga-pulsa{transform-origin:center;animation:gaPulsa 2.4s ease-in-out infinite}
+.ga-mover{animation:gaMover 3.2s ease-in-out infinite}
+.ga-esq{animation:gaEsq 2.6s ease-in-out infinite}
+.ga-dir{animation:gaDir 2.6s ease-in-out infinite}
+.ga-desl{animation:gaDesl 1.8s ease-in-out infinite}
+.ga-pol{animation:gaPol 1.6s ease-in-out infinite}
+.ga-solta{animation:gaSolta 4s ease-in-out infinite}
+.ga-sobe{animation:gaSobe 2.4s ease-in-out infinite}
+@keyframes gaPulsa{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}
+@keyframes gaMover{0%,100%{transform:translate(0,0)}20%{transform:translate(0,-3px)}45%{transform:translate(4px,0)}70%{transform:translate(0,3px)}90%{transform:translate(-4px,0)}}
+@keyframes gaEsq{0%,20%,100%{transform:translateX(0)}55%,70%{transform:translateX(-6px)}}
+@keyframes gaDir{0%,20%,100%{transform:translateX(0)}55%,70%{transform:translateX(6px)}}
+@keyframes gaDesl{0%{transform:translateX(4px);opacity:0}25%{opacity:1}80%{transform:translateX(-5px);opacity:1}100%{transform:translateX(-6px);opacity:0}}
+@keyframes gaPol{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+@keyframes gaSolta{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(-3px,1px) rotate(-6deg)}65%{transform:translate(3px,-1px) rotate(5deg)}}
+@keyframes gaSobe{0%,100%{transform:translateY(3px)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.visor-cam-st .gi svg *{animation:none!important}}
+@media (max-width:600px){
+  .visor .visor-gestos svg{display:none}
+  .visor .visor-gestos{padding:0 9px}
+  .visor-cam{width:158px;right:10px}
+  .visor-cam-st{font-size:10px}
+}

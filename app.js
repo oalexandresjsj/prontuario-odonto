@@ -2715,7 +2715,8 @@ td.cob{color:#1e8e4e;font-weight:700}
       ${x.descricao ? `<div style="margin-top:8px"><b>Descrição / solicitação:</b><br>${esc(x.descricao)}</div>` : ""}
       ${x.resultado ? `<div style="margin-top:8px"><b>Resultado / laudo:</b><br><pre style="white-space:pre-wrap;font-family:inherit;margin:4px 0">${esc(x.resultado)}</pre></div>` : ""}
       ${x.arquivo_url ? `<div style="margin-top:12px"><a href="${esc(x.arquivo_url)}" target="_blank" class="sec" style="padding:8px 14px;border-radius:10px;border:1px solid var(--borda);color:var(--azul);text-decoration:none;display:inline-block">Abrir arquivo</a></div>` : ""}
-      <div class="acoes">${x.arquivo_nome ? `<button class="sec" id="ex_abrir_pdf">Abrir PDF</button>` : ""}<button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+      <div class="acoes">${exameVisualizavel(x) ? `<button id="ex_ver">Visualizar</button>` : ""}${x.arquivo_nome ? `<button class="sec" id="ex_abrir_pdf">Abrir PDF</button>` : ""}<button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+    if ($("ex_ver")) $("ex_ver").onclick = () => verExame(x);
     if ($("ex_abrir_pdf")) $("ex_abrir_pdf").onclick = () => abrirPdfExame(x);
   }
 
@@ -2742,20 +2743,600 @@ td.cob{color:#1e8e4e;font-weight:700}
     }
     return texto.trim();
   }
-  // Abre o PDF guardado no banco (base64) numa nova aba
+  // Link temporário do PDF do exame (arquivo no Storage ou registro antigo guardado no banco)
+  async function urlArquivoExame(x){
+    if (x.arquivo_path){
+      const { data, error } = await sb.storage.from("exames").createSignedUrl(x.arquivo_path, 300);
+      return error ? null : data.signedUrl;
+    }
+    if (x.arquivo_pdf_legado){   // registros antigos, guardados no banco
+      const bytes = Uint8Array.from(atob(x.arquivo_pdf_legado), ch => ch.charCodeAt(0));
+      return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    }
+    return null;
+  }
+  // Abre o PDF do exame numa nova aba
   // A aba é aberta antes da espera (evita bloqueio de pop-up) e recebe o link temporário do arquivo
   async function abrirPdfExame(x){
     const aba = window.open("", "_blank");
-    let url = null;
-    if (x.arquivo_path){
-      const { data, error } = await sb.storage.from("exames").createSignedUrl(x.arquivo_path, 300);
-      if (!error) url = data.signedUrl;
-    } else if (x.arquivo_pdf_legado){   // registros antigos, guardados no banco
-      const bytes = Uint8Array.from(atob(x.arquivo_pdf_legado), ch => ch.charCodeAt(0));
-      url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-    }
+    const url = await urlArquivoExame(x);
     if (!url){ if (aba) aba.close(); return aviso("Não consegui abrir o PDF."); }
     if (aba) aba.location = url; else window.open(url, "_blank");
+  }
+
+  // Exame no visualizador do próprio app (PDF desenhado página a página, ou link de imagem)
+  const EXT_IMAGEM = /\.(png|jpe?g|webp|gif|bmp)(\?|#|$)/i;
+  const exameVisualizavel = x => !!x.arquivo_nome || (!!x.arquivo_url && EXT_IMAGEM.test(x.arquivo_url));
+  async function verExame(x){
+    const nome = x.titulo || x.tipo || "Exame";
+    if (!x.arquivo_nome && x.arquivo_url && EXT_IMAGEM.test(x.arquivo_url))
+      return abrirVisualizador([{ titulo: "", carregar: () => carregarImagem(x.arquivo_url) }], 0, nome);
+    aviso("Abrindo o exame...");
+    try {
+      const url = await urlArquivoExame(x);
+      if (!url) throw new Error("sem arquivo");
+      const pdf = await (await carregarPdfJs()).getDocument({ url }).promise;
+      const n = pdf.numPages;
+      abrirVisualizador(Array.from({ length: n }, (_, k) => ({ titulo: n > 1 ? `Página ${k + 1} de ${n}` : "",
+        carregar: () => paginaPdfEmCanvas(pdf, k + 1) })), 0, nome);
+    } catch(e){ aviso("Não consegui abrir o exame para visualizar."); }
+  }
+  // Uma página do PDF em alta resolução (para continuar nítida com zoom)
+  async function paginaPdfEmCanvas(pdf, n){
+    const pag = await pdf.getPage(n);
+    const v1 = pag.getViewport({ scale: 1 });
+    const vp = pag.getViewport({ scale: Math.min(4, 2200 / Math.max(v1.width, v1.height)) });
+    const cv = document.createElement("canvas");
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    await pag.render({ canvasContext: ctx, viewport: vp }).promise;
+    return cv;
+  }
+
+  // Fotos do paciente no visualizador, começando pela foto aberta (as demais carregam ao passar)
+  function verFotosPaciente(f, id, imagemAtual){
+    const lista = fotosLista.some(x => String(x.id) === String(id)) ? fotosLista : [{ ...f, id }];
+    const inicio = lista.findIndex(x => String(x.id) === String(id));
+    abrirVisualizador(lista.map(x => ({
+      titulo: `${x.descricao || "Sem descrição"} · ${new Date(x.criado_em).toLocaleDateString("pt-BR")}`,
+      carregar: async () => {
+        if (String(x.id) === String(id) && imagemAtual) return carregarImagem(imagemAtual);
+        const { data, error } = await sb.from("fotos_cidadao").select("imagem").eq("id", x.id).single();
+        if (error) throw error;
+        return carregarImagem(data.imagem);
+      }
+    })), Math.max(0, inicio), "Fotos do paciente");
+  }
+
+  // ================= VISUALIZADOR DE IMAGENS E EXAMES =================
+  // Tela cheia: zoom (roda do mouse, pinça, toque duplo, botões), arrastar e trocar de imagem/página.
+  // itens: [{ titulo, carregar: async () => <img> ou <canvas> }]
+  // Opcional: controle por gestos das mãos pela câmera (ver GESTOS abaixo).
+  const SVG_V = p => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const ICV = {
+    fechar: SVG_V('<path d="M6 6l12 12M18 6L6 18"/>'),
+    ant: SVG_V('<path d="M15 5l-7 7 7 7"/>'),
+    prox: SVG_V('<path d="M9 5l7 7-7 7"/>'),
+    menos: SVG_V('<path d="M5 12h14"/>'),
+    mais: SVG_V('<path d="M12 5v14M5 12h14"/>'),
+    mao: SVG_V('<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.8-2.4l-2.2-3a1.5 1.5 0 0 1 2.4-1.8L8 15.5"/>')
+  };
+  let visor = null;
+
+  function abrirVisualizador(itens, inicio = 0, titulo = ""){
+    if (!itens?.length) return;
+    fecharVisualizador();
+    const varios = itens.length > 1;
+    const el = document.createElement("div");
+    el.className = "visor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="visor-topo">
+        <div class="visor-tit"><b>${esc(titulo)}</b><span></span></div>
+        <button class="visor-bt visor-gestos" data-v="gestos1" title="Gestos com uma mão só: mão aberta solta, punho move, pinça subindo / descendo dá zoom, pela câmera">${ICV.mao}<span>1 mão</span></button>
+        <button class="visor-bt visor-gestos" data-v="gestos2" title="Gestos com as duas mãos (palmas juntas afastando para zoom), pela câmera">${ICV.mao}<span>2 mãos</span></button>
+        <button class="visor-bt" data-v="fechar" title="Fechar (Esc)" aria-label="Fechar">${ICV.fechar}</button>
+      </div>
+      <div class="visor-palco"><div class="visor-cont"></div><div class="visor-msg">Carregando...</div>
+        <div class="visor-anel oculto"><i></i><span></span></div></div>
+      <div class="visor-base">
+        ${varios ? `<button class="visor-bt" data-v="ant" aria-label="Anterior">${ICV.ant}</button>` : ""}
+        <button class="visor-bt" data-v="menos" aria-label="Diminuir zoom">${ICV.menos}</button>
+        <button class="visor-bt visor-pct" data-v="ajustar" title="Ajustar à tela">100%</button>
+        <button class="visor-bt" data-v="mais" aria-label="Aumentar zoom">${ICV.mais}</button>
+        ${varios ? `<button class="visor-bt" data-v="prox" aria-label="Próxima">${ICV.prox}</button><span class="visor-n"></span>` : ""}
+      </div>
+      <div class="visor-cam oculto"><div class="visor-cam-vid"><video playsinline muted></video><canvas></canvas></div>
+        <div class="visor-cam-st"></div></div>`;
+    document.body.appendChild(el);
+    const v = visor = { el, itens, i: -1, s: 1, x: 0, y: 0, cache: new Map(), g: null, antes: document.activeElement,
+      palco: el.querySelector(".visor-palco"), cont: el.querySelector(".visor-cont"), msg: el.querySelector(".visor-msg") };
+    el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      const a = b.dataset.v;
+      if (a === "fechar") fecharVisualizador();
+      else if (a === "ant") visorIr(-1);
+      else if (a === "prox") visorIr(1);
+      else if (a === "mais") visorZoom(v.s * 1.4);
+      else if (a === "menos") visorZoom(v.s / 1.4);
+      else if (a === "ajustar") visorAplicar(1, 0, 0);
+      else if (a === "gestos1" || a === "gestos2") alternarGestos(a === "gestos1" ? 1 : 2);
+    });
+    v.tecla = e => {
+      if (visor !== v || document.querySelector(".fundo-conf")) return;
+      const k = e.key;
+      if (k === "Escape") fecharVisualizador();
+      else if (k === "ArrowLeft") visorIr(-1);
+      else if (k === "ArrowRight") visorIr(1);
+      else if (k === "+" || k === "=") visorZoom(v.s * 1.25);
+      else if (k === "-") visorZoom(v.s / 1.25);
+      else if (k === "0") visorAplicar(1, 0, 0);
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    };
+    v.oculta = () => { if (document.hidden) desligarGestos(); };   // câmera nunca fica ligada em segundo plano
+    v.ajusta = () => visorAplicar(v.s, v.x, v.y);
+    document.addEventListener("keydown", v.tecla, true);
+    document.addEventListener("visibilitychange", v.oculta);
+    window.addEventListener("resize", v.ajusta);
+    visorToque(v);
+    visorMostrar(Math.max(0, Math.min(inicio, itens.length - 1)));
+    el.querySelector('[data-v="fechar"]').focus();
+  }
+
+  function fecharVisualizador(){
+    const v = visor; if (!v) return;
+    desligarGestos();
+    document.removeEventListener("keydown", v.tecla, true);
+    document.removeEventListener("visibilitychange", v.oculta);
+    window.removeEventListener("resize", v.ajusta);
+    v.el.remove(); visor = null;
+    try { v.antes?.focus?.(); } catch(e){}
+  }
+
+  async function visorMostrar(i){
+    const v = visor; if (!v || i < 0 || i >= v.itens.length || i === v.i) return;
+    v.i = i;
+    v.el.querySelector(".visor-tit span").textContent = v.itens[i].titulo || "";
+    const n = v.el.querySelector(".visor-n"); if (n) n.textContent = `${i + 1} / ${v.itens.length}`;
+    v.el.querySelectorAll('[data-v="ant"],[data-v="prox"]').forEach(b => b.disabled = b.dataset.v === "ant" ? i === 0 : i === v.itens.length - 1);
+    v.cont.replaceChildren(); v.msg.textContent = "Carregando..."; v.msg.classList.remove("oculto");
+    visorAplicar(1, 0, 0);
+    if (!v.cache.has(i)){
+      v.cache.set(i, Promise.resolve().then(() => v.itens[i].carregar()));
+      if (v.cache.size > 6) v.cache.delete(v.cache.keys().next().value);   // poupa memória em PDFs longos
+    }
+    try {
+      const no = await v.cache.get(i);
+      if (visor !== v || v.i !== i) return;
+      no.classList.add("visor-midia"); no.draggable = false;
+      v.cont.replaceChildren(no); v.msg.classList.add("oculto");
+      visorAplicar(1, 0, 0);
+    } catch(e){
+      v.cache.delete(i);
+      if (visor === v && v.i === i) v.msg.textContent = "Não consegui carregar.";
+    }
+  }
+  function visorIr(d){ if (visor) visorMostrar(visor.i + d); }
+
+  // Aplica zoom (s) e deslocamento (x, y) sem deixar a imagem escapar da tela
+  function visorAplicar(s, x, y){
+    const v = visor; if (!v) return;
+    s = Math.min(8, Math.max(1, s));
+    const m = v.cont.firstElementChild, W = v.palco.clientWidth, H = v.palco.clientHeight;
+    const mx = m ? Math.max(0, (m.offsetWidth * s - W) / 2) : 0, my = m ? Math.max(0, (m.offsetHeight * s - H) / 2) : 0;
+    v.s = s; v.x = Math.min(mx, Math.max(-mx, x)); v.y = Math.min(my, Math.max(-my, y));
+    v.cont.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.s})`;
+    const p = v.el.querySelector(".visor-pct"); if (p) p.textContent = Math.round(v.s * 100) + "%";
+  }
+  // Zoom mantendo parado o ponto (px, py), medido a partir do centro da tela
+  function visorZoom(novo, px = 0, py = 0){
+    const v = visor; if (!v) return;
+    novo = Math.min(8, Math.max(1, novo));
+    const k = novo / v.s;
+    visorAplicar(novo, px - (px - v.x) * k, py - (py - v.y) * k);
+  }
+
+  // Mouse e toque: roda = zoom, arrastar = mover, pinça = zoom, deslizar sem zoom = trocar, duplo = aproximar
+  function visorToque(v){
+    const p = v.palco, dedos = new Map();
+    let ini = null, teveDois = false, ultimoToque = 0, tipo = "";
+    const rel = (cx, cy) => { const r = p.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
+    const alterna = (cx, cy) => { const [px, py] = rel(cx, cy); v.s > 1.05 ? visorAplicar(1, 0, 0) : visorZoom(2.5, px, py); };
+    const estado = () => {
+      const pts = [...dedos.values()];
+      if (pts.length >= 2){ const [a, b] = pts;
+        return { dois: true, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), s: v.s, x: v.x, y: v.y }; }
+      return pts.length ? { dois: false, p: pts[0], s: v.s, x: v.x, y: v.y } : null;
+    };
+    p.addEventListener("wheel", e => {
+      e.preventDefault();
+      const [px, py] = rel(e.clientX, e.clientY);
+      visorZoom(v.s * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), px, py);
+    }, { passive: false });
+    p.addEventListener("dblclick", e => { if (tipo !== "touch") alterna(e.clientX, e.clientY); });
+    p.addEventListener("pointerdown", e => {
+      if (e.button) return;
+      tipo = e.pointerType;
+      if (!dedos.size) teveDois = false;
+      try { p.setPointerCapture(e.pointerId); } catch(x){}
+      dedos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (dedos.size >= 2) teveDois = true;
+      ini = estado();
+    });
+    p.addEventListener("pointermove", e => {
+      if (!dedos.has(e.pointerId) || !ini) return;
+      dedos.set(e.pointerId, [e.clientX, e.clientY]);
+      const pts = [...dedos.values()];
+      if (ini.dois && pts.length >= 2){
+        const [a, b] = pts, d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        const novo = Math.min(8, Math.max(1, ini.s * d / ini.d)), k = novo / ini.s;
+        visorAplicar(novo, m[0] - (ini.m[0] - ini.x) * k, m[1] - (ini.m[1] - ini.y) * k);
+      } else if (!ini.dois) visorAplicar(v.s, ini.x + e.clientX - ini.p[0], ini.y + e.clientY - ini.p[1]);
+    });
+    const solta = e => {
+      if (!dedos.has(e.pointerId)) return;
+      dedos.delete(e.pointerId);
+      if (ini && !ini.dois && !teveDois && e.type === "pointerup"){
+        const dx = e.clientX - ini.p[0], dy = e.clientY - ini.p[1];
+        if (ini.s <= 1.02 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) visorIr(dx < 0 ? 1 : -1);
+        else if (e.pointerType === "touch" && Math.hypot(dx, dy) < 10){
+          const t = performance.now();
+          if (t - ultimoToque < 300){ ultimoToque = 0; alterna(e.clientX, e.clientY); } else ultimoToque = t;
+        }
+      }
+      ini = estado();
+    };
+    p.addEventListener("pointerup", solta);
+    p.addEventListener("pointercancel", solta);
+  }
+
+  // ================= GESTOS COM AS MÃOS (câmera) =================
+  // O reconhecimento roda no próprio aparelho (MediaPipe); nenhuma imagem da câmera é gravada ou enviada.
+  // Só as mãos são lidas, mesmo com a pessoa inteira na frente da câmera.
+  //   Mão aberta e parada por 3 s: liga / desliga os gestos (evita comandos sem querer)
+  //   Punho fechado: arrasta a imagem
+  //   Zoom — modo "2 mãos": palmas abertas se afastando / aproximando · modo "1 mão": pinça fechada subindo / descendo
+  //   Mão aberta deslizando rápido para o lado: troca de imagem ou página · Polegar para baixo por 1 s: fecha
+  // Cópia própria do MediaPipe 0.10.14 (Apache 2.0) e do modelo de gestos, guardada no projeto:
+  // não depende de servidores de fora e a versão não muda sozinha.
+  const MP_BASE = new URL("bibliotecas/mediapipe", document.baseURI).href;
+  const MP_MODELO = `${MP_BASE}/gesture_recognizer.task`;
+  const SOMBRA_FLAG = "omni_sombra_baixado";
+  // O modo sombra já foi baixado neste computador? (o service worker guarda os arquivos no cache do navegador)
+  async function sombraBaixada(){
+    try { if (navigator.serviceWorker?.controller && window.caches) return !!(await caches.match(MP_MODELO, { ignoreSearch: true })); } catch(e){}
+    try { return localStorage.getItem(SOMBRA_FLAG) === "1"; } catch(e){ return false; }
+  }
+  const MAO_LIGACOES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  let mpGestos = null;
+  // Reserva: a mesma versão nos servidores públicos, usada só se a cópia do projeto não abrir
+  // (ex.: página aberta direto do arquivo no computador, onde o navegador bloqueia a cópia local).
+  const MP_RESERVA = { base: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",
+    modelo: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task" };
+  function carregarReconhecedorMaos(){
+    const montar = async (base, modelo) => {
+      const { FilesetResolver, GestureRecognizer } = await import(`${base}/vision_bundle.mjs`);
+      const arquivos = await FilesetResolver.forVisionTasks(`${base}/wasm`);
+      const opcoes = d => ({ baseOptions: { modelAssetPath: modelo, delegate: d }, runningMode: "VIDEO", numHands: 2 });
+      try { return await GestureRecognizer.createFromOptions(arquivos, opcoes("GPU")); }
+      catch(e){ return await GestureRecognizer.createFromOptions(arquivos, opcoes("CPU")); }
+    };
+    if (!mpGestos) mpGestos = montar(MP_BASE, MP_MODELO)
+      .catch(e => { console.warn("Modo sombra: cópia do projeto não abriu, usando a reserva.", e); return montar(MP_RESERVA.base, MP_RESERVA.modelo); })
+      .catch(e => { mpGestos = null; throw e; });
+    return mpGestos;
+  }
+
+  // Botões "1 mão" / "2 mãos": liga no modo escolhido, troca de modo sem religar a câmera, ou desliga
+  function alternarGestos(modo){
+    const v = visor; if (!v) return;
+    if (!v.g) return ligarGestos(modo);
+    if (v.g.modo === modo) return desligarGestos();
+    v.g.modo = modo; v.g.zoom = v.g.arrasto = v.g.cmd = null; v.g.hist = [];
+    marcarBotoesGestos(v); if (v.g.rec) gestoStatus(v);
+  }
+  function marcarBotoesGestos(v){
+    v.el.querySelectorAll(".visor-gestos").forEach(b => b.classList.toggle("on", !!v.g && b.dataset.v === "gestos" + v.g.modo));
+  }
+
+  async function ligarGestos(modo = 2){
+    const v = visor; if (!v || v.g) return;
+    if (!navigator.mediaDevices?.getUserMedia) return aviso("Este navegador não permite usar a câmera aqui.");
+    // Primeira vez neste computador: avisa do download e só segue se a pessoa aceitar
+    const primeira = !(await sombraBaixada());
+    if (primeira){
+      const ok = await confirmar("Modo sombra\n\nPara controlar as imagens com gestos pela câmera, este computador precisa baixar o leitor de mãos (cerca de 18 MB).\n\nIsso acontece só uma vez: depois fica guardado no navegador. A imagem da câmera não sai do computador.",
+        { sim: "Baixar e usar", nao: "Agora não" });
+      if (!ok || visor !== v || v.g) return;
+    }
+    const cam = v.el.querySelector(".visor-cam"), video = cam.querySelector("video");
+    const g = v.g = { modo, ativo: false, raf: 0, ult: -1, tq: 0, seg: null, soltar: false, hist: [], troca: 0, fecha: 0, zoom: null, arrasto: null, semMao: performance.now() };
+    marcarBotoesGestos(v);
+    cam.classList.remove("oculto");
+    gestoStatus(v, "Abrindo a câmera...");
+    try {
+      g.stream = await abrirCameraGestos(video, () => visor === v && v.g === g);
+      if (visor !== v || v.g !== g) return g.stream.getTracks().forEach(t => t.stop());
+      if (video.videoWidth) cam.querySelector(".visor-cam-vid").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+      gestoStatus(v, primeira && !mpGestos ? "Baixando o modo sombra (só desta vez)..." : "Preparando a leitura das mãos...");
+      g.rec = await carregarReconhecedorMaos();
+      try { localStorage.setItem(SOMBRA_FLAG, "1"); } catch(e){}
+      if (visor !== v || v.g !== g) return;
+      gestoStatus(v);
+      const quadro = () => {
+        if (visor !== v || v.g !== g) return;
+        g.raf = requestAnimationFrame(quadro);
+        const t = performance.now();
+        if (video.readyState < 2 || video.currentTime === g.ult || t - g.tq < 45) return;   // ~20 leituras por segundo
+        g.ult = video.currentTime; g.tq = t;
+        let res; try { res = g.rec.recognizeForVideo(video, t); } catch(e){ return; }
+        processarGestos(v, g, res, t);
+      };
+      quadro();
+    } catch(e){
+      console.error("Gestos:", e);
+      if (visor === v && v.g === g) desligarGestos();
+      const n = e?.name || "";
+      aviso(n === "NotAllowedError" || n === "SecurityError" ? "A câmera não foi liberada. Permita o acesso à câmera no navegador."
+        : n === "NotFoundError" || n === "OverconstrainedError" ? "Nenhuma câmera encontrada neste aparelho."
+        : n === "NotReadableError" || n === "TrackStartError" || n === "AbortError" || n === "TimeoutError" ? "Nenhuma câmera respondeu. Escolha a câmera do aparelho (não as virtuais) nas configurações de câmera do navegador e tente de novo."
+        : !g.stream ? `Não consegui abrir a câmera (${n || "erro desconhecido"}). Tente de novo.`
+        : `Não consegui carregar a leitura das mãos. Verifique a internet e tente de novo (${n || e?.message || "erro"}).`);
+    }
+  }
+
+  // Abre a câmera tentando uma de cada vez: a última que funcionou, a padrão e depois as demais.
+  // Câmeras virtuais (programas de gravação/transmissão) ficam por último, pois costumam não ter imagem.
+  async function abrirCameraGestos(video, valido){
+    const VIRTUAL = /virtual|obs|lsv|bycast|broadcast|manycam|xsplit|snap|streamlabs|vcam|ndi|droidcam|iriun|epoc|nvidia|camo|mmhmm/i;
+    const prazo = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("sem imagem"), { name: "TimeoutError" })), ms))]);
+    const testar = async id => {
+      const pedido = navigator.mediaDevices.getUserMedia({ video: { ...(id ? { deviceId: { exact: id } } : { facingMode: "user" }), width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      let s;
+      try { s = await prazo(pedido, 10000); }
+      catch(e){ pedido.then(x => x.getTracks().forEach(t => t.stop()), () => {}); throw e; }
+      try {
+        video.srcObject = s;
+        await prazo(video.play(), 5000);
+        for (let i = 0; !video.videoWidth && i < 30; i++) await new Promise(r => setTimeout(r, 100));
+        if (!video.videoWidth) throw Object.assign(new Error("sem imagem"), { name: "TimeoutError" });
+        return s;
+      } catch(e){ s.getTracks().forEach(t => t.stop()); video.srcObject = null; throw e; }
+    };
+    const salva = lerLocal("po_camera_gestos");
+    const tentados = new Set();
+    let erro = null;
+    const tentar = async id => {
+      if (tentados.has(id ?? "")) return null; tentados.add(id ?? "");
+      try {
+        const s = await testar(id);
+        gravarLocal("po_camera_gestos", s.getVideoTracks()[0]?.getSettings?.().deviceId || null);
+        return s;
+      } catch(e){ if (e?.name === "NotAllowedError" || e?.name === "SecurityError") throw e; erro = e; return null; }
+    };
+    let s = (salva && await tentar(salva)) || await tentar(null);
+    if (s || !valido()) return s || Promise.reject(erro);
+    const lista = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(d => d.kind === "videoinput" && d.deviceId);
+    lista.sort((a, b) => VIRTUAL.test(a.label) - VIRTUAL.test(b.label));
+    for (const d of lista){
+      if (!valido()) break;
+      if ((s = await tentar(d.deviceId))) return s;
+    }
+    throw erro || Object.assign(new Error("sem câmera"), { name: "NotFoundError" });
+  }
+
+  function desligarGestos(){
+    const v = visor; if (!v?.g) return;
+    const g = v.g; v.g = null;
+    cancelAnimationFrame(g.raf);
+    g.stream?.getTracks().forEach(t => t.stop());
+    const cam = v.el.querySelector(".visor-cam");
+    cam.classList.add("oculto"); cam.classList.remove("ativo");
+    cam.querySelector("video").srcObject = null;
+    marcarBotoesGestos(v);
+    visorAnel(v, 0);
+  }
+
+  function definirGestosAtivos(v, g, on){
+    g.ativo = on; g.zoom = g.arrasto = g.cmd = null; g.hist = []; g.fecha = 0; g.semMao = performance.now();
+    v.el.querySelector(".visor-cam").classList.toggle("ativo", on);
+    gestoStatus(v);
+    aviso(on ? "Gestos ativados" : "Gestos desativados");
+  }
+
+  // Ilustrações animadas da janela de orientação (como a mão fica e como se move)
+  const ICG = (() => {
+    const svg = c => `<svg viewBox="0 0 36 28" fill="currentColor" aria-hidden="true">${c}</svg>`;
+    const mao = `<rect x="11" y="5" width="3" height="10" rx="1.5"/><rect x="15" y="3" width="3" height="12" rx="1.5"/><rect x="19" y="4" width="3" height="11" rx="1.5"/><rect x="23" y="7" width="2.8" height="8" rx="1.4"/><rect x="11" y="12" width="14.8" height="12" rx="4.5"/><rect x="7.5" y="13" width="3" height="8.5" rx="1.5" transform="rotate(-32 9 17)"/>`;
+    const punho = `<rect x="12" y="8" width="12" height="13" rx="4"/><rect x="10.5" y="13" width="9" height="3.4" rx="1.7" opacity=".5"/>`;
+    const seta = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".6"';
+    return {
+      aberta: svg(`<g class="ga-pulsa">${mao}</g>`),
+      punho: svg(punho),
+      mover: svg(`<path ${seta} d="M16 3.5l2-2 2 2M16 24.5l2 2 2-2M5.5 12.5l-2 2 2 2M30.5 12.5l2 2-2 2"/><g class="ga-mover">${punho}</g>`),
+      palmas: svg(`<path ${seta} d="M6 11l-3 3 3 3M30 11l3 3-3 3"/><rect class="ga-esq" x="13" y="5" width="4.6" height="18" rx="2.3"/><rect class="ga-dir" x="18.4" y="5" width="4.6" height="18" rx="2.3"/>`),
+      deslizar: svg(`<g class="ga-desl"><path ${seta} d="M30 10h4M29 14h5M30 18h4"/>${mao}</g>`),
+      polegar: svg(`<g class="ga-pol"><rect x="12" y="4" width="12" height="12" rx="4"/><rect x="13" y="13" width="3.6" height="11" rx="1.8"/></g>`),
+      solta: svg(`<g class="ga-solta">${mao}</g>`),
+      pinca: svg(`<path ${seta} d="M29 6l2.5-2.5L34 6M29 22l2.5 2.5L34 22"/><g class="ga-sobe"><rect x="11" y="12" width="12" height="12" rx="4"/><rect x="16" y="4" width="3.2" height="11" rx="1.6" transform="rotate(-18 17.6 14)"/><rect x="9" y="9" width="3.2" height="9" rx="1.6" transform="rotate(38 10.6 17)"/><circle cx="14.6" cy="5.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".8"/></g>`),
+      vee: svg(`<g class="ga-desl"><path ${seta} d="M30 10h4M29 14h5M30 18h4"/><rect x="13" y="2.5" width="3" height="12" rx="1.5" transform="rotate(-12 14.5 14)"/><rect x="19" y="2.5" width="3" height="12" rx="1.5" transform="rotate(12 20.5 14)"/><rect x="11.5" y="12" width="13" height="12" rx="4.5"/></g>`)
+    };
+  })();
+
+  function gestoStatus(v, txt){
+    const st = v.el.querySelector(".visor-cam-st"); if (!st) return;
+    if (txt){ st.innerHTML = `<b>${esc(txt)}</b>`; return; }
+    const umaMao = v.g?.modo === 1, ativo = !!v.g?.ativo;
+    const item = (ic, gesto, acao, cls = "") => `<li class="${cls}"><i class="gi">${ic}</i><div><b>${gesto}</b><span>${acao}</span></div></li>`;
+    st.innerHTML = `<b>${ativo ? "Gestos ativos" : "Gestos em espera"} · ${umaMao ? "1 mão" : "2 mãos"}</b>
+      <ul>
+        ${umaMao && ativo ? item(ICG.solta, "Mão aberta", "solta: mexa à vontade, nada acontece")
+          : item(ICG.aberta, "Mão aberta parada 3 s", ativo ? "desativar" : "ativar", ativo ? "" : "destaque")}
+        ${umaMao ? `${item(ICG.mover, "Punho fechado", "segura e move a imagem")}
+        ${item(ICG.pinca, "Pinça e subir / descer", "aumentar / diminuir zoom")}
+        ${item(ICG.vee, "Dois dedos deslizando", "trocar imagem")}`
+        : `${item(ICG.mover, "Punho fechado", "mover a imagem")}
+        ${item(ICG.palmas, "Palmas juntas e afastar", "aumentar zoom · aproximar diminui")}
+        ${item(ICG.deslizar, "Deslizar a mão para o lado", "trocar imagem")}`}
+        ${item(ICG.polegar, "Polegar para baixo 1 s", "fechar")}
+      </ul>`;
+  }
+
+  // Anel de progresso no centro da tela (ativar, desativar, fechar)
+  function visorAnel(v, p, txt){
+    const an = v.el.querySelector(".visor-anel");
+    if (!p){ an.classList.add("oculto"); return; }
+    an.classList.remove("oculto");
+    an.style.setProperty("--p", Math.min(1, p).toFixed(3));
+    if (txt) an.querySelector("span").textContent = txt;
+  }
+
+  function processarGestos(v, g, res, t){
+    // Cada mão: gesto reconhecido e centro da palma (x espelhado: mover a mão para a direita = direita na tela)
+    const maos = (res.landmarks || []).map((lm, k) => {
+      const c = res.gestures?.[k]?.[0], palma = [0, 5, 9, 13, 17].map(j => lm[j]);
+      return { gesto: c && c.score > 0.55 ? c.categoryName : "None", lm,
+        x: 1 - palma.reduce((s, q) => s + q.x, 0) / 5, y: palma.reduce((s, q) => s + q.y, 0) / 5 };
+    });
+    desenharMaos(v, maos, g.ativo);
+    if (maos.length) g.semMao = t;
+
+    // O reconhecedor às vezes "pisca" (perde o gesto por 1 ou 2 leituras). Essas falhas curtas
+    // são toleradas (GRACA ms) para não zerar a contagem nem interromper zoom e arrasto.
+    const GRACA = 400;
+
+    // 1) Uma mão aberta e parada por 3 s: liga ou desliga.
+    //    No modo "1 mão", com os gestos ligados, a mão aberta é a "mão solta" e não desliga nada.
+    const aberta = maos.length === 1 && maos[0].gesto === "Open_Palm" && !(g.modo === 1 && g.ativo) ? maos[0] : null;
+    if (aberta) g.abertaVista = t;
+    if (!aberta){
+      if (t - (g.abertaVista || 0) > GRACA){ g.soltar = false; if (g.seg){ g.seg = null; visorAnel(v, 0); } }
+    }
+    else if (!g.soltar){
+      if (!g.seg || Math.hypot(aberta.x - g.seg.x, aberta.y - g.seg.y) > 0.08) g.seg = { x: aberta.x, y: aberta.y, t0: t };
+      const p = (t - g.seg.t0) / 3000;
+      visorAnel(v, p > 0.12 ? p : 0, g.ativo ? "Desativando gestos" : "Ativando gestos");
+      if (p >= 1){ g.seg = null; g.soltar = true; visorAnel(v, 0); return definirGestosAtivos(v, g, !g.ativo); }
+    }
+    if (!g.ativo) return;
+    if (t - g.semMao > 90000) return definirGestosAtivos(v, g, false);   // 1,5 min sem mãos: desliga sozinho
+
+    // 2) Polegar para baixo por 1 s: fecha
+    const polegar = maos.some(m => m.gesto === "Thumb_Down");
+    if (polegar) g.fechaVista = t;
+    if (polegar || (g.fecha && t - g.fechaVista < GRACA)){
+      g.fecha = g.fecha || t;
+      const p = (t - g.fecha) / 1000;
+      visorAnel(v, p, "Fechando");
+      if (p >= 1) fecharVisualizador();
+      return;
+    }
+    if (g.fecha){ g.fecha = 0; visorAnel(v, 0); }
+
+    if (g.modo === 1) return gestosUmaMao(v, g, maos, t, GRACA);
+
+    const punhos = maos.filter(m => m.gesto === "Closed_Fist");
+    // 3) Modo duas mãos: duas mãos abertas (palmas juntas ou afastadas) — afastar aumenta o zoom, aproximar diminui.
+    //    Com as palmas encostadas a câmera nem sempre reconhece "mão aberta"; basta uma delas aberta para começar
+    //    e nenhuma fechada / polegar para continuar.
+    const naoAberta = m => ["Closed_Fist", "Thumb_Up", "Thumb_Down"].includes(m.gesto);
+    if (g.modo === 2 && maos.length === 2 && !maos.some(naoAberta) && (g.zoom || maos.some(m => m.gesto === "Open_Palm"))){
+      const d = Math.hypot(maos[0].x - maos[1].x, maos[0].y - maos[1].y);
+      if (!g.zoom) g.zoom = { d0: d, d, s: v.s };
+      g.zoom.d = g.zoom.d * 0.82 + d * 0.18;   // amortecido: zoom suave, sem trancos
+      g.arrasto = null; g.hist = []; g.zoomVisto = t; g.troca = Math.max(g.troca, t + 700);
+      // Escala exponencial pela distância: afastar ~1/3 da tela dobra o zoom (não "explode" com as palmas encostadas)
+      return visorZoom(g.zoom.s * Math.exp((g.zoom.d - g.zoom.d0) * 2.2));
+    }
+    if (g.zoom && t - g.zoomVisto < GRACA) return;   // falha curta: mantém o zoom em andamento
+    g.zoom = null;
+
+    // 4) Um punho: segura e arrasta a imagem
+    if (punhos.length === 1){
+      const m = punhos[0];
+      if (!g.arrasto) g.arrasto = { x: m.x, y: m.y, sx: m.x, sy: m.y, vx: v.x, vy: v.y };
+      const A = g.arrasto;
+      A.sx = A.sx * 0.35 + m.x * 0.65; A.sy = A.sy * 0.35 + m.y * 0.65;   // responde mais na hora
+      g.hist = []; g.arrastoVisto = t;
+      return visorAplicar(v.s, A.vx + (A.sx - A.x) * v.palco.clientWidth * 2.6, A.vy + (A.sy - A.y) * v.palco.clientHeight * 2.6);
+    }
+    if (g.arrasto && t - g.arrastoVisto < GRACA) return;   // falha curta: mantém o arrasto em andamento
+    g.arrasto = null;
+
+    // 5) Uma mão deslizando rápido para o lado: troca de imagem / página
+    if (maos.length === 1){
+      const m = maos[0];
+      g.hist.push({ x: m.x, y: m.y, t });
+      while (t - g.hist[0].t > 400) g.hist.shift();
+      const dx = m.x - g.hist[0].x, dy = m.y - g.hist[0].y;
+      if (t > g.troca && Math.abs(dx) > 0.2 && Math.abs(dx) > Math.abs(dy) * 1.5){
+        visorIr(dx < 0 ? 1 : -1);
+        g.troca = t + 900; g.hist = []; g.seg = null; visorAnel(v, 0);
+      }
+    } else g.hist = [];
+  }
+
+  // Modo "1 mão" (como um mouse): a mão aberta é a "mão solta" — mexe à vontade sem efeito nenhum.
+  //   Punho fechado = segura e move a imagem · Pinça (polegar encostado no indicador) = segura o zoom:
+  //   subir aumenta, descer diminui · Dois dedos (V) deslizando para o lado = trocar imagem.
+  // Ao abrir a mão o comando solta; o próximo parte da posição atual da mão, então nada pula.
+  function gestosUmaMao(v, g, maos, t, GRACA){
+    // Com duas mãos na câmera, vale a que está fazendo algum gesto de comando
+    const m = maos.find(x => x.gesto === "Closed_Fist" || x.gesto === "Victory" || pincaFechada(x, g.cmd?.tipo === "zoom")) || maos[0];
+    let tipo = null;
+    if (m){
+      if (m.gesto === "Closed_Fist") tipo = "mover";
+      else if (m.gesto === "Victory") tipo = "trocar";
+      else if (pincaFechada(m, g.cmd?.tipo === "zoom")) tipo = "zoom";
+    }
+    if (!tipo){
+      // Falha curta da leitura (ou a mão sumiu um instante): mantém o comando; senão, solta
+      if (g.cmd && t - g.cmdVisto < (m ? 250 : GRACA)) return;
+      g.cmd = null; return;
+    }
+    g.cmdVisto = t;
+    if (g.cmd?.tipo !== tipo) g.cmd = { tipo, s: v.s, vx: v.x, vy: v.y, x: m.x, y: m.y, sx: m.x, sy: m.y, hist: [] };
+    const C = g.cmd;
+    if (tipo === "zoom"){
+      C.sy = C.sy * 0.82 + m.y * 0.18;   // amortecido: zoom suave
+      return visorZoom(C.s * Math.exp((C.y - C.sy) * 2.5));   // subir ~1/4 da tela dobra o zoom
+    }
+    if (tipo === "mover"){
+      C.sx = C.sx * 0.35 + m.x * 0.65; C.sy = C.sy * 0.35 + m.y * 0.65;
+      return visorAplicar(v.s, C.vx + (C.sx - C.x) * v.palco.clientWidth * 2.6, C.vy + (C.sy - C.y) * v.palco.clientHeight * 2.6);
+    }
+    C.hist.push({ x: m.x, y: m.y, t });
+    while (t - C.hist[0].t > 450) C.hist.shift();
+    const dx = m.x - C.hist[0].x, dy = m.y - C.hist[0].y;
+    if (t > g.troca && Math.abs(dx) > 0.15 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      visorIr(dx < 0 ? 1 : -1);
+      g.troca = t + 900; C.hist = [];
+    }
+  }
+
+  // Pinça fechada: ponta do polegar encostada na do indicador (medida em relação ao tamanho da mão,
+  // para não depender da distância até a câmera). Já segurando, solta só com os dedos bem abertos.
+  function pincaFechada(m, segurando){
+    if (["Closed_Fist", "Victory", "Thumb_Up", "Thumb_Down"].includes(m.gesto)) return false;
+    const lm = m.lm, d = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
+    return d(4, 8) / (d(0, 9) || 1e-6) < (segurando ? 0.42 : 0.28);
+  }
+
+  // Miniatura da câmera com os pontos das mãos (para a pessoa ver que está sendo lida)
+  function desenharMaos(v, maos, ativo){
+    const cv = v.el.querySelector(".visor-cam canvas"); if (!cv) return;
+    const dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = ctx.fillStyle = ativo ? "#6FE0A0" : "#FFFFFF";
+    ctx.lineWidth = 2 * dpr;
+    for (const m of maos){
+      const P = m.lm.map(q => [(1 - q.x) * W, q.y * H]);
+      ctx.beginPath();
+      for (const [a, b] of MAO_LIGACOES){ ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); }
+      ctx.stroke();
+      for (const q of P){ ctx.beginPath(); ctx.arc(q[0], q[1], 2.2 * dpr, 0, 7); ctx.fill(); }
+    }
   }
 
   function adicionarExameAvulso(c){
@@ -3064,13 +3645,14 @@ td.cob{color:#1e8e4e;font-weight:700}
       .eq("id", id).single();
     if (error) return aviso("Não consegui abrir a foto.");
     const podeExcluir = podeMexerFoto(f);
-    abrirModal(`<div style="text-align:center"><img src="${f.imagem}" alt="" style="max-width:100%;max-height:68vh;border-radius:12px"></div>
+    abrirModal(`<div style="text-align:center"><img id="fo_grande" src="${f.imagem}" alt="" title="Ampliar" style="max-width:100%;max-height:68vh;border-radius:12px;cursor:zoom-in"></div>
       <div style="margin-top:12px"><b>${esc(f.descricao || "Sem descrição")}</b>
       <div class="sub">${new Date(f.criado_em).toLocaleDateString("pt-BR")}${f.profissionais ? " · " + esc(f.profissionais.nome) : ""}</div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">
         ${podeExcluir ? `<button class="sec" id="fo_excluir">Excluir</button>` : "<span></span>"}
-        <button class="sec" onclick="fecharModal()">Fechar</button></div>`, true);
+        <span style="display:flex;gap:8px"><button id="fo_ver">Visualizar</button><button class="sec" onclick="fecharModal()">Fechar</button></span></div>`, true);
     if ($("fo_excluir")) $("fo_excluir").onclick = () => { fecharModal(); excluirFotos([id], c); };
+    $("fo_ver").onclick = $("fo_grande").onclick = () => verFotosPaciente(f, id, f.imagem);
   }
 
   // Orçamentos do paciente (abrir o plano para montar um novo)
